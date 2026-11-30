@@ -24,11 +24,12 @@ the boundary, and it is built to refuse anything it does not positively recognis
 * ST_Transform takes SRID numbers only (its text forms take PROJ strings, which can name files).
 
 * a function written like a column (Postgres reads `t.row_to_json` as `row_to_json(t)` for a function
-  of one whole-row argument) is refused by name: ``_ROW_FUNCS`` is every such function on both
-  servers (checked 2026-11-30: all pg_catalog output/formatting functions that read only that row;
-  public and postgis have none). No catalogued column has one of these names. Re-check the list
-  (pg_proc, one argument of type "any"/anyelement/record/anycompatible or a composite) if an
-  extension is added.
+  or aggregate of one whole-row argument) is refused by name: ``_ROW_FUNCS`` is every such name on
+  both servers (checked 2026-11-30, 43 names: pg_catalog's output, formatting, aggregate and window
+  functions and three PostGIS output aggregates, all of which read only that row), minus `count`,
+  which is a real column of three catalogued tables (and count(row) is harmless). Re-check the list
+  if an extension is added: pg_proc, one argument of type "any", anyelement, anynonarray, record,
+  anycompatible, anycompatiblenonarray or a composite type, prokind f/a/w.
 
 The executor adds the second layer: a READ ONLY transaction, a statement timeout, a row cap, and a
 connection that is never shared with anything else (see service.py).
@@ -115,9 +116,12 @@ bool boolean date time timetz timestamp timestamptz interval json jsonb uuid byt
 geometry geography box2d
 """.split())
 _ROW_FUNCS = frozenset("""
-any_out anycompatible_out anyelement_out concat hash_record json_build_array json_build_object
-jsonb_build_array jsonb_build_object num_nonnulls num_nulls pg_collation_for pg_column_compression
-pg_column_size pg_typeof quote_literal quote_nullable record_out record_send row_to_json to_json to_jsonb
+any_out any_value anycompatible_out anycompatiblenonarray_out anyelement_out anynonarray_out array_agg
+concat cume_dist dense_rank first_value hash_record json_agg json_agg_strict json_build_array
+json_build_object jsonb_agg jsonb_agg_strict jsonb_build_array jsonb_build_object lag last_value lead
+mode num_nonnulls num_nulls percent_rank pg_collation_for pg_column_compression pg_column_size
+pg_typeof quote_literal quote_nullable rank record_out record_send row_to_json st_asflatgeobuf
+st_asgeobuf st_asmvt to_json to_jsonb
 """.split())
 # SQL value functions: the date and time ones only (CURRENT_USER and the like name the login)
 _SVF_OPS = frozenset({"SVFOP_CURRENT_DATE", "SVFOP_CURRENT_TIME", "SVFOP_CURRENT_TIME_N",

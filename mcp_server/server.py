@@ -383,6 +383,9 @@ if PY_STAFF:
     for _t in _aio.run(mcp.list_tools()):
         if _t.name != "run_python":
             mcp.remove_tool(_t.name)
+    mcp.instructions = ("Python for the OCHA Centre for Humanitarian Data's staff assistant: run_python, "
+                        "with `from ocha_data import query` for the Centre's endorsed tables. Save charts "
+                        "and tables in out/ to get links to them.")
 
     @mcp.custom_route("/files/{name}", methods=["GET"])
     async def staff_file(request):

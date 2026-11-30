@@ -16,7 +16,9 @@ What bounds a query, in order:
   2. a READ ONLY transaction with statement, lock and idle timeouts, and standard string literals
      pinned on (the gate parses strings the standard way; SET LOCAL: all of it ends with the txn);
   3. a server-side cursor read in batches until max_rows rows or a byte budget (5 MB for the MCP,
-     100 MB for the API), whichever comes first; the reply says which stopped it;
+     100 MB for the API), whichever comes first; the reply says which stopped it. Batches start at
+     20 rows and at most double, so one batch overshoots the budget by little. The statement timeout
+     is for the whole query: each FETCH gets only the time left;
   4. at most KB_STAFF_MAX_CONCURRENT queries at once across both doors (default 3).
 One value larger than the budget still arrives whole (a cursor returns whole rows), so the statement
 timeout is what bounds a single huge value. The connection is the read login from ocha-stratus
@@ -62,6 +64,10 @@ INSTRUCTIONS = (
 
 
 class Busy(RuntimeError):
+    pass
+
+
+class QueryTimeout(RuntimeError):
     pass
 
 
@@ -116,11 +122,19 @@ def run_query(sql: str, stage: str, max_rows: int, cap: int, max_bytes: int = MC
             cur.execute("SET LOCAL standard_conforming_strings = on")
             cur.close()
             named = raw.cursor(name=f"staffq_{threading.get_ident()}_{time.monotonic_ns()}")
+            deadline = time.monotonic() + _TIMEOUT_S
+            ctl = raw.cursor()
             named.execute(sql)              # no parameters: psycopg2 does no % interpolation
-            rows, total, batch, stopped = [], 0, 50, None
+            rows, total, batch, stopped = [], 0, 20, None
             while stopped is None:
                 want = min(batch, max_rows + 1 - len(rows))
-                got = named.fetchmany(want) if want > 0 else []
+                if want <= 0:
+                    break
+                left = deadline - time.monotonic()
+                if left <= 0.05:
+                    raise QueryTimeout(f"the query passed the {_TIMEOUT_S}-second limit")
+                ctl.execute(f"SET LOCAL statement_timeout = '{max(1, int(left * 1000))}ms'")
+                got = named.fetchmany(want)
                 if not got:
                     break
                 for r in got:
@@ -130,10 +144,12 @@ def run_query(sql: str, stage: str, max_rows: int, cap: int, max_bytes: int = MC
                         break
                     rows.append(r)
                     total += sz
-                # next batch: what the budget left would hold at the average row size so far
-                batch = int(max(1, min(2_000, (max_bytes - total) / max(1, total / max(1, len(rows))))))
+                # next batch: at most double, and no more than the budget left holds at the average row
+                avg = total / max(1, len(rows))
+                batch = int(max(1, min(2 * batch, 2_000, (max_bytes - total) / max(1.0, avg))))
             cols = [d[0] for d in (named.description or [])]
             named.close()
+            ctl.close()
         finally:
             try:
                 raw.rollback()
@@ -150,10 +166,34 @@ def run_query(sql: str, stage: str, max_rows: int, cap: int, max_bytes: int = MC
     return cols, rows[:max_rows], stopped, used
 
 
-def _cell(v) -> str:
+def _jsonable(v):
+    """A value in plain JSON terms, all the way down: dates as ISO text, Decimal as float."""
+    if v is None or isinstance(v, (str, bool, int, float)):
+        return v
+    if isinstance(v, dict):
+        return {str(k): _jsonable(x) for k, x in v.items()}
+    if isinstance(v, (list, tuple)):
+        return [_jsonable(x) for x in v]
+    if hasattr(v, "isoformat"):
+        return v.isoformat()
+    if hasattr(v, "as_tuple"):   # Decimal
+        return float(v)
+    if isinstance(v, memoryview):
+        return v.tobytes().hex()
+    return str(v)
+
+
+def _text(v) -> str:
+    """One cell as text (CSV, the MCP reply): arrays and objects as JSON."""
     if v is None:
         return ""
-    s = v.isoformat() if hasattr(v, "isoformat") else str(v)
+    if isinstance(v, (dict, list, tuple)):
+        return json.dumps(_jsonable(v))
+    return v.isoformat() if hasattr(v, "isoformat") else str(v)
+
+
+def _cell(v) -> str:
+    s = _text(v)
     return s if len(s) <= _CELL_CHARS else s[:_CELL_CHARS] + "…"
 
 
@@ -225,6 +265,8 @@ def query(sql: str, stage: str = "prod", max_rows: int = 200) -> str:
         cols, rows, stopped, used = run_query(sql, stage, max_rows, MCP_MAX_ROWS, MCP_MAX_BYTES)
     except (GateError, Busy) as e:
         return f"Refused: {e}"
+    except QueryTimeout as e:
+        return f"Query failed: {e}; narrow it (a country, a date range) or aggregate in SQL"
     except Exception as e:  # noqa: BLE001 — the DB's own error, for the model to fix its SQL
         msg = str(getattr(e, "pgerror", None) or e).strip().splitlines()[0][:400]
         return f"Query failed: {type(e).__name__}: {msg}"
@@ -267,8 +309,8 @@ def _plain(v):
     """A value pyarrow can write: JSON for arrays/objects, float for Decimal, str for the rest."""
     if v is None or isinstance(v, (str, bytes, int, float, bool)) or hasattr(v, "isoformat"):
         return v
-    if isinstance(v, (dict, list)):
-        return json.dumps(v, default=str)
+    if isinstance(v, (dict, list, tuple)):
+        return json.dumps(_jsonable(v))
     if isinstance(v, memoryview):
         return bytes(v)
     if hasattr(v, "as_tuple"):   # Decimal
@@ -288,12 +330,7 @@ def _parquet(cols: list[str], rows: list[tuple]) -> bytes:
     return buf.getvalue()
 
 
-def _jsonable(v):
-    if v is None or isinstance(v, (str, int, float, bool, dict, list)):
-        return v
-    if hasattr(v, "isoformat"):
-        return v.isoformat()
-    return str(v)
+
 
 
 def register(srv) -> None:
@@ -336,6 +373,8 @@ def register(srv) -> None:
             return JSONResponse({"error": f"refused: {e}"}, status_code=403)
         except Busy as e:
             return JSONResponse({"error": str(e)}, status_code=503)
+        except QueryTimeout as e:
+            return JSONResponse({"error": f"{e}; narrow it or aggregate in SQL"}, status_code=504)
         except Exception as e:  # noqa: BLE001
             msg = str(getattr(e, "pgerror", None) or e).strip().splitlines()[0][:400]
             return JSONResponse({"error": f"query failed: {type(e).__name__}: {msg}"}, status_code=400)
@@ -352,8 +391,7 @@ def register(srv) -> None:
             buf = io.StringIO()
             w = csv.writer(buf, lineterminator="\n")
             w.writerow(cols)
-            w.writerows([[("" if v is None else (v.isoformat() if hasattr(v, "isoformat") else v)) for v in r]
-                         for r in rows])
+            w.writerows([[_text(v) for v in r] for r in rows])
             return Response(buf.getvalue(), media_type="text/csv", headers=headers)
         return JSONResponse({"columns": cols, "rows": [[_jsonable(v) for v in r] for r in rows],
                              "stopped": stopped, "relations": used}, headers=headers)

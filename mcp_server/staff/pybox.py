@@ -52,6 +52,7 @@ _EXT = {"png": "image/png", "svg": "image/svg+xml", "jpg": "image/jpeg", "jpeg":
 NAME_RE = re.compile(r"[0-9a-f]{32}\.(" + "|".join(_EXT) + r")")   # used with fullmatch
 _SANDBOX_UID = 65534
 _SCAN = _MAX_FILES * 3
+_dirty = False      # set when sandbox processes survived the clean-up: no further run until clean
 _run_lock = threading.Lock()
 
 DOC = """Run Python for data analysis and charts; returns what it prints, and links to the files it saves.
@@ -101,6 +102,7 @@ def init_store() -> Path:
 
 
 def _kill_sandbox_leftovers() -> None:
+    global _dirty
     if not hasattr(os, "geteuid") or os.geteuid() != 0:
         return   # no privilege drop happened, so there is no separate sandbox user to clean up after
     me = os.getpid()
@@ -118,8 +120,12 @@ def _kill_sandbox_leftovers() -> None:
             except (OSError, StopIteration, ValueError):
                 pass
         if not found:
+            _dirty = False
             return
         time.sleep(0.05)
+    _dirty = True
+    print("[staff pybox] sandbox processes survived 20 kill passes; runs refused until they are gone",
+          file=sys.stderr, flush=True)
 
 
 def _prune() -> None:
@@ -162,12 +168,12 @@ def _read_regular(dir_fd: int, name: str) -> bytes | None:
 
 
 def _collect(workdir: str) -> str:
+    if FILES_DIR is None:
+        raise RuntimeError("the file store was not set up")
     try:
         dfd = os.open(os.path.join(workdir, "out"), os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     except OSError:
         return ""
-    if FILES_DIR is None:
-        raise RuntimeError("the file store was not set up")
     kept, skipped = [], []
     try:
         names = sorted(os.listdir(dfd))
@@ -207,6 +213,10 @@ def run(code: str, timeout_s: int = 60) -> str:
     preamble = (f"import sys, os; sys.path.insert(0, {HELPERS_DIR!r}); "
                 "os.makedirs('out', exist_ok=True); os.environ['MPLCONFIGDIR'] = os.getcwd()")
     with _run_lock:
+        if _dirty:
+            _kill_sandbox_leftovers()
+            if _dirty:
+                return "The Python sandbox is busy cleaning up after an earlier run; try again in a minute."
         try:
             return exec_tools.run_python(code, timeout_s=timeout_s, extra_env=env, preamble=preamble,
                                          max_timeout_s=120, collect=_collect)

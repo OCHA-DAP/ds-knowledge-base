@@ -107,6 +107,22 @@ def test_timeout_does_not_leak_into_the_next_query(monkeypatch):
     assert service.query("select 1 x", "prod").splitlines()[:2] == ["x", "1"]
 
 
+def test_time_limit_covers_the_whole_query_not_each_batch(monkeypatch):
+    """Each FETCH is its own statement: the limit must be the time left, not a fresh 30 s each."""
+    monkeypatch.setattr(service, "_TIMEOUT_S", 2)
+    monkeypatch.setattr(service, "check_query", lambda sql, allowed: ["storms.nhc_storms"])  # pg_sleep
+    t0 = __import__("time").monotonic()
+    out = service.query("select pg_sleep(0.01), g from generate_series(1, 2000) g", "prod", max_rows=2000)
+    took = __import__("time").monotonic() - t0
+    assert ("2-second limit" in out or "statement timeout" in out) and took < 6, (took, out[-200:])
+
+
+def test_json_values_come_back_as_json():
+    out = service.query("select jsonb_build_object('a', 1, 'b', null) j, array_agg(season order by season) s "
+                        "from storms.nhc_storms where atcf_id in ('AL1', 'AL2')", "prod")
+    assert '"{""a"": 1, ""b"": null}"' in out and '"[2001, 2002]"' in out, out
+
+
 def test_byte_budget_stops_a_large_result(monkeypatch):
     monkeypatch.setattr(service, "MCP_MAX_BYTES", 20_000)
     out = service.query("select atcf_id, name from storms.nhc_storms order by 1", "prod", max_rows=2000)
@@ -170,13 +186,20 @@ def test_api_parquet_and_refusal(client):
     r = c.post("/api/query", json={"sql": "select * from public.qa", "stage": "prod"}, headers=h)
     assert r.status_code == 403 and "do not read" not in r.text
     r = c.post("/api/query", json={"sql": "select amount from aa.cerf_allocation", "stage": "dev", "format": "json"}, headers=h)
-    assert r.json()["rows"] == [["1234.56"]], r.text
+    assert r.json()["rows"] == [[1234.56]], r.text
     # two result columns with one name, and JSON values: a DataFrame, not an HTTP 500
     r = c.post("/api/query", json={"sql": "select count(*), count(*), jsonb_build_object('a', 1) j, "
                                           "array_agg(season) s from storms.nhc_storms", "stage": "prod"}, headers=h)
     assert r.status_code == 200, r.text
     df = pd.read_parquet(io.BytesIO(r.content))
     assert list(df.columns) == ["count", "count_2", "j", "s"] and df.loc[0, "j"] == '{"a": 1}', df
+    # arrays of dates and numerics in the JSON and CSV formats
+    q = {"sql": "select array_agg(current_date) d, array_agg(1.5::numeric) n from storms.nhc_storms where atcf_id = 'AL1'",
+         "stage": "prod"}
+    r = c.post("/api/query", json={**q, "format": "json"}, headers=h)
+    assert r.status_code == 200 and r.json()["rows"][0][1] == [1.5], r.text
+    r = c.post("/api/query", json={**q, "format": "csv"}, headers=h)
+    assert r.status_code == 200 and ",[1.5]" in r.text and "Decimal" not in r.text and "datetime" not in r.text, r.text
 
 
 def test_mcp_endpoint_needs_the_staff_bearer(client):
