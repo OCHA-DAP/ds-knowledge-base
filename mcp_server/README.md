@@ -28,6 +28,43 @@ behind the shared-bearer token (a fail-closed guard refuses to start `infra on +
 remains blocked on the Entra app registration — but the token path covers the trusted
 server-side caller (the chatbot).
 
+## Staff data endpoint + staff Python box (TEST, D128)
+
+Two further uses of this code, for the **staff chatbot** (ds-kb-chatbot `/staff`): OCHA staff without a
+Claude subscription get the Centre's endorsed data, methods and analysis. Neither is the internal tier,
+and neither serves the internal KB or Drive.
+
+| | **Staff data endpoint** (`KB_MCP_STAFF=1`) | **Staff Python box** (`KB_MCP_PY_STAFF=1`) |
+|---|---|---|
+| What | `data_catalog`, `describe_table`, `query` at `/staff/mcp`; an API at `/staff/api/{query,catalog}` for the Python box | `run_python` with `from ocha_data import query`; files saved in `out/` kept 24 h at `/files/<name>` |
+| Reads | live, read-only: **only** the tables in [`staff/catalog.yml`](staff/catalog.yml) (prod + dev) | the data endpoint's API, nothing else of ours |
+| Auth | own bearers: `KB_MCP_STAFF_TOKEN` (MCP), `KB_MCP_STAFF_API_TOKEN` (API) — whatever `KB_MCP_AUTH` is | `KB_MCP_AUTH=token` (`KB_MCP_STATIC_TOKEN`, held by the chatbot) |
+| Credentials on box | the DB **read** logins (`DSCI_AZ_DB_*`), on a box that reaches the private endpoints | **none**: refuses to start with `DSCI_AZ_*`, `AZURE_*` or usage creds |
+| Host | `chd-ds-kb-mcp-internal` (on the private network; mounted at `/staff` beside the internal tier, [`deploy/redeploy_internal.sh`](deploy/redeploy_internal.sh)) | slot `staff-py` on `chd-ds-demos` ([`deploy/redeploy_staff_py.sh`](deploy/redeploy_staff_py.sh)) |
+
+**The catalogue is the boundary.** The read logins can read far more than it lists (on dev the read
+login is in `pg_read_all_data`), so [`staff/sql_gate.py`](staff/sql_gate.py) decides what runs: Postgres's
+own parser (pglast), one plain SELECT, only listed parse-node types, every relation schema-qualified
+and catalogued (a bare name only for a CTE in scope), only listed functions, casts to plain types
+only, no column-style function calls. Behind it: a server-side cursor (DECLARE takes only
+SELECT/VALUES), a READ ONLY transaction with standard string literals pinned, statement / lock / idle
+timeouts (`SET LOCAL`), row and byte caps (2,000 rows / 5 MB for the MCP, 250,000 rows / 100 MB for
+the API; the reply says which stopped it) and at most `KB_STAFF_MAX_CONCURRENT` (3) queries at once. `python -m mcp_server.staff.catalog --check` sorts every
+live table into readable / excluded on purpose / new (unreviewed, not readable).
+
+**The Python box holds nothing worth taking.** Its three settings (its bearer, the API token, the API
+address) each reach only what a chat user already reaches, so they are assumed known. It serves
+`run_python` only, and on Linux refuses to start unless it runs as root (so the sandbox runs as
+another user). Runs are one at a time; every process the sandbox user leaves is killed after each run;
+the file store is a fresh 0700 directory made at start, before any code runs; files are read (and
+served) with `O_NOFOLLOW` from a directory opened `O_NOFOLLOW`, must be regular single-link files
+under 20 MB of an allowed type. The chatbot fetches them with the box's bearer and shows them behind
+its own login.
+
+Tokens: [`deploy/staff_tokens.sh`](deploy/staff_tokens.sh) (three random tokens set on the three apps,
+never printed). Tests: `python -m pytest mcp_server/staff -q` (the gate's bypass list, the executor on
+a throwaway Postgres via pgserver, the Python box's file handling).
+
 ## Tools
 
 | Tool | Creds? | What it does |
@@ -54,7 +91,7 @@ The `aa_*` tools read the AA tracker's open files over HTTPS (`KB_AA_TRACKER_BAS
 `KB_AA_TRACKER_TTL` s, default 1 h; a failed refresh serves the last copy with a note), on every
 tier. On an HTTP box without auth (the public tier) they are also served on their own, with
 AA-only instructions, at `KB_MCP_AA_PREFIX` + `/mcp` (default `/aa-tracker/mcp`) — one
-process, two FastMCP apps under one Starlette parent (`_serve_with_aa_endpoint`).
+process, two FastMCP apps under one Starlette parent (`_serve_mounted`).
 
 The infra tools are registered **only** when `KB_MCP_ENABLE_INFRA` is set. Read access
 is via `ocha-stratus` with the read role (`stratus.get_engine(stage, write=False)`),
@@ -105,6 +142,9 @@ is served at **`/mcp`** — the connector URL is `https://<your-host>/mcp`.
 | `KB_MCP_AA_PREFIX` | `/aa-tracker` | Mount point of the standalone AA tracker endpoint on an HTTP box without auth; `off` disables it |
 | `KB_AA_TRACKER_BASE` / `KB_AA_TRACKER_TTL` | `https://ocha-dap.github.io/ds-aa-tracking/` / `3600` | Where the `aa_*` tools read the tracker's open files, and the cache lifetime (s) |
 | `KB_USAGE_TIER` | `unknown` | Tags telemetry rows: `internal` / `public` (per deployment) |
+| `KB_MCP_STAFF` / `KB_MCP_STAFF_PREFIX` | off / `/staff` | Mount the staff data endpoint (needs `KB_MCP_STAFF_TOKEN` + `KB_MCP_STAFF_API_TOKEN`, 32+ chars, different from each other and from `KB_MCP_STATIC_TOKEN`) |
+| `KB_STAFF_STATEMENT_TIMEOUT_S` / `KB_STAFF_MAX_CONCURRENT` | `30` / `3` | Per-query timeout and concurrent queries on the staff endpoint |
+| `KB_MCP_PY_STAFF` | off | The staff Python box (needs `KB_MCP_ENABLE_PYTHON=1`, `KB_MCP_AUTH=token`, `KB_MCP_PY_DATA_URL`, `KB_MCP_PY_DATA_TOKEN`; refuses credentials) |
 | `KB_USAGE_DB_URL` | unset (off) | Telemetry write conn (the **INSERT-only** `kb_usage_writer` role). Unset → usage logging no-ops. The read-only posture is preserved: this is a *separate, least-privilege* credential, not the `DSCI_AZ_*` read creds. See [usage telemetry](../infrastructure/usage.md) + `deploy/usage_schema.sql`. |
 
 ## Auth (the real boundary)

@@ -363,7 +363,49 @@ if ENABLE_INFRA:
 
 # ---- Sandboxed Python for analysis (gated; KB_MCP_ENABLE_PYTHON) ---------------
 
-if ENABLE_PYTHON:
+PY_STAFF = os.environ.get("KB_MCP_PY_STAFF", "").strip().lower() in ("1", "true", "yes")
+if PY_STAFF:
+    # the staff chatbot's Python box (mcp_server/staff/pybox.py): a box that holds no credentials
+    if not ENABLE_PYTHON or AUTH != "token":
+        raise SystemExit("KB_MCP_PY_STAFF=1 needs KB_MCP_ENABLE_PYTHON=1 and KB_MCP_AUTH=token")
+    from .staff import pybox
+
+    pybox.check_environment()
+
+    def run_python(code: str, timeout_s: int = 60) -> str:
+        return pybox.run(code, timeout_s=timeout_s)
+
+    run_python.__doc__ = pybox.DOC
+    mcp.tool(run_python)
+    # the box serves run_python only: no second, stale copy of the KB tools for the chatbot
+    import asyncio as _aio
+
+    for _t in _aio.run(mcp.list_tools()):
+        if _t.name != "run_python":
+            mcp.remove_tool(_t.name)
+    mcp.instructions = ("Python for the OCHA Centre for Humanitarian Data's staff assistant: run_python, "
+                        "with `from ocha_data import query` for the Centre's endorsed tables. Save charts "
+                        "and tables in out/ to get links to them.")
+
+    @mcp.custom_route("/files/{name}", methods=["GET"])
+    async def staff_file(request):
+        import hmac as _h
+
+        from starlette.responses import JSONResponse as _J
+        from starlette.responses import Response as _R
+
+        want = os.environ.get("KB_MCP_STATIC_TOKEN", "").strip()
+        got = request.headers.get("authorization", "")
+        if not want or not _h.compare_digest(got.encode(), f"Bearer {want}".encode()):
+            return _J({"error": "unauthorised"}, status_code=401)
+        hit = pybox.file_response(request.path_params.get("name", ""))
+        if hit is None:
+            return _J({"error": "not found"}, status_code=404)
+        data, media = hit
+        return _R(data, media_type=media, headers={"X-Content-Type-Options": "nosniff",
+                                                    "Cache-Control": "private, max-age=86400"})
+
+elif ENABLE_PYTHON:
     from . import exec_tools
 
     @mcp.tool
@@ -387,7 +429,7 @@ if ENABLE_PYTHON:
 # persistent store atomically and rebuilds the served tree in the background.
 #   GET  /internal-sync  → {"store_sha", "store_synced_at", "served_internal_sha", ...}
 #   POST /internal-sync  (X-KB-Internal-Sha: <internal repo commit>) → 202 + same JSON
-if AUTH == "token":
+if AUTH == "token" and not PY_STAFF:   # never on the staff Python box (no internal corpus there)
     import asyncio as _asyncio
     import hmac as _hmac
     import tempfile as _tempfile
@@ -505,9 +547,22 @@ def main() -> None:
         port = int(os.environ.get("PORT", "8000"))
         path = os.environ.get("KB_MCP_PATH", "/mcp")
         host_kw = {"allowed_hosts": allowed_hosts} if allowed_hosts else {}
+        mounts = []
         aa_prefix = _aa_endpoint_prefix(path)
         if aa_prefix:
-            _serve_with_aa_endpoint(host, port, path, aa_prefix, host_kw)
+            mounts.append((aa_prefix, _aa_endpoint_server().http_app(path="/mcp", **host_kw), "the AA tracker"))
+        staff_prefix = _staff_endpoint_prefix(path, [m[0] for m in mounts])
+        if staff_prefix:
+            # A staff endpoint that cannot be built (missing or weak tokens, a missing package) is
+            # left out, loudly; it must never take the tier it shares a box with down with it.
+            try:
+                from mcp_server.staff import service as staff_service
+                mounts.append((staff_prefix, staff_service.build_server().http_app(path="/mcp", **host_kw),
+                               "the staff data endpoint"))
+            except (Exception, SystemExit) as e:  # noqa: BLE001
+                print(f"[kb-mcp] staff data endpoint NOT served: {e}", file=sys.stderr, flush=True)
+        if mounts:
+            _serve_mounted(host, port, path, mounts, host_kw)
         else:
             mcp.run(transport="http", show_banner=False, host=host, port=port, path=path,
                     **host_kw)
@@ -534,15 +589,29 @@ def _aa_endpoint_prefix(kb_path: str) -> str:
     return prefix
 
 
-def _serve_with_aa_endpoint(host: str, port: int, kb_path: str, aa_prefix: str,
-                            host_kw: dict) -> None:
-    """Serve the KB endpoint and the standalone AA tracker endpoint from one process.
+def _staff_endpoint_prefix(kb_path: str, taken: list[str]) -> str:
+    """Where the staff data endpoint is mounted ('' = not served): only when KB_MCP_STAFF=1.
 
-    Two FastMCP apps under one Starlette parent: the AA app at aa_prefix (its endpoint is
-    aa_prefix + '/mcp'), the KB app at '/' with everything it already serves (the KB
-    endpoint, custom routes). Each app keeps its own Host/Origin guard (same allowlist) and
-    its own session manager; the parent runs both lifespans. The uvicorn settings mirror
-    FastMCP's own run_http_async."""
+    KB_MCP_STAFF_PREFIX, default '/staff' (MCP at '/staff/mcp', API under '/staff/api/').
+    It has its own bearer tokens whatever KB_MCP_AUTH is (mcp_server/staff/service.py)."""
+    if os.environ.get("KB_MCP_STAFF", "").strip().lower() not in ("1", "true", "yes"):
+        return ""
+    prefix = "/" + os.environ.get("KB_MCP_STAFF_PREFIX", "/staff").strip().strip("/")
+    if prefix == "/" or kb_path.rstrip("/") == prefix or kb_path.startswith(prefix + "/") \
+            or any(prefix == t or prefix.startswith(t + "/") or t.startswith(prefix + "/") for t in taken):
+        raise SystemExit(f"KB_MCP_STAFF_PREFIX={prefix!r} clashes with another endpoint")
+    return prefix
+
+
+def _serve_mounted(host: str, port: int, kb_path: str, mounts: list[tuple[str, object, str]],
+                   host_kw: dict) -> None:
+    """Serve the KB endpoint and further FastMCP apps (the AA tracker, the staff data endpoint)
+    from one process.
+
+    One Starlette parent: each extra app at its prefix (its endpoint is prefix + '/mcp'), the KB
+    app at '/' with everything it already serves (the KB endpoint, custom routes). Each app keeps
+    its own auth, Host/Origin guard (same allowlist) and session manager; the parent runs every
+    lifespan. The uvicorn settings mirror FastMCP's own run_http_async."""
     import contextlib
 
     import fastmcp
@@ -551,17 +620,19 @@ def _serve_with_aa_endpoint(host: str, port: int, kb_path: str, aa_prefix: str,
     from starlette.routing import Mount
 
     kb_app = mcp.http_app(path=kb_path, **host_kw)
-    aa_app = _aa_endpoint_server().http_app(path="/mcp", **host_kw)
+    apps = [kb_app] + [a for _, a, _ in mounts]
 
     @contextlib.asynccontextmanager
     async def lifespan(app):
-        async with kb_app.lifespan(app), aa_app.lifespan(app):
+        async with contextlib.AsyncExitStack() as stack:
+            for a in apps:
+                await stack.enter_async_context(a.lifespan(app))
             yield
 
-    app = Starlette(routes=[Mount(aa_prefix, app=aa_app), Mount("/", app=kb_app)],
+    app = Starlette(routes=[Mount(p, app=a) for p, a, _ in mounts] + [Mount("/", app=kb_app)],
                     lifespan=lifespan)
-    print(f"[ds-knowledge-base mcp] serving KB at {kb_path} and the AA tracker at "
-          f"{aa_prefix}/mcp", file=sys.stderr, flush=True)
+    print(f"[ds-knowledge-base mcp] serving KB at {kb_path}"
+          + "".join(f", {label} at {p}/mcp" for p, _, label in mounts), file=sys.stderr, flush=True)
     uvicorn.run(app, host=host, port=port, timeout_graceful_shutdown=2, lifespan="on",
                 ws="websockets-sansio", log_level=str(fastmcp.settings.log_level).lower())
 
