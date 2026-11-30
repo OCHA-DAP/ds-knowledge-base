@@ -19,11 +19,14 @@ groups:
     stage: prod
     label: "NHC tropical cyclones (Atlantic and East Pacific): tracks, forecasts, wind buffers, exposure"
     about: >-
-      NHC advisories since the pipeline started, refreshed after NHC's advisories (currently four times
-      a day, at 03:30, 09:30, 15:30 and 21:30 UTC): storms, track points, the 34/50/64-knot wind buffers
-      (observed, forecast, and forecast-only = the forecast part minus what was already observed),
-      wind-speed probability polygons, and the population inside each, by admin unit. What the
-      hurricane anticipatory-action triggers read.
+      NHC storms (the list goes back to 1954; tracks and advisories from 1990), refreshed after NHC's
+      advisories (on a temporary schedule since 2026-09-30: four runs a day; check the latest
+      issued_time), with the 34/50/64-knot wind buffers (forecast = around that advisory's forecast
+      track, keyed by issued_time; observed = the swath covered so far, keyed by valid_time;
+      forecast-only = forecast minus observed, empty when fully covered), wind-speed probability
+      polygons, and the population inside each per admin unit (join to storms.admin_population on
+      iso3, pcode, admin_level). What the hurricane anticipatory-action triggers read. Table by table:
+      the ds-storms-pipeline README.
     page: pipelines/storms-pipeline.md
     licence: "NHC: US public domain"
     tables: [storms.nhc_storms, storms.nhc_tracks_geo, storms.nhc_tracks_fcast_buffers,
@@ -67,11 +70,11 @@ groups:
   # ---------------------------------------------------------------- climate statistics (prod) --
   - id: zonal-era5
     stage: prod
-    label: "ERA5 reanalysis: monthly precipitation and temperature per admin unit"
-    about: "Zonal statistics (mean, median, min, max, sum, std) of ERA5 per admin unit and month, and which months are complete."
+    label: "ERA5 reanalysis: monthly precipitation per admin unit"
+    about: "Zonal statistics (mean, median, min, max, sum, std) of ERA5 monthly precipitation per admin unit and month (join to public.polygon on iso3, pcode, adm_level), and which months are complete."
     page: pipelines/raster-stats.md
     licence: "CC-BY-4.0; cite the CDS DOI 10.24381/cds.f17050d7 and credit Copernicus"
-    tables: [public.era5, public.era5_temp, public.era5_completeness]
+    tables: [public.era5, public.era5_completeness]
   - id: zonal-seas5
     stage: prod
     label: "ECMWF SEAS5 seasonal forecasts per admin unit"
@@ -82,14 +85,17 @@ groups:
   - id: zonal-imerg
     stage: prod
     label: "NASA IMERG daily rainfall per admin unit"
-    about: "Daily zonal statistics of IMERG precipitation per admin unit, and which days are complete."
-    page: pipelines/imerg.md
+    about: >-
+      Daily zonal statistics of IMERG Late precipitation per admin unit, and which days are complete.
+      Known bad window: the source values for 17 Oct - 2 Nov 2024 are corrupted (daily maxima of
+      1,000-4,000 mm), so anything computed over those days is wrong; leave them out.
+    page: pipelines/raster-stats.md
     licence: "NASA open data; cite Huffman et al."
     tables: [public.imerg, public.imerg_completeness]
   - id: admin-units
     stage: prod
     label: "Admin units and country codes"
-    about: "The admin units (p-codes, names, levels, areas) every per-admin table joins to, and the ISO3 country list."
+    about: "The admin units (p-codes, names, levels, areas) the ERA5, SEAS5 and IMERG statistics join to on (iso3, pcode, adm_level), for the countries those pipelines cover; and the ISO3 country list. Storm exposure uses storms.admin_population instead; the needs, IPC and population tables carry their own location codes."
     page: pipelines/raster-stats.md
     tables: [public.polygon, public.iso3]
 
@@ -198,6 +204,9 @@ excluded:
   - reason: "CHIRPS statistics and the baseline table: no pipeline page names their writer (owner to decide)"
     stage: dev
     tables: [public.chirps, public.baseline]
+  - reason: "ERA5 'temperature' table: no page documents it, and a report found precipitation-like values in it (analysis/aa-drought-indicators.md)"
+    stage: prod
+    tables: [public.era5_temp]
   - reason: "dev copies of tables whose endorsed copy is on prod"
     stage: dev
     tables: ["storms.*", public.era5, public.era5_temp, public.era5_completeness, public.seas5,

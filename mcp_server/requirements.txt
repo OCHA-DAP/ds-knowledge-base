@@ -10,5 +10,5 @@ SQLAlchemy>=2.0
 pyyaml>=6.0
 pandas>=2.0
 pyarrow>=15.0          # parquet reads via ocha-stratus
-pglast>=7.0                 # Postgres's own parser (libpg_query): the staff data endpoint's SQL gate
+pglast>=8.9,<9          # Postgres's own parser (libpg_query): the staff data endpoint's SQL gate
                             # (mcp_server/staff/sql_gate.py) refuses what it can't parse

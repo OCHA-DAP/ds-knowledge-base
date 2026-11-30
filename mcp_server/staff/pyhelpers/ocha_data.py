@@ -38,9 +38,13 @@ def query(sql, stage="prod", max_rows=50_000):
 
     resp = _request("/query", {"sql": sql, "stage": stage, "max_rows": int(max_rows), "format": "parquet"})
     df = pd.read_parquet(io.BytesIO(resp.read()))
-    if resp.headers.get("X-Capped") == "1":
+    stopped = resp.headers.get("X-Capped", "0")
+    if stopped == "rows":
         warnings.warn(f"only the first {len(df):,} rows came back; raise max_rows (up to 250,000) "
                       "or aggregate in SQL", stacklevel=2)
+    elif stopped == "size":
+        warnings.warn(f"only the first {len(df):,} rows came back: the result passed 100 MB; select fewer "
+                      "columns, aggregate, or simplify geometry in SQL", stacklevel=2)
     return df
 
 

@@ -377,6 +377,12 @@ if PY_STAFF:
 
     run_python.__doc__ = pybox.DOC
     mcp.tool(run_python)
+    # the box serves run_python only: no second, stale copy of the KB tools for the chatbot
+    import asyncio as _aio
+
+    for _t in _aio.run(mcp.list_tools()):
+        if _t.name != "run_python":
+            mcp.remove_tool(_t.name)
 
     @mcp.custom_route("/files/{name}", methods=["GET"])
     async def staff_file(request):

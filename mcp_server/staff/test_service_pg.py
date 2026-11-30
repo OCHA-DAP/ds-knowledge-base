@@ -107,6 +107,28 @@ def test_timeout_does_not_leak_into_the_next_query(monkeypatch):
     assert service.query("select 1 x", "prod").splitlines()[:2] == ["x", "1"]
 
 
+def test_byte_budget_stops_a_large_result(monkeypatch):
+    monkeypatch.setattr(service, "MCP_MAX_BYTES", 20_000)
+    out = service.query("select atcf_id, name from storms.nhc_storms order by 1", "prod", max_rows=2000)
+    last = out.splitlines()[-1]
+    assert "because the result passed" in last and "simplify geometry" in last, last
+    assert len(out.splitlines()) < 1500
+
+
+def test_string_literals_are_read_the_standard_way(engine):
+    """The gate parses strings the standard way; the session must too, whatever the server default."""
+    with engine.begin() as c:
+        c.exec_driver_sql("alter database postgres set standard_conforming_strings = off")
+    engine.dispose()
+    try:
+        out = service.query("select 'a\\' x", "prod")    # one backslash inside a standard literal
+        assert out.splitlines()[:2] == ["x", "a\\"], out
+    finally:
+        with engine.begin() as c:
+            c.exec_driver_sql("alter database postgres reset standard_conforming_strings")
+        engine.dispose()
+
+
 def test_describe_and_catalog():
     d = service.describe_table("storms.nhc_storms")
     assert "stage: prod" in d and "atcf_id" in d, d
@@ -149,6 +171,12 @@ def test_api_parquet_and_refusal(client):
     assert r.status_code == 403 and "do not read" not in r.text
     r = c.post("/api/query", json={"sql": "select amount from aa.cerf_allocation", "stage": "dev", "format": "json"}, headers=h)
     assert r.json()["rows"] == [["1234.56"]], r.text
+    # two result columns with one name, and JSON values: a DataFrame, not an HTTP 500
+    r = c.post("/api/query", json={"sql": "select count(*), count(*), jsonb_build_object('a', 1) j, "
+                                          "array_agg(season) s from storms.nhc_storms", "stage": "prod"}, headers=h)
+    assert r.status_code == 200, r.text
+    df = pd.read_parquet(io.BytesIO(r.content))
+    assert list(df.columns) == ["count", "count_2", "j", "s"] and df.loc[0, "j"] == '{"a": 1}', df
 
 
 def test_mcp_endpoint_needs_the_staff_bearer(client):

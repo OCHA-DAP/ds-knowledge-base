@@ -45,17 +45,21 @@ and neither serves the internal KB or Drive.
 **The catalogue is the boundary.** The read logins can read far more than it lists (on dev the read
 login is in `pg_read_all_data`), so [`staff/sql_gate.py`](staff/sql_gate.py) decides what runs: Postgres's
 own parser (pglast), one plain SELECT, only listed parse-node types, every relation schema-qualified
-and catalogued (a bare name only for a CTE in scope), only listed functions, no reg* casts. Behind it:
-a server-side cursor (DECLARE takes only SELECT/VALUES), a READ ONLY transaction, statement / lock /
-idle timeouts (`SET LOCAL`), a row cap (2,000 for the MCP, 250,000 for the API) and at most
-`KB_STAFF_MAX_CONCURRENT` (3) queries at once. `python -m mcp_server.staff.catalog --check` sorts every
+and catalogued (a bare name only for a CTE in scope), only listed functions, casts to plain types
+only, no column-style function calls. Behind it: a server-side cursor (DECLARE takes only
+SELECT/VALUES), a READ ONLY transaction with standard string literals pinned, statement / lock / idle
+timeouts (`SET LOCAL`), row and byte caps (2,000 rows / 5 MB for the MCP, 250,000 rows / 100 MB for
+the API; the reply says which stopped it) and at most `KB_STAFF_MAX_CONCURRENT` (3) queries at once. `python -m mcp_server.staff.catalog --check` sorts every
 live table into readable / excluded on purpose / new (unreviewed, not readable).
 
 **The Python box holds nothing worth taking.** Its three settings (its bearer, the API token, the API
-address) each reach only what a chat user already reaches, so they are assumed known. Runs are one at
-a time; every process the sandbox user leaves is killed after each run; files are read with
-`O_NOFOLLOW` from a directory opened `O_NOFOLLOW`, must be regular single-link files under 20 MB of an
-allowed type. The chatbot fetches them with the box's bearer and shows them behind its own login.
+address) each reach only what a chat user already reaches, so they are assumed known. It serves
+`run_python` only, and on Linux refuses to start unless it runs as root (so the sandbox runs as
+another user). Runs are one at a time; every process the sandbox user leaves is killed after each run;
+the file store is a fresh 0700 directory made at start, before any code runs; files are read (and
+served) with `O_NOFOLLOW` from a directory opened `O_NOFOLLOW`, must be regular single-link files
+under 20 MB of an allowed type. The chatbot fetches them with the box's bearer and shows them behind
+its own login.
 
 Tokens: [`deploy/staff_tokens.sh`](deploy/staff_tokens.sh) (three random tokens set on the three apps,
 never printed). Tests: `python -m pytest mcp_server/staff -q` (the gate's bypass list, the executor on

@@ -116,9 +116,11 @@ def run_python(code: str, timeout_s: int = _DEFAULT_TIMEOUT_S, *, extra_env: dic
             timeout=timeout_s, preexec_fn=_preexec(timeout_s),
         )
     except subprocess.TimeoutExpired:
-        return f"Timed out after {timeout_s}s (the sandbox CPU/time limit)."
+        proc = None
+        early = f"Timed out after {timeout_s}s (the sandbox CPU/time limit)."
     except Exception as e:  # noqa: BLE001 — surface to the model, don't crash the tool
-        return f"Execution error ({type(e).__name__}: {e})."
+        proc = None
+        early = f"Execution error ({type(e).__name__}: {e})."
     finally:
         if collect is not None:
             try:
@@ -126,6 +128,8 @@ def run_python(code: str, timeout_s: int = _DEFAULT_TIMEOUT_S, *, extra_env: dic
             except Exception as e:  # noqa: BLE001
                 collected = f"(files not kept: {type(e).__name__}: {e})"
         shutil.rmtree(workdir, ignore_errors=True)
+    if proc is None:   # files saved before a timeout still come back
+        return (early + "\n\n" + collected).strip() if collected else early
 
     out = (proc.stdout or "").rstrip()
     if proc.stderr and proc.stderr.strip():

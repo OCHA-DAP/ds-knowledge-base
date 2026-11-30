@@ -13,10 +13,15 @@ enforced here, never by the caller.
 
 What bounds a query, in order:
   1. sql_gate.check_query: one plain SELECT over catalogued relations, allow-listed functions only;
-  2. a READ ONLY transaction with statement, lock and idle timeouts (SET LOCAL: they end with it);
-  3. a server-side cursor read to at most max_rows + 1 rows, each cell capped for the MCP reply;
+  2. a READ ONLY transaction with statement, lock and idle timeouts, and standard string literals
+     pinned on (the gate parses strings the standard way; SET LOCAL: all of it ends with the txn);
+  3. a server-side cursor read in batches until max_rows rows or a byte budget (5 MB for the MCP,
+     100 MB for the API), whichever comes first; the reply says which stopped it;
   4. at most KB_STAFF_MAX_CONCURRENT queries at once across both doors (default 3).
-The connection is the read login from ocha-stratus (DSCI_AZ_DB_{PROD,DEV}_*), never _WRITE.
+One value larger than the budget still arrives whole (a cursor returns whole rows), so the statement
+timeout is what bounds a single huge value. The connection is the read login from ocha-stratus
+(DSCI_AZ_DB_{PROD,DEV}_*), never _WRITE, on an engine that checks a pooled connection before use,
+recycles it after 5 minutes and times out connects and dead peers.
 """
 from __future__ import annotations
 
@@ -34,6 +39,8 @@ from .sql_gate import GateError, check_query
 
 MCP_MAX_ROWS = 2_000
 API_MAX_ROWS = 250_000
+MCP_MAX_BYTES = 5 * 1024**2
+API_MAX_BYTES = 100 * 1024**2
 _CELL_CHARS = 400
 _REPLY_CHARS = 60_000
 _TIMEOUT_S = int(os.environ.get("KB_STAFF_STATEMENT_TIMEOUT_S", "30"))
@@ -44,7 +51,8 @@ _engines_lock = threading.Lock()
 
 INSTRUCTIONS = (
     "Read-only access to the OCHA Centre for Humanitarian Data's endorsed data tables: storms "
-    "(NHC, IBTrACS, ECMWF, GDACS/ADAM tracks, wind buffers and exposure, refreshed several times a day), "
+    "(NHC and GDACS/ADAM several times a day, ECMWF daily, the IBTrACS archive weekly: tracks, wind "
+    "buffers and exposure), "
     "climate statistics per admin unit (ERA5, SEAS5, IMERG), the CERF and CBPF funding mirrors, "
     "humanitarian plans and people in need, IPC and FEWS NET food security, and population. "
     "Start with data_catalog to find a table, describe_table for its columns, then query with "
@@ -65,12 +73,31 @@ def _engine(stage: str):
     with _engines_lock:
         if stage not in _engines:
             import ocha_stratus as stratus
-            _engines[stage] = stratus.get_engine(stage=stage)   # read login (write=False)
+            import sqlalchemy as sa
+
+            base = stratus.get_engine(stage=stage)   # read login (write=False): only its URL is used
+            _engines[stage] = sa.create_engine(
+                base.url, pool_pre_ping=True, pool_recycle=300, pool_size=_MAX_CONCURRENT, max_overflow=0,
+                connect_args={"connect_timeout": 10, "keepalives": 1, "keepalives_idle": 30,
+                              "keepalives_interval": 10, "keepalives_count": 3,
+                              "application_name": "kb-staff-data"})
+            base.dispose()
         return _engines[stage]
 
 
-def run_query(sql: str, stage: str, max_rows: int, cap: int) -> tuple[list[str], list[tuple], bool, list[str]]:
-    """Gate, then run. Returns (columns, rows, capped, relations). Raises GateError / Busy."""
+def _size(v) -> int:
+    if v is None:
+        return 1
+    if isinstance(v, (str, bytes, bytearray, memoryview)):
+        return len(v)
+    if isinstance(v, (dict, list)):
+        return len(json.dumps(v, default=str))
+    return 16
+
+
+def run_query(sql: str, stage: str, max_rows: int, cap: int, max_bytes: int = MCP_MAX_BYTES):
+    """Gate, then run. Returns (columns, rows, stopped, relations), where `stopped` is None (all
+    rows), "rows" (more than max_rows) or "size" (the byte budget ran out). Raises GateError / Busy."""
     if stage not in STAGES:
         raise GateError("stage must be 'prod' or 'dev'")
     used = check_query(sql, _catalog().allowed_for(stage))
@@ -86,22 +113,41 @@ def run_query(sql: str, stage: str, max_rows: int, cap: int) -> tuple[list[str],
             cur.execute(f"SET LOCAL statement_timeout = '{_TIMEOUT_S}s'")
             cur.execute("SET LOCAL lock_timeout = '5s'")
             cur.execute("SET LOCAL idle_in_transaction_session_timeout = '60s'")
+            cur.execute("SET LOCAL standard_conforming_strings = on")
             cur.close()
             named = raw.cursor(name=f"staffq_{threading.get_ident()}_{time.monotonic_ns()}")
-            named.itersize = 2_000
             named.execute(sql)              # no parameters: psycopg2 does no % interpolation
-            rows = named.fetchmany(max_rows + 1)
+            rows, total, batch, stopped = [], 0, 50, None
+            while stopped is None:
+                want = min(batch, max_rows + 1 - len(rows))
+                got = named.fetchmany(want) if want > 0 else []
+                if not got:
+                    break
+                for r in got:
+                    sz = sum(_size(v) for v in r)
+                    if total + sz > max_bytes:
+                        stopped = "size"
+                        break
+                    rows.append(r)
+                    total += sz
+                # next batch: what the budget left would hold at the average row size so far
+                batch = int(max(1, min(2_000, (max_bytes - total) / max(1, total / max(1, len(rows))))))
             cols = [d[0] for d in (named.description or [])]
             named.close()
         finally:
             try:
                 raw.rollback()
-            finally:
+            except Exception:  # noqa: BLE001 — a broken connection: keep the query's own error
+                pass
+            try:
                 raw.close()
+            except Exception:  # noqa: BLE001
+                pass
     finally:
         _slots.release()
-    capped = len(rows) > max_rows
-    return cols, rows[:max_rows], capped, used
+    if stopped is None and len(rows) > max_rows:
+        stopped = "rows"
+    return cols, rows[:max_rows], stopped, used
 
 
 def _cell(v) -> str:
@@ -176,7 +222,7 @@ def query(sql: str, stage: str = "prod", max_rows: int = 200) -> str:
     in the catalogue. Returns CSV (header + rows), at most `max_rows` (cap 2000); long cells are
     cut. Aggregate in SQL rather than pulling raw rows; use ST_AsGeoJSON / ST_AsText for geometry."""
     try:
-        cols, rows, capped, used = run_query(sql, stage, max_rows, MCP_MAX_ROWS)
+        cols, rows, stopped, used = run_query(sql, stage, max_rows, MCP_MAX_ROWS, MCP_MAX_BYTES)
     except (GateError, Busy) as e:
         return f"Refused: {e}"
     except Exception as e:  # noqa: BLE001 — the DB's own error, for the model to fix its SQL
@@ -188,7 +234,10 @@ def query(sql: str, stage: str = "prod", max_rows: int = 200) -> str:
     for r in rows:
         w.writerow([_cell(v) for v in r])
     body = buf.getvalue().rstrip("\n")
-    note = f"({len(rows)} rows{'; more exist, capped at ' + str(len(rows)) if capped else ''}; from {', '.join(used) or 'no table'})"
+    more = {None: "", "rows": f"; more exist, capped at {len(rows)}",
+            "size": f"; stopped at {len(rows)} rows because the result passed {MCP_MAX_BYTES // 1024**2} MB: "
+                    "select fewer columns, aggregate, or simplify geometry (ST_AsGeoJSON(ST_Simplify(geom, 0.01)))"}[stopped]
+    note = f"({len(rows)} rows{more}; from {', '.join(used) or 'no table'})"
     if len(body) > _REPLY_CHARS:
         body = body[:_REPLY_CHARS] + "\n… [reply cut: ask for fewer rows or columns, or aggregate]"
     return body + "\n" + note
@@ -201,19 +250,50 @@ def _api_token_ok(request) -> bool:
     return bool(want) and hmac.compare_digest(got.encode(), f"Bearer {want}".encode())
 
 
+def _unique(cols: list[str]) -> list[str]:
+    """count, count → count, count_2: a DataFrame needs distinct column names."""
+    out, used = [], set()
+    for c in cols:
+        name, n = c, 1
+        while name in used:
+            n += 1
+            name = f"{c}_{n}"
+        used.add(name)
+        out.append(name)
+    return out
+
+
+def _plain(v):
+    """A value pyarrow can write: JSON for arrays/objects, float for Decimal, str for the rest."""
+    if v is None or isinstance(v, (str, bytes, int, float, bool)) or hasattr(v, "isoformat"):
+        return v
+    if isinstance(v, (dict, list)):
+        return json.dumps(v, default=str)
+    if isinstance(v, memoryview):
+        return bytes(v)
+    if hasattr(v, "as_tuple"):   # Decimal
+        return float(v)
+    return str(v)
+
+
 def _parquet(cols: list[str], rows: list[tuple]) -> bytes:
     import pandas as pd
 
-    df = pd.DataFrame.from_records(rows, columns=cols)
-    for c in df.columns:   # Decimal, UUID, geometry hex… → plain types pyarrow can write
+    df = pd.DataFrame.from_records(rows, columns=_unique(cols))
+    for c in df.columns:
         if df[c].dtype == object:
-            sample = next((v for v in df[c] if v is not None), None)
-            if sample is not None and not isinstance(sample, (str, bytes, int, float, bool)) \
-                    and not hasattr(sample, "isoformat"):
-                df[c] = df[c].map(lambda v: None if v is None else (float(v) if hasattr(v, "as_tuple") else str(v)))
+            df[c] = df[c].map(_plain)
     buf = io.BytesIO()
     df.to_parquet(buf, index=False)
     return buf.getvalue()
+
+
+def _jsonable(v):
+    if v is None or isinstance(v, (str, int, float, bool, dict, list)):
+        return v
+    if hasattr(v, "isoformat"):
+        return v.isoformat()
+    return str(v)
 
 
 def register(srv) -> None:
@@ -250,8 +330,8 @@ def register(srv) -> None:
         except (ValueError, KeyError, TypeError) as e:
             return JSONResponse({"error": f"bad request: {e}"}, status_code=400)
         try:
-            cols, rows, capped, used = await anyio.to_thread.run_sync(
-                run_query, sql, stage, max_rows, API_MAX_ROWS)
+            cols, rows, stopped, used = await anyio.to_thread.run_sync(
+                run_query, sql, stage, max_rows, API_MAX_ROWS, API_MAX_BYTES)
         except GateError as e:
             return JSONResponse({"error": f"refused: {e}"}, status_code=403)
         except Busy as e:
@@ -259,10 +339,14 @@ def register(srv) -> None:
         except Exception as e:  # noqa: BLE001
             msg = str(getattr(e, "pgerror", None) or e).strip().splitlines()[0][:400]
             return JSONResponse({"error": f"query failed: {type(e).__name__}: {msg}"}, status_code=400)
-        headers = {"X-Rows": str(len(rows)), "X-Capped": "1" if capped else "0",
+        headers = {"X-Rows": str(len(rows)), "X-Capped": stopped or "0",
                    "X-Relations": ",".join(used)}
         if fmt == "parquet":
-            data = await anyio.to_thread.run_sync(_parquet, cols, rows)
+            try:
+                data = await anyio.to_thread.run_sync(_parquet, cols, rows)
+            except Exception as e:  # noqa: BLE001
+                return JSONResponse({"error": f"could not package the result: {type(e).__name__}: {str(e)[:300]}"},
+                                    status_code=500)
             return Response(data, media_type="application/vnd.apache.parquet", headers=headers)
         if fmt == "csv":
             buf = io.StringIO()
@@ -271,8 +355,8 @@ def register(srv) -> None:
             w.writerows([[("" if v is None else (v.isoformat() if hasattr(v, "isoformat") else v)) for v in r]
                          for r in rows])
             return Response(buf.getvalue(), media_type="text/csv", headers=headers)
-        return JSONResponse({"columns": cols, "rows": [[_cell(v) for v in r] for r in rows],
-                             "capped": capped, "relations": used}, headers=headers)
+        return JSONResponse({"columns": cols, "rows": [[_jsonable(v) for v in r] for r in rows],
+                             "stopped": stopped, "relations": used}, headers=headers)
 
 
 def build_server():

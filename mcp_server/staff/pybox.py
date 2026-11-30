@@ -14,11 +14,15 @@ So this box must hold no credentials but those two tokens and its own MCP bearer
 when DB, blob or usage credentials are in the environment. Assume all three tokens are known to
 every chatbot user; each one reaches only what the chatbot already offers.
 
-Hardening around the sandbox (it runs as `nobody`, the server as root):
-* one run at a time, and every process left by `nobody` is killed after each run, so nothing a run
-  starts can watch the next user's run;
+Hardening around the sandbox (it runs as `nobody`, the server as root; on Linux the start refuses
+a server that isn't root, because the sandbox would then run as the server's own user):
+* one run at a time, and every process left by `nobody` is killed after each run (repeated until a
+  pass finds none), so nothing a run starts can watch the next user's run;
+* the file store is made at start, before any code runs: a fresh 0700 directory of the server's
+  user (or KB_MCP_PY_FILES_DIR, refused unless it is exactly that), so the sandbox can't reach it;
 * files are read with O_NOFOLLOW from a directory opened with O_NOFOLLOW, must be regular files
-  with one link, and are size-capped: a symlink or hard link to a server file, or a FIFO, is skipped.
+  with one link, and are size-capped: a symlink or hard link to a server file, or a FIFO, is skipped;
+  the store is served the same way, so nothing in it can point elsewhere.
 """
 from __future__ import annotations
 
@@ -27,6 +31,8 @@ import re
 import secrets
 import signal
 import stat
+import sys
+import tempfile
 import threading
 import time
 from pathlib import Path
@@ -34,7 +40,7 @@ from pathlib import Path
 from .. import exec_tools
 
 HELPERS_DIR = str(Path(__file__).resolve().parent / "pyhelpers")
-FILES_DIR = Path(os.environ.get("KB_MCP_PY_FILES_DIR", "/tmp/staff-files"))
+FILES_DIR: Path | None = None       # set by init_store() at start
 FILES_PREFIX = os.environ.get("KB_MCP_PY_FILES_PREFIX", "/staff/out/")   # as the chatbot serves them
 _KEEP_S = 24 * 3600
 _STORE_MAX_BYTES = 500 * 1024**2
@@ -43,8 +49,9 @@ _MAX_FILES = 10
 _EXT = {"png": "image/png", "svg": "image/svg+xml", "jpg": "image/jpeg", "jpeg": "image/jpeg",
         "csv": "text/csv", "json": "application/json", "geojson": "application/geo+json",
         "txt": "text/plain", "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}
-NAME_RE = re.compile(r"^[0-9a-f]{32}\.(" + "|".join(_EXT) + r")$")
+NAME_RE = re.compile(r"[0-9a-f]{32}\.(" + "|".join(_EXT) + r")")   # used with fullmatch
 _SANDBOX_UID = 65534
+_SCAN = _MAX_FILES * 3
 _run_lock = threading.Lock()
 
 DOC = """Run Python for data analysis and charts; returns what it prints, and links to the files it saves.
@@ -69,25 +76,55 @@ def check_environment() -> None:
             raise SystemExit(f"KB_MCP_PY_STAFF=1 needs {k}")
     if not os.environ["KB_MCP_PY_DATA_URL"].startswith(("https://", "http://127.0.0.1", "http://localhost")):
         raise SystemExit("KB_MCP_PY_DATA_URL must be https")
+    if sys.platform.startswith("linux") and os.geteuid() != 0 \
+            and os.environ.get("KB_MCP_PY_ALLOW_NONROOT", "") != "1":
+        raise SystemExit("KB_MCP_PY_STAFF=1 must run as root on Linux, so the sandbox runs as another user")
+    init_store()
+
+
+def init_store() -> Path:
+    """Make (or check) the file store before any code runs: a 0700 directory of this process's user."""
+    global FILES_DIR
+    want = os.environ.get("KB_MCP_PY_FILES_DIR", "").strip()
+    if want:
+        try:
+            st = os.lstat(want)
+        except FileNotFoundError:
+            os.mkdir(want, 0o700)
+            st = os.lstat(want)
+        if not stat.S_ISDIR(st.st_mode) or st.st_uid != os.geteuid() or stat.S_IMODE(st.st_mode) != 0o700:
+            raise SystemExit(f"KB_MCP_PY_FILES_DIR={want} must be a real directory of this user, mode 0700")
+        FILES_DIR = Path(want)
+    else:
+        FILES_DIR = Path(tempfile.mkdtemp(prefix="staff-files-"))   # 0700, unpredictable name
+    return FILES_DIR
 
 
 def _kill_sandbox_leftovers() -> None:
     if not hasattr(os, "geteuid") or os.geteuid() != 0:
         return   # no privilege drop happened, so there is no separate sandbox user to clean up after
     me = os.getpid()
-    for pid in os.listdir("/proc") if os.path.isdir("/proc") else []:
-        if not pid.isdigit() or int(pid) == me:
-            continue
-        try:
-            with open(f"/proc/{pid}/status") as f:
-                uid = next((line.split()[1] for line in f if line.startswith("Uid:")), None)
-            if uid == str(_SANDBOX_UID):
-                os.kill(int(pid), signal.SIGKILL)
-        except (OSError, StopIteration, ValueError):
-            pass
+    for _ in range(20):        # again until a pass finds none: a process may fork while we look
+        found = 0
+        for pid in os.listdir("/proc") if os.path.isdir("/proc") else []:
+            if not pid.isdigit() or int(pid) == me:
+                continue
+            try:
+                with open(f"/proc/{pid}/status") as f:
+                    uid = next((line.split()[1] for line in f if line.startswith("Uid:")), None)
+                if uid == str(_SANDBOX_UID):
+                    os.kill(int(pid), signal.SIGKILL)
+                    found += 1
+            except (OSError, StopIteration, ValueError):
+                pass
+        if not found:
+            return
+        time.sleep(0.05)
 
 
 def _prune() -> None:
+    if FILES_DIR is None:
+        return
     try:
         files = sorted((p.stat().st_mtime, p.stat().st_size, p) for p in FILES_DIR.iterdir() if p.is_file())
     except OSError:
@@ -129,10 +166,13 @@ def _collect(workdir: str) -> str:
         dfd = os.open(os.path.join(workdir, "out"), os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     except OSError:
         return ""
+    if FILES_DIR is None:
+        raise RuntimeError("the file store was not set up")
     kept, skipped = [], []
     try:
-        FILES_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
-        for name in sorted(os.listdir(dfd))[: _MAX_FILES * 3]:
+        names = sorted(os.listdir(dfd))
+        skipped.extend(names[_SCAN:])
+        for name in names[:_SCAN]:
             ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
             if ext not in _EXT or len(kept) >= _MAX_FILES:
                 skipped.append(name)
@@ -142,7 +182,9 @@ def _collect(workdir: str) -> str:
                 skipped.append(name)
                 continue
             stored = f"{secrets.token_hex(16)}.{ext}"
-            (FILES_DIR / stored).write_bytes(data)
+            fd = os.open(FILES_DIR / stored, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+            with os.fdopen(fd, "wb") as f:
+                f.write(data)
             kept.append((name, stored))
     finally:
         os.close(dfd)
@@ -154,8 +196,8 @@ def _collect(workdir: str) -> str:
             lines.append(f"- {name}: ![{name}]({url})" if stored.endswith((".png", ".svg", ".jpg", ".jpeg"))
                          else f"- {name}: [{name}]({url})")
     if skipped:
-        lines.append(f"Not kept (type not allowed, too large, more than {_MAX_FILES}, or not a plain file): "
-                     + ", ".join(skipped[:10]))
+        lines.append(f"Not kept ({len(skipped)}: type not allowed, too large, more than {_MAX_FILES}, or not a "
+                     "plain file): " + ", ".join(skipped[:10]) + (" …" if len(skipped) > 10 else ""))
     return "\n".join(lines)
 
 
@@ -174,12 +216,15 @@ def run(code: str, timeout_s: int = 60) -> str:
 
 
 def file_response(name: str):
-    """(bytes, media type) for a stored file, or None."""
-    if not NAME_RE.match(name or ""):
+    """(bytes, media type) for a stored file, or None. Read like the sandbox's files: no links."""
+    if FILES_DIR is None or not NAME_RE.fullmatch(name or ""):
         return None
-    p = FILES_DIR / name
     try:
-        data = p.read_bytes()
+        dfd = os.open(FILES_DIR, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     except OSError:
         return None
-    return data, _EXT[name.rsplit(".", 1)[1]]
+    try:
+        data = _read_regular(dfd, name)
+    finally:
+        os.close(dfd)
+    return None if data is None else (data, _EXT[name.rsplit(".", 1)[1]])
