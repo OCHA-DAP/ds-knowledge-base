@@ -9,7 +9,9 @@
 #     they can only keep things out.
 #   * text in `about` is shown to the chatbot and its users: plain words, no secrets, no IPs.
 #
-# Owner review: DRAFT 2026-11-30 — not yet reviewed; the questions are in the PR.
+# Owner review: 2026-11-30 (Tristan). FloodScan, the Fiji Met Service and Météo-France forecast
+# tracks and the framework monitoring series are in ONLY because the assistant is OCHA-internal:
+# take those four groups out before the tool is opened to anyone outside OCHA.
 
 version: 1
 
@@ -67,6 +69,42 @@ groups:
     tables: [storms.storm_id_lookup, storms.admin_population, storms.exposure_completion,
              storms.sp_admin_population, storms.swio_admin_population]
 
+  - id: storms-fms
+    stage: prod
+    label: "Fiji Meteorological Service (RSMC Nadi) cyclone forecast tracks, wind buffers, exposure"
+    about: >-
+      The forecast tracks the Fiji Meteorological Service sends for South Pacific cyclones (2012 on;
+      one row set per forecast, keyed by disturbance_id and issued_time), the 34/50/64-knot wind
+      buffers and the population inside them per admin unit (forecast, observed and forecast-only, as
+      for NHC), and the track-shift scenarios (the track rotated by shift_deg degrees, with the
+      envelope of all scenarios and the exposure under each). What the Fiji cyclone framework's
+      monitoring reads. Not published by FMS: for OCHA staff only.
+    page: pipelines/fji-storms-monitoring.md
+    licence: "Shared with OCHA by the Fiji Meteorological Service; OCHA-internal use only, do not pass on outside OCHA"
+    tables: [storms.fms_storms, storms.fms_forecasts, storms.fms_tracks_geo,
+             storms.fms_tracks_fcast_buffers, storms.fms_tracks_fcast_exposure,
+             storms.fms_tracks_fcastonly_buffers, storms.fms_tracks_fcastonly_exposure,
+             storms.fms_tracks_obsv_buffers, storms.fms_tracks_obsv_exposure,
+             storms.fms_tracks_scenario_envelope, storms.fms_tracks_scenario_exposure,
+             storms.fms_processing_completion]
+  - id: storms-mfr
+    stage: prod
+    label: "Météo-France La Réunion cyclone tracks and forecasts (South-West Indian Ocean), buffers, exposure"
+    about: >-
+      Météo-France La Réunion's analysed tracks and forecasts for South-West Indian Ocean systems
+      (2010 on; in the tracks table kind is 'track' or 'forecast' and data_type 'analysis' or
+      'forecast'; keyed by disturbance_id and issued_time), with wind buffers, exposure per admin
+      unit and track-shift scenarios for recent systems, and the log of files received. Exposure
+      joins to storms.swio_admin_population. For OCHA staff only.
+    page: pipelines/storms-pipeline.md
+    licence: "Shared with OCHA by Météo-France; OCHA-internal use only, do not pass on outside OCHA"
+    tables: [storms.mfr_storms, storms.mfr_forecasts, storms.mfr_tracks_geo, storms.mfr_files,
+             storms.mfr_tracks_fcast_buffers, storms.mfr_tracks_fcast_exposure,
+             storms.mfr_tracks_fcastonly_buffers, storms.mfr_tracks_fcastonly_exposure,
+             storms.mfr_tracks_obsv_buffers, storms.mfr_tracks_obsv_exposure,
+             storms.mfr_tracks_scenario_envelope, storms.mfr_tracks_scenario_exposure,
+             storms.mfr_processing_completion]
+
   # ---------------------------------------------------------------- climate statistics (prod) --
   - id: zonal-era5
     stage: prod
@@ -92,6 +130,29 @@ groups:
     page: pipelines/raster-stats.md
     licence: "NASA open data; cite Huffman et al."
     tables: [public.imerg, public.imerg_completeness]
+  - id: floodscan
+    stage: prod
+    label: "FloodScan flooded fraction per admin unit, and people exposed to flooding (Africa, daily from 1998)"
+    about: >-
+      public.floodscan: daily zonal statistics of AER FloodScan flooded fraction per admin unit, two
+      rows per unit and day (band 'SFED' = standard flood extent, the one to use by default; 'MFED'
+      = the more sensitive one); join to public.polygon on (iso3, pcode, adm_level).
+      app.floodscan_exposure: people in flooded cells per admin unit and day (SFED x WorldPop, the
+      column is sum), admin levels 0 to 2, and app.floodscan_exposure_regions for DRC's custom
+      regions; app.quantile(+_regions): the latest day's 7-day average ranked against the same
+      calendar day in other years (-2 to +2); app.admin_lookup: names for the p-codes. These are
+      big tables (52 and 23 million rows) and a query has 30 seconds. app.floodscan_exposure:
+      ALWAYS filter on pcode (one, a list, or a sub-select of p-codes from public.polygon; the
+      country total is the row whose pcode is the two-letter country p-code, e.g. 'NG'); a filter
+      on iso3 alone times out. public.floodscan: filter on a valid_date range plus iso3, adm_level
+      and one band; a whole 1998-on history is slow (about 10 seconds for one country at one
+      level, aggregated in SQL) and a filter on pcode alone times out. In the app tables adm_level
+      is text ('0', '1', '2', 'region'), in public.floodscan an integer. The latest day is usually
+      two days back.
+    page: pipelines/floodexposure-monitoring.md
+    licence: "AER FloodScan, licensed to OCHA: OCHA-internal use only; figures, charts and tables from it must not be shared outside OCHA without AER's approval. Credit: AER FloodScan"
+    tables: [public.floodscan, app.floodscan_exposure, app.floodscan_exposure_regions, app.quantile,
+             app.quantile_regions, app.admin_lookup]
   - id: admin-units
     stage: prod
     label: "Admin units and country codes"
@@ -180,6 +241,23 @@ groups:
     about: "FEWS NET's IPC-compatible classifications on FEWS NET's own units. Not the IPC consensus."
     page: pipelines/fewsnet-mirror.md
     tables: [fewsnet.classification, fewsnet.units]
+  - id: framework-monitoring
+    stage: dev
+    label: "Framework monitoring series: river-flow forecasts (Nigeria, Chad, Somalia) and CHIRPS-GEFS rainfall forecasts (Cuba, Myanmar)"
+    about: >-
+      What the frameworks' own monitoring jobs store each day. Nigeria (Benue at Wuroboki) and Chad
+      (Chari at N'Djamena): GloFAS forecast and reanalysis flow and Google Flood Hub gauges, one
+      row per monitoring_date, valid_date and src. Somalia (Juba and Shabelle stations): GloFAS and
+      Google forecasts per monitoring_date, source, station and valid_date, with ensemble spread.
+      Cuba and Myanmar: CHIRPS-GEFS rainfall forecasts over the framework's area per issued_date
+      and valid_date (historical, to 2024). These are monitoring inputs: whether a framework
+      activated, and its trigger values, come from the AA tracker. Check the latest
+      monitoring_date before calling any of it current. For OCHA staff only.
+    page: pipelines/nga-flooding-monitoring.md
+    licence: "GloFAS: Copernicus CEMS, CC-BY-4.0; Google Flood Hub; CHIRPS-GEFS: UCSB CHC. OCHA-internal use only for now"
+    tables: [projects.ds_aa_nga_flooding_monitoring, projects.pa_aa_tcd_flooding_monitoring,
+             projects.ds_aa_som_floods_monitoring, projects.ds_aa_cub_hurricanes_chirps_gefs,
+             projects.ds_aa_mmr_cyclones_chirps_gefs]
   - id: population
     stage: dev
     label: "Population per admin unit (baseline)"
@@ -192,15 +270,9 @@ excluded:
   - reason: "AA tracker's own records: staff get the AA tracker through its published (open) layer instead"
     stage: dev
     tables: ["aa.*"]          # minus the OneGMS mirrors listed above, which the groups re-include
-  - reason: "FloodScan and everything derived from it: AER licence, sharing derived products needs AER approval"
-    stage: "*"
-    tables: [public.floodscan, "app.*"]
-  - reason: "Fiji Met Service / Météo-France forecast tracks: sharing not agreed yet (owner to decide)"
+  - reason: "flood-exposure app tables no page documents: app.adm (a near copy of app.admin_lookup) and the current_quantile tables (last written March 2025)"
     stage: prod
-    tables: ["storms.fms_*", "storms.mfr_*"]
-  - reason: "framework monitoring series (projects schema): kept internal for now (owner to decide)"
-    stage: dev
-    tables: ["projects.*"]
+    tables: [app.adm, app.current_quantile, app.current_quantile_regions]
   - reason: "CHIRPS statistics and the baseline table: no pipeline page names their writer (owner to decide)"
     stage: dev
     tables: [public.chirps, public.baseline]
@@ -209,7 +281,7 @@ excluded:
     tables: [public.era5_temp]
   - reason: "dev copies of tables whose endorsed copy is on prod"
     stage: dev
-    tables: ["storms.*", public.era5, public.era5_temp, public.era5_completeness, public.seas5,
+    tables: ["storms.*", public.floodscan, "app.*", public.era5, public.era5_temp, public.era5_completeness, public.seas5,
              public.seas5_completeness, public.imerg, public.imerg_completeness, public.polygon, public.iso3]
   - reason: "run logs, test tables, scheduler, usage telemetry, PostGIS internals"
     stage: "*"

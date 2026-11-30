@@ -553,9 +553,14 @@ def main() -> None:
             mounts.append((aa_prefix, _aa_endpoint_server().http_app(path="/mcp", **host_kw), "the AA tracker"))
         staff_prefix = _staff_endpoint_prefix(path, [m[0] for m in mounts])
         if staff_prefix:
-            from mcp_server.staff import service as staff_service
-            mounts.append((staff_prefix, staff_service.build_server().http_app(path="/mcp", **host_kw),
-                           "the staff data endpoint"))
+            # A staff endpoint that cannot be built (missing or weak tokens, a missing package) is
+            # left out, loudly; it must never take the tier it shares a box with down with it.
+            try:
+                from mcp_server.staff import service as staff_service
+                mounts.append((staff_prefix, staff_service.build_server().http_app(path="/mcp", **host_kw),
+                               "the staff data endpoint"))
+            except (Exception, SystemExit) as e:  # noqa: BLE001
+                print(f"[kb-mcp] staff data endpoint NOT served: {e}", file=sys.stderr, flush=True)
         if mounts:
             _serve_mounted(host, port, path, mounts, host_kw)
         else:

@@ -40,7 +40,7 @@ and neither serves the internal KB or Drive.
 | Reads | live, read-only: **only** the tables in [`staff/catalog.yml`](staff/catalog.yml) (prod + dev) | the data endpoint's API, nothing else of ours |
 | Auth | own bearers: `KB_MCP_STAFF_TOKEN` (MCP), `KB_MCP_STAFF_API_TOKEN` (API) — whatever `KB_MCP_AUTH` is | `KB_MCP_AUTH=token` (`KB_MCP_STATIC_TOKEN`, held by the chatbot) |
 | Credentials on box | the DB **read** logins (`DSCI_AZ_DB_*`), on a box that reaches the private endpoints | **none**: refuses to start with `DSCI_AZ_*`, `AZURE_*` or usage creds |
-| Host | an app on the private network (owner's choice, see the PR) | slot `staff-py` on `chd-ds-demos` ([`deploy/redeploy_staff_py.sh`](deploy/redeploy_staff_py.sh)) |
+| Host | `chd-ds-kb-mcp-internal` (on the private network; mounted at `/staff` beside the internal tier, [`deploy/redeploy_internal.sh`](deploy/redeploy_internal.sh)) | slot `staff-py` on `chd-ds-demos` ([`deploy/redeploy_staff_py.sh`](deploy/redeploy_staff_py.sh)) |
 
 **The catalogue is the boundary.** The read logins can read far more than it lists (on dev the read
 login is in `pg_read_all_data`), so [`staff/sql_gate.py`](staff/sql_gate.py) decides what runs: Postgres's
