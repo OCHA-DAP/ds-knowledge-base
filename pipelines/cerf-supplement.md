@@ -48,12 +48,12 @@ discrepancies:
   - "[gap] 22 of 193 RR drought allocations remain unresolved after the two-pass 2026-07-14 backfill (155 dated ≥ 0.8, 16 flagged not_drought ≥ 0.9) — each has an open cerf-drought issue with the sub-threshold suggestion (mixed-driver crises: Zimbabwe 2008-10 economic collapse, Lesotho/Nepal food-price entanglement, bimodal-season ambiguity)."
   - "[resolved 2026-07-13/D83] aa.cerf_allocation is now a PURE OneGMS mirror with refresh_mirror.py as its sole writer — the curated aa_adhoc/aa_note columns moved into aa.activation_allocation (the KB's DB-as-source crosswalk, curated via the kb-aa-links confirm flow; owned by ds-aa-tracking and frozen since 2026-10-05, superseded by aa.activation_funding — D115). See cerf-onegms.md."
 surfaces:
-  - {url: "https://ocha-dap.github.io/ds-cerf-supplement/", kind: landing, title: "CERF & CBPF allocation data — site landing page (hand-edited cards; products under their own paths since 2026-09-18)"}
-  - {url: "https://ocha-dap.github.io/ds-cerf-supplement/review/", kind: dashboard, title: "CERF supplement review — Storms + Droughts tabs (moved from / on 2026-09-18)"}
+  - {url: "https://ocha-dap.github.io/ds-cerf-supplement/", kind: landing, title: "CERF & CBPF allocation data — site landing page (hand-edited cards; products under their own paths since 2026-11-28)"}
+  - {url: "https://ocha-dap.github.io/ds-cerf-supplement/review/", kind: dashboard, title: "CERF supplement review — Storms + Droughts tabs (moved from / on 2026-11-28)"}
   - {url: "https://ocha-dap.github.io/ds-cerf-supplement/mirror/", kind: docs, title: "CBPF mirror — entity-relationship diagram"}
 source_repo: ocha-dap/ds-cerf-supplement
 source_branch: main
-source_sha: 9888263
+source_sha: 30461be
 code_ref:
   - "src/cerf_api.py — OneGMS API fetch + XML parse (RR/UF, keyed ApplicationCode; classify_type Storm/Drought)"
   - "src/db.py — storms.ibtracs_storms query"
@@ -76,7 +76,7 @@ extra:
   scope: "Rapid Response storm + drought allocations (WindowFullName='Rapid Response'); Underfunded excluded by definition"
   python_version: "3.12 (psycopg2-binary fails on 3.14+); the Databricks job installs its libraries from PyPI (ocha-stratus>=0.1.7); the deploy-site workflow installs with uv --no-sources"
 visibility: internal
-last_synced: "2026-09-18"
+last_synced: "2026-11-28"
 ---
 
 # CERF Supplement

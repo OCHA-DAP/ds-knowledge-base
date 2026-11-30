@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-27 06:56 UTC",
+  "generated": "2026-11-29 06:56 UTC",
   "sites": [
     {
       "repo": "ds-aa-bfa-drought",
@@ -451,11 +451,14 @@
       "final_url": "https://ocha-dap.github.io/ds-cerf-supplement/",
       "http": 200,
       "probed": true,
-      "title": "CERF Allocations × Storms & Droughts",
+      "title": "CERF & CBPF allocation data — OCHA Centre for Humanitarian Data",
       "build": "workflow",
       "branch": "main",
       "path": "/",
-      "children": [],
+      "children": [
+        "https://ocha-dap.github.io/ds-cerf-supplement/review/",
+        "https://ocha-dap.github.io/ds-cerf-supplement/mirror/"
+      ],
       "ignored": null
     },
     {
@@ -1095,9 +1098,9 @@
       "raw": "https://chd-ds-demos-cirv-hdbrh2e2deb6eec8.eastus2-01.azurewebsites.net",
       "declared_by": "apps/cirv-app.md",
       "kind": "app",
-      "title": "Compute and browse the CERF Index for Risk and Vulnerability (CIRV) used for Underfunded Emergencies allocations, from automated source collectors, and export it to the CERF workbook.",
+      "title": "CERF CIRV All Data (password)",
       "auto": false,
-      "access": "public",
+      "access": "password",
       "status": "live",
       "origin": "team",
       "discovered": false,
@@ -2896,6 +2899,38 @@
       "kind": "dashboard",
       "title": "CERF supplement review — Storms + Droughts tabs",
       "auto": false,
+      "access": "public",
+      "status": "live",
+      "origin": "team",
+      "discovered": true,
+      "repo": "ds-cerf-supplement",
+      "site": "https://ocha-dap.github.io/ds-cerf-supplement/",
+      "http": 200,
+      "live_title": "CERF & CBPF allocation data — OCHA Centre for Humanitarian Data",
+      "probed": true
+    },
+    {
+      "url": "https://ocha-dap.github.io/ds-cerf-supplement/mirror/",
+      "declared_by": "pipelines/cerf-supplement.md",
+      "kind": null,
+      "title": "CBPF mirror — ERD",
+      "auto": true,
+      "access": "public",
+      "status": "live",
+      "origin": "team",
+      "discovered": true,
+      "repo": "ds-cerf-supplement",
+      "site": "https://ocha-dap.github.io/ds-cerf-supplement/",
+      "http": 200,
+      "live_title": "CBPF mirror — ERD",
+      "probed": true
+    },
+    {
+      "url": "https://ocha-dap.github.io/ds-cerf-supplement/review/",
+      "declared_by": "pipelines/cerf-supplement.md",
+      "kind": null,
+      "title": "CERF Allocations × Storms & Droughts",
+      "auto": true,
       "access": "public",
       "status": "live",
       "origin": "team",
