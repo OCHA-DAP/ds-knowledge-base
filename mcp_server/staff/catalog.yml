@@ -41,12 +41,12 @@ groups:
     label: "IBTrACS historical tropical cyclones (all basins): tracks, wind buffers, exposure"
     about: >-
       The best-track archive for every basin, wind buffers and population exposure built from it, and
-      the South Pacific and South-West Indian Ocean historical exposure used for return periods.
+      the South Pacific historical exposure used for return periods (ibtracs_sp_*: join to
+      storms.sp_admin_population). The South-West Indian Ocean history is in the Météo-France group.
     page: pipelines/storms-pipeline.md
     licence: "IBTrACS: open (WMO Resolution 40)"
     tables: [storms.ibtracs_storms, storms.ibtracs_tracks_geo, storms.ibtracs_wind_buffers,
-             storms.ibtracs_wind_exposure, storms.ibtracs_sp_wind_buffers, storms.ibtracs_sp_wind_exposure,
-             storms.swio_hist_wind_buffers, storms.swio_hist_wind_exposure]
+             storms.ibtracs_wind_exposure, storms.ibtracs_sp_wind_buffers, storms.ibtracs_sp_wind_exposure]
   - id: storms-ecmwf
     stage: prod
     label: "ECMWF ensemble tropical cyclone forecast tracks"
@@ -73,16 +73,21 @@ groups:
     stage: prod
     label: "Fiji Meteorological Service (RSMC Nadi) cyclone forecast tracks, wind buffers, exposure"
     about: >-
-      The forecast tracks the Fiji Meteorological Service sends for South Pacific cyclones (2012 on;
-      one row set per forecast, keyed by disturbance_id and issued_time), the 34/50/64-knot wind
-      buffers and the population inside them per admin unit (forecast, observed and forecast-only, as
-      for NHC; admin levels 0 and 1; join to storms.sp_admin_population on iso3, pcode,
-      admin_level), and the position-uncertainty scenarios: 36 copies of each forecast, the whole
-      track moved by its stated position uncertainty towards compass bearing shift_deg (0, 10 ...
-      350; 0 is "moved north", NOT the forecast itself), with the forecast-only exposure under
-      each (country level only) and the envelope of them all. The forecast itself is in the
-      fcast tables. What the Fiji cyclone framework's monitoring reads. Not published by FMS: for
-      OCHA staff only.
+      The forecast tracks the Fiji Meteorological Service has sent OCHA for South Pacific cyclones.
+      NOT a complete record: 14 systems only (one in 2012/13, one each in 2020 to 2022, the rest
+      since 2024), so never count storms or work out frequencies from it; the history is IBTrACS.
+      Keyed by disturbance_id, track_type and issued_time; use track_type 'Official Forecast
+      Track' (buffers and exposure exist only for it). With them: the 34/50/64-knot wind buffers
+      (10-minute winds, so not comparable with NHC's 1-minute thresholds) and the population
+      inside them per admin unit (forecast, observed and forecast-only; admin levels 0 and 1).
+      Join exposure to storms.sp_admin_population on (iso3, pcode, admin_level), NOT to
+      storms.admin_population: these units extend into the sea and their populations differ.
+      Position-uncertainty scenarios: 36 copies of each forecast, the whole track moved by its
+      stated position uncertainty towards compass bearing shift_deg (0, 10 ... 350; 0 is "moved
+      north", NOT the forecast itself), country level only, and the envelope of them all. A bearing appears only where the moved track exposes someone: a bearing with no row for a country means ZERO exposed, so ranges, medians and counts are over all 36 (count rows with pop_exposed > 0, out of 36). Scenario figures are forecast-only exposure: compare them with the fcastonly table.
+      The Fiji framework's monitoring reads the forecast tracks and builds its own 64-knot
+      buffers: the exposure stored here is NOT the framework's trigger figure. Not published by
+      FMS: for OCHA staff only.
     page: pipelines/fji-storms-monitoring.md
     licence: "Shared with OCHA by the Fiji Meteorological Service; OCHA-internal use only, do not pass on outside OCHA"
     tables: [storms.fms_storms, storms.fms_forecasts, storms.fms_tracks_geo,
@@ -96,13 +101,20 @@ groups:
     label: "Météo-France La Réunion cyclone tracks and forecasts (South-West Indian Ocean), buffers, exposure"
     about: >-
       Météo-France La Réunion's analysed tracks and forecasts for South-West Indian Ocean systems
-      (2010 on; in the tracks table kind is 'track' or 'forecast' and data_type 'analysis' or
-      'forecast'; keyed by disturbance_id and issued_time), with wind buffers and exposure per
-      admin unit (levels 0 and 1; join to storms.swio_admin_population on iso3, pcode,
-      admin_level) for recent systems, the position-uncertainty scenarios (36 copies of each
-      forecast, the track moved by its position accuracy towards compass bearing shift_deg, 0 to
-      350; country level only; 0 is "moved north", NOT the forecast itself), and the log of files
-      received. For OCHA staff only.
+      (every season from 2010/11), keyed by disturbance_id, issued_time and kind. kind 'forecast'
+      = a forecast (its points have data_type 'analysis' for the track so far and 'forecast'
+      ahead); kind 'track' = the final track written after a system ends. For "the latest
+      forecast" filter kind = 'forecast' before taking the latest issued_time. Wind buffers are
+      at 34, 48 and 64 knots (10-minute winds; there is no 50-knot buffer, and they are not
+      comparable with NHC's 1-minute thresholds), with exposure per admin unit (levels 0 and 1)
+      for recent systems; join exposure to storms.swio_admin_population on (iso3, pcode,
+      admin_level), NOT storms.admin_population (sea-extended units). Position-uncertainty
+      scenarios: 36 copies of each forecast, the track moved by its position accuracy towards
+      compass bearing shift_deg (0 to 350; 0 is "moved north", NOT the forecast itself), country
+      level only. A bearing appears only where the moved track exposes someone: a bearing with no row for a country means ZERO exposed, so ranges, medians and counts are over all 36 (count rows with pop_exposed > 0, out of 36). Scenario figures are forecast-only exposure: compare them with the fcastonly table. swio_hist_*: one track per system since 1985/86, built mostly from
+      Météo-France's best track, with wind buffers and exposure, used for return periods (leave
+      seasons before 1998/99 out of return periods). Also the log of files received. Table by
+      table: the ds-storms-pipeline README. For OCHA staff only.
     page: pipelines/storms-pipeline.md
     licence: "Shared with OCHA by Météo-France; OCHA-internal use only, do not pass on outside OCHA"
     tables: [storms.mfr_storms, storms.mfr_forecasts, storms.mfr_tracks_geo, storms.mfr_files,
@@ -110,7 +122,8 @@ groups:
              storms.mfr_tracks_fcastonly_buffers, storms.mfr_tracks_fcastonly_exposure,
              storms.mfr_tracks_obsv_buffers, storms.mfr_tracks_obsv_exposure,
              storms.mfr_tracks_scenario_envelope, storms.mfr_tracks_scenario_exposure,
-             storms.mfr_processing_completion]
+             storms.mfr_processing_completion, storms.swio_hist_wind_buffers,
+             storms.swio_hist_wind_exposure]
 
   # ---------------------------------------------------------------- climate statistics (prod) --
   - id: zonal-era5
@@ -139,23 +152,27 @@ groups:
     tables: [public.imerg, public.imerg_completeness]
   - id: floodscan
     stage: prod
-    label: "FloodScan flooded fraction per admin unit, and people exposed to flooding (Africa, daily from 1998)"
+    label: "FloodScan flooded fraction per admin unit (Africa, 52 countries) and people exposed to flooding (14 countries), daily from 1998"
     about: >-
       public.floodscan: daily zonal statistics of AER FloodScan flooded fraction per admin unit, two
       rows per unit and day (band 'SFED' = standard flood extent, the one to use by default; 'MFED'
       = the more sensitive one); join to public.polygon on (iso3, pcode, adm_level).
       app.floodscan_exposure: people in flooded cells per admin unit and day (SFED x WorldPop, the
-      column is sum), admin levels 0 to 2, and app.floodscan_exposure_regions for DRC's custom
-      regions; app.quantile(+_regions): the latest day's 7-day average ranked against the same
+      column is sum), admin levels 0 to 2, for 14 countries ONLY (country p-codes BF, CD, CM, ET,
+      MG, ML, MW, MZ, NE, NG, SD, SO, SS, TD): no rows for another country means "not covered",
+      never "nobody exposed"; and app.floodscan_exposure_regions for DRC's custom regions; app.quantile(+_regions): the latest day's 7-day average ranked against the same
       calendar day in other years (-2 to +2); app.admin_lookup: names for the p-codes. These are
       big tables (52 and 23 million rows) and a query has 30 seconds. app.floodscan_exposure:
       ALWAYS filter on pcode (one, a list, or a sub-select of p-codes from public.polygon; the
       country total is the row whose pcode is the two-letter country p-code, e.g. 'NG'); a filter
       on iso3 alone times out. public.floodscan: filter on a valid_date range plus iso3, adm_level
-      and one band; a whole 1998-on history is slow (about 10 seconds for one country at one
-      level, aggregated in SQL) and a filter on pcode alone times out. In the app tables adm_level
-      is text ('0', '1', '2', 'region'), in public.floodscan an integer. The latest day is usually
-      two days back.
+      and one band. Its index is by date, so: for a range of a few years, add pcode = '...' freely
+      (a few seconds); for the whole 1998-on record, aggregate in SQL (for example the yearly
+      maximum grouped by pcode) with filters on iso3, adm_level and band, about 10 seconds for one
+      country at one level; to single out one unit over the whole record write
+      pcode || '' = 'NG008' in place of pcode = 'NG008', because the plain form times out. In the
+      app tables adm_level is text ('0', '1', '2', 'region'), in public.floodscan an integer. The
+      latest day is usually two days back. For OCHA staff only.
     page: pipelines/floodexposure-monitoring.md
     licence: "AER FloodScan, licensed to OCHA: OCHA-internal use only; figures, charts and tables from it must not be shared outside OCHA without AER's approval. Credit: AER FloodScan"
     tables: [public.floodscan, app.floodscan_exposure, app.floodscan_exposure_regions, app.quantile,
@@ -259,7 +276,9 @@ groups:
       monitoring_date, source, station and valid_date, with ensemble spread (only one monitoring
       date, 14 September 2026, is stored so far).
       Cuba and Myanmar: CHIRPS-GEFS rainfall forecasts over the framework's area per issued_date
-      and valid_date (historical, to 2024). These are monitoring inputs: whether a framework
+      and valid_date (historical, to 2024). The Cuba table has six rows per date pair, one per
+      variable (mean, q50, q80, q90, q95, q99): always filter on variable. Myanmar has one mean
+      column. These are monitoring inputs: whether a framework
       activated, and its trigger values, come from the AA tracker. Check the latest
       monitoring_date before calling any of it current. For OCHA staff only.
     page: pipelines/nga-flooding-monitoring.md

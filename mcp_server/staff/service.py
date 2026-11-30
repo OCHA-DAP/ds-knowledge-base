@@ -55,8 +55,9 @@ _engines_lock = threading.Lock()
 INSTRUCTIONS = (
     "Read-only access to the OCHA Centre for Humanitarian Data's endorsed data tables: storms "
     "(NHC and GDACS/ADAM several times a day, ECMWF daily, the IBTrACS archive weekly: tracks, wind "
-    "buffers and exposure), "
-    "climate statistics per admin unit (ERA5, SEAS5, IMERG), the CERF and CBPF funding mirrors, "
+    "buffers and exposure; the Fiji Meteorological Service's and Météo-France's forecast tracks), "
+    "climate statistics per admin unit (ERA5, SEAS5, IMERG), FloodScan flood statistics and "
+    "exposure, the frameworks' monitoring series, the CERF and CBPF funding mirrors, "
     "humanitarian plans and people in need, IPC and FEWS NET food security, and population. "
     "Start with data_catalog to find a table, describe_table for its columns, then query with "
     "one SELECT that names every table as schema.table. Only catalogued tables can be read; "
@@ -251,7 +252,7 @@ def describe_table(table: str, stage: str = "") -> str:
                    f"columns as of {snap.get('introspected') or 'unknown'}]")
         if r.get("comment"):
             out.append(r["comment"])
-        out.append(f"Group: {g.label}. {g.about}")
+        out.append(f"Group: {g.label}. {g.about}" + (f" Licence: {g.licence}" if g.licence else ""))
         if r.get("pk"):
             out.append("Key: " + ", ".join(r["pk"]))
         for c in r.get("columns") or []:
