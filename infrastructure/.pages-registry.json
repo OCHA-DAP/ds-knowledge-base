@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-29 06:56 UTC",
+  "generated": "2026-11-30 07:02 UTC",
   "sites": [
     {
       "repo": "ds-aa-bfa-drought",
@@ -2896,8 +2896,8 @@
       "url": "https://ocha-dap.github.io/ds-cerf-supplement/",
       "raw": "https://ocha-dap.github.io/ds-cerf-supplement/",
       "declared_by": "pipelines/cerf-supplement.md",
-      "kind": "dashboard",
-      "title": "CERF supplement review — Storms + Droughts tabs",
+      "kind": "landing",
+      "title": "CERF & CBPF allocation data — site landing page (hand-edited cards; products under their own paths since 2026-11-28)",
       "auto": false,
       "access": "public",
       "status": "live",
@@ -2911,10 +2911,11 @@
     },
     {
       "url": "https://ocha-dap.github.io/ds-cerf-supplement/mirror/",
+      "raw": "https://ocha-dap.github.io/ds-cerf-supplement/mirror/",
       "declared_by": "pipelines/cerf-supplement.md",
-      "kind": null,
-      "title": "CBPF mirror — ERD",
-      "auto": true,
+      "kind": "docs",
+      "title": "CBPF mirror — entity-relationship diagram",
+      "auto": false,
       "access": "public",
       "status": "live",
       "origin": "team",
@@ -2927,10 +2928,11 @@
     },
     {
       "url": "https://ocha-dap.github.io/ds-cerf-supplement/review/",
+      "raw": "https://ocha-dap.github.io/ds-cerf-supplement/review/",
       "declared_by": "pipelines/cerf-supplement.md",
-      "kind": null,
-      "title": "CERF Allocations × Storms & Droughts",
-      "auto": true,
+      "kind": "dashboard",
+      "title": "CERF supplement review — Storms + Droughts tabs (moved from / on 2026-11-28)",
+      "auto": false,
       "access": "public",
       "status": "live",
       "origin": "team",
