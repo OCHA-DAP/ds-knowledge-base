@@ -169,5 +169,12 @@ they can reach (env-gated). **Both are live.** (What remains Entra-blocked is on
     unauthenticated (in `az webapp deleted list`). The `KB_MCP_AUTH=token` lockdown is what made
     redoing it safe.
 
+- **Staff data endpoint + staff Python box (TEST, D128).** A third and fourth use of the same code,
+  for the chatbot's `/staff` page (OCHA staff without a Claude subscription): live, read-only access
+  to the tables in `mcp_server/staff/catalog.yml` only (a SQL gate enforces it), and `run_python`
+  on a separate box with no credentials that reads data through the endpoint's API. Not the internal
+  tier: no Drive, no internal KB, no blob. See
+  [`mcp_server/README.md`](../mcp_server/README.md#staff-data-endpoint--staff-python-box-test-d128).
+
 Full requirements, the Entra app-registration checklist, and deploy commands:
 [`mcp_server/DEPLOY.md`](../mcp_server/DEPLOY.md).
