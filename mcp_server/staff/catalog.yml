@@ -76,9 +76,13 @@ groups:
       The forecast tracks the Fiji Meteorological Service sends for South Pacific cyclones (2012 on;
       one row set per forecast, keyed by disturbance_id and issued_time), the 34/50/64-knot wind
       buffers and the population inside them per admin unit (forecast, observed and forecast-only, as
-      for NHC), and the track-shift scenarios (the track rotated by shift_deg degrees, with the
-      envelope of all scenarios and the exposure under each). What the Fiji cyclone framework's
-      monitoring reads. Not published by FMS: for OCHA staff only.
+      for NHC; admin levels 0 and 1; join to storms.sp_admin_population on iso3, pcode,
+      admin_level), and the position-uncertainty scenarios: 36 copies of each forecast, the whole
+      track moved by its stated position uncertainty towards compass bearing shift_deg (0, 10 ...
+      350; 0 is "moved north", NOT the forecast itself), with the forecast-only exposure under
+      each (country level only) and the envelope of them all. The forecast itself is in the
+      fcast tables. What the Fiji cyclone framework's monitoring reads. Not published by FMS: for
+      OCHA staff only.
     page: pipelines/fji-storms-monitoring.md
     licence: "Shared with OCHA by the Fiji Meteorological Service; OCHA-internal use only, do not pass on outside OCHA"
     tables: [storms.fms_storms, storms.fms_forecasts, storms.fms_tracks_geo,
@@ -93,9 +97,12 @@ groups:
     about: >-
       Météo-France La Réunion's analysed tracks and forecasts for South-West Indian Ocean systems
       (2010 on; in the tracks table kind is 'track' or 'forecast' and data_type 'analysis' or
-      'forecast'; keyed by disturbance_id and issued_time), with wind buffers, exposure per admin
-      unit and track-shift scenarios for recent systems, and the log of files received. Exposure
-      joins to storms.swio_admin_population. For OCHA staff only.
+      'forecast'; keyed by disturbance_id and issued_time), with wind buffers and exposure per
+      admin unit (levels 0 and 1; join to storms.swio_admin_population on iso3, pcode,
+      admin_level) for recent systems, the position-uncertainty scenarios (36 copies of each
+      forecast, the track moved by its position accuracy towards compass bearing shift_deg, 0 to
+      350; country level only; 0 is "moved north", NOT the forecast itself), and the log of files
+      received. For OCHA staff only.
     page: pipelines/storms-pipeline.md
     licence: "Shared with OCHA by Météo-France; OCHA-internal use only, do not pass on outside OCHA"
     tables: [storms.mfr_storms, storms.mfr_forecasts, storms.mfr_tracks_geo, storms.mfr_files,
@@ -245,10 +252,12 @@ groups:
     stage: dev
     label: "Framework monitoring series: river-flow forecasts (Nigeria, Chad, Somalia) and CHIRPS-GEFS rainfall forecasts (Cuba, Myanmar)"
     about: >-
-      What the frameworks' own monitoring jobs store each day. Nigeria (Benue at Wuroboki) and Chad
-      (Chari at N'Djamena): GloFAS forecast and reanalysis flow and Google Flood Hub gauges, one
-      row per monitoring_date, valid_date and src. Somalia (Juba and Shabelle stations): GloFAS and
-      Google forecasts per monitoring_date, source, station and valid_date, with ensemble spread.
+      What the frameworks' own monitoring jobs store. Nigeria (Benue at Wuroboki): GloFAS forecast
+      and reanalysis flow and ten Google Flood Hub gauges, daily, one row per monitoring_date,
+      valid_date and src. Chad (Chari at N'Djamena): the GloFAS forecast only, daily since August
+      2025, same shape. Somalia (Juba and Shabelle stations): GloFAS and Google forecasts per
+      monitoring_date, source, station and valid_date, with ensemble spread (only one monitoring
+      date, 14 September 2026, is stored so far).
       Cuba and Myanmar: CHIRPS-GEFS rainfall forecasts over the framework's area per issued_date
       and valid_date (historical, to 2024). These are monitoring inputs: whether a framework
       activated, and its trigger values, come from the AA tracker. Check the latest
