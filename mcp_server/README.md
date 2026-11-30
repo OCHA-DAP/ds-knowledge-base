@@ -54,7 +54,7 @@ The `aa_*` tools read the AA tracker's open files over HTTPS (`KB_AA_TRACKER_BAS
 `KB_AA_TRACKER_TTL` s, default 1 h; a failed refresh serves the last copy with a note), on every
 tier. On an HTTP box without auth (the public tier) they are also served on their own, with
 AA-only instructions, at `KB_MCP_AA_PREFIX` + `/mcp` (default `/aa-tracker/mcp`) — one
-process, two FastMCP apps under one Starlette parent (`_serve_with_aa_endpoint`).
+process, two FastMCP apps under one Starlette parent (`_serve_mounted`).
 
 The infra tools are registered **only** when `KB_MCP_ENABLE_INFRA` is set. Read access
 is via `ocha-stratus` with the read role (`stratus.get_engine(stage, write=False)`),

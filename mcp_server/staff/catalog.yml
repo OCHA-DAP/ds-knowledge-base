@@ -1,0 +1,209 @@
+# The staff data catalogue: the ONLY tables and views the staff data endpoint will read.
+#
+# The endpoint runs on the team's ordinary read logins, which can read much more than this, so
+# this file is the boundary (enforced by sql_gate.py). Rules:
+#   * list tables one by one — never a whole schema, never a glob;
+#   * a table not listed under `groups` is not readable, whether or not it is under `excluded`;
+#   * `excluded` records deliberate decisions, so `catalog.py --check` can tell a new table no one
+#     has looked at (unclassified) from one that was left out on purpose. Globs are fine there:
+#     they can only keep things out.
+#   * text in `about` is shown to the chatbot and its users: plain words, no secrets, no IPs.
+#
+# Owner review: DRAFT 2026-11-30 — not yet reviewed; the questions are in the PR.
+
+version: 1
+
+groups:
+  # ---------------------------------------------------------------- storms (prod) ------------
+  - id: storms-nhc
+    stage: prod
+    label: "NHC tropical cyclones (Atlantic and East Pacific): tracks, forecasts, wind buffers, exposure"
+    about: >-
+      NHC advisories since the pipeline started, refreshed after NHC's advisories (currently four times
+      a day, at 03:30, 09:30, 15:30 and 21:30 UTC): storms, track points, the 34/50/64-knot wind buffers
+      (observed, forecast, and forecast-only = the forecast part minus what was already observed),
+      wind-speed probability polygons, and the population inside each, by admin unit. What the
+      hurricane anticipatory-action triggers read.
+    page: pipelines/storms-pipeline.md
+    licence: "NHC: US public domain"
+    tables: [storms.nhc_storms, storms.nhc_tracks_geo, storms.nhc_tracks_fcast_buffers,
+             storms.nhc_tracks_fcast_exposure, storms.nhc_tracks_fcastonly_buffers,
+             storms.nhc_tracks_fcastonly_exposure, storms.nhc_tracks_obsv_buffers,
+             storms.nhc_tracks_obsv_exposure, storms.nhc_wsp_exposure, storms.nhc_wsp_fcastonly_exposure,
+             storms.nhc_wsp_fcastonly_polygon, storms.nhc_wsp_polygon_matched, storms.nhc_wsp_polygon_raw]
+  - id: storms-ibtracs
+    stage: prod
+    label: "IBTrACS historical tropical cyclones (all basins): tracks, wind buffers, exposure"
+    about: >-
+      The best-track archive for every basin, wind buffers and population exposure built from it, and
+      the South Pacific and South-West Indian Ocean historical exposure used for return periods.
+    page: pipelines/storms-pipeline.md
+    licence: "IBTrACS: open (WMO Resolution 40)"
+    tables: [storms.ibtracs_storms, storms.ibtracs_tracks_geo, storms.ibtracs_wind_buffers,
+             storms.ibtracs_wind_exposure, storms.ibtracs_sp_wind_buffers, storms.ibtracs_sp_wind_exposure,
+             storms.swio_hist_wind_buffers, storms.swio_hist_wind_exposure]
+  - id: storms-ecmwf
+    stage: prod
+    label: "ECMWF ensemble tropical cyclone forecast tracks"
+    about: "ECMWF's ensemble cyclone track forecasts (via TIGGE), daily."
+    page: pipelines/storms-pipeline.md
+    licence: "CC-BY-4.0; cite the TIGGE TC track data DOI 10.5065/D6GH9GSZ"
+    tables: [storms.ecmwf_storms, storms.ecmwf_tracks_geo]
+  - id: storms-gdacs-adam
+    stage: prod
+    label: "GDACS and WFP ADAM storm exposure"
+    about: "Admin-level exposure published by GDACS and by WFP's ADAM, refreshed several times a day, with the crosswalks to our admin units."
+    page: pipelines/storms-pipeline.md
+    licence: "GDACS and WFP ADAM public feeds"
+    tables: [storms.gdacs_exposure, storms.gdacs_fm_lookup, storms.adam_exposure, storms.adam_fm_lookup]
+  - id: storms-shared
+    stage: prod
+    label: "Storms: shared lookups"
+    about: "The storm-identity crosswalk across providers, admin-unit population used for exposure, and which exposure runs are complete."
+    page: pipelines/storms-pipeline.md
+    tables: [storms.storm_id_lookup, storms.admin_population, storms.exposure_completion,
+             storms.sp_admin_population, storms.swio_admin_population]
+
+  # ---------------------------------------------------------------- climate statistics (prod) --
+  - id: zonal-era5
+    stage: prod
+    label: "ERA5 reanalysis: monthly precipitation and temperature per admin unit"
+    about: "Zonal statistics (mean, median, min, max, sum, std) of ERA5 per admin unit and month, and which months are complete."
+    page: pipelines/raster-stats.md
+    licence: "CC-BY-4.0; cite the CDS DOI 10.24381/cds.f17050d7 and credit Copernicus"
+    tables: [public.era5, public.era5_temp, public.era5_completeness]
+  - id: zonal-seas5
+    stage: prod
+    label: "ECMWF SEAS5 seasonal forecasts per admin unit"
+    about: "Monthly precipitation forecasts by issue month and lead time, per admin unit, and which issues are complete."
+    page: pipelines/raster-stats.md
+    licence: "CC-BY-4.0; our free access is for official duties only"
+    tables: [public.seas5, public.seas5_completeness]
+  - id: zonal-imerg
+    stage: prod
+    label: "NASA IMERG daily rainfall per admin unit"
+    about: "Daily zonal statistics of IMERG precipitation per admin unit, and which days are complete."
+    page: pipelines/imerg.md
+    licence: "NASA open data; cite Huffman et al."
+    tables: [public.imerg, public.imerg_completeness]
+  - id: admin-units
+    stage: prod
+    label: "Admin units and country codes"
+    about: "The admin units (p-codes, names, levels, areas) every per-admin table joins to, and the ISO3 country list."
+    page: pipelines/raster-stats.md
+    tables: [public.polygon, public.iso3]
+
+  # ---------------------------------------------------------------- OneGMS mirrors (dev) --------
+  - id: cerf
+    stage: dev
+    label: "CERF allocations, projects and contributions (OneGMS mirror)"
+    about: >-
+      Every CERF allocation and agency project from the public CERF GMS feed, with sector and country
+      splits and donor contributions, copied daily. Key allocations on application_code, projects on
+      project_code. Plus the CERF/CBPF union views.
+    page: pipelines/cerf-supplement.md
+    tables: [aa.cerf_allocation, aa.cerf_project, aa.cerf_project_sector, aa.cerf_project_country,
+             aa.cerf_contribution, aa.v_allocation, aa.v_contribution]
+  - id: cerf-matched
+    stage: dev
+    label: "CERF allocations matched to storms and droughts"
+    about: "Which IBTrACS storm each CERF storm allocation responded to, and the rainfall-deficit months behind each drought allocation (our matching, with confidence)."
+    page: pipelines/cerf-supplement.md
+    tables: [aa.cerf_allocation_storm, aa.cerf_supplement]
+  - id: cbpf-normalised
+    stage: dev
+    label: "CBPF pooled funds: allocations, projects, contributions (normalised)"
+    about: "The country-based and regional pooled funds, their allocations, projects with cluster and sub-partner splits, and donor contributions. Key allocations on (pooled_fund_id, allocation_type_id)."
+    page: pipelines/cerf-supplement.md
+    tables: [aa.cbpf_fund, aa.cbpf_allocation, aa.cbpf_project, aa.cbpf_project_cluster,
+             aa.cbpf_project_subip, aa.cbpf_contribution]
+  - id: cbpf-raw
+    stage: dev
+    label: "CBPF public API, complete raw mirror (74 tables + 3 views)"
+    about: >-
+      One table per public CBPF API endpoint (OData sets, stored queries, the Beneficiary Data Tool),
+      refreshed daily; every table has fetched_at. The run log cbpf.mirror_run says when each was last
+      loaded. BDT reach figures are deduplicated and never sum across templates.
+    page: infrastructure/datasets/cbpf-odata.md
+    tables: [cbpf.all_poolfund, cbpf.allocation_budget_totals_by_year_and_fund,
+             cbpf.allocation_count_by_year_and_fund, cbpf.allocation_flow_by_org_type,
+             cbpf.allocation_flow_nsft, cbpf.allocation_total_v2, cbpf.allocation_total_v3,
+             cbpf.allocation_types, cbpf.allocation_v2, cbpf.apidat_cva, cbpf.ar_contributions_by_donor,
+             cbpf.bdt_disability_by_fund, cbpf.bdt_disability_by_template, cbpf.bdt_reach_by_allocation,
+             cbpf.bdt_reach_by_allocation_location, cbpf.bdt_reach_by_allocation_us,
+             cbpf.bdt_reach_by_allocation_us_location, cbpf.bdt_reach_by_fund, cbpf.bdt_reach_by_template,
+             cbpf.bdt_reach_by_template_location, cbpf.bdt_template, cbpf.benef_type_mst,
+             cbpf.cbpf_global_proj_summary_agg_v4, cbpf.cbpf_summary, cbpf.cluster_list, cbpf.cluster_v1,
+             cbpf.comm_clst_mst, cbpf.contribution_total, cbpf.contribution_v1, cbpf.donor_master,
+             cbpf.emerg_grp_mst, cbpf.emerg_type_mst, cbpf.extended_allocation_details, cbpf.gender_marker,
+             cbpf.glb_indic_mst, cbpf.hfu_management_cost, cbpf.last_modified, cbpf.location_master,
+             cbpf.logical_framework_indicator_v1, cbpf.mirror_run, cbpf.mst_allocation_source,
+             cbpf.mst_clusters, cbpf.mst_cva_type, cbpf.mst_org_type, cbpf.mst_pf_admin_location_type,
+             cbpf.mst_pooled_fund, cbpf.narrative_report_beneficiary_v1,
+             cbpf.narrative_report_logical_framework, cbpf.pf_glb_indic, cbpf.pf_glb_status,
+             cbpf.pf_global_org, cbpf.pf_marker_cva, cbpf.pf_marker_disabl, cbpf.pf_marker_gbv,
+             cbpf.pf_marker_geq, cbpf.pf_org_summary, cbpf.pf_proj_detail, cbpf.pf_proj_summary_v4,
+             cbpf.pf_rpt_clst_benef, cbpf.pipeline_project_cluster_v1, cbpf.pipeline_project_summary,
+             cbpf.pipeline_project_summary_v1, cbpf.pool_fund_beneficiary_summary, cbpf.poolfund,
+             cbpf.proj_loc_map, cbpf.project_emergency, cbpf.project_gam_summary, cbpf.project_summary,
+             cbpf.project_summary_agg_v2, cbpf.project_summary_beneficiary_detail, cbpf.project_summary_v1,
+             cbpf.project_summary_v2, cbpf.project_summary_with_location_and_cluster_v1,
+             cbpf.project_summary_with_location_v1, cbpf.sub_ip_type, cbpf.v_bdt_disability_by_group,
+             cbpf.v_bdt_reach_by_group, cbpf.v_bdt_reach_by_group_location]
+
+  # ---------------------------------------------------------------- needs and food security (dev)
+  - id: hpc
+    stage: dev
+    label: "Humanitarian response plans: plans, caseloads, people in need, severity, monitoring"
+    about: >-
+      Plans and caseloads from the HPC API, admin-level people in need from HDX, JIAF severity and
+      PiN, and the GHO dashboard's response-monitoring snapshots (dated, history kept).
+    page: pipelines/hnrp-mirror.md
+    tables: [hpc.plans, hpc.plan_caseloads, hpc.needs_admin, hpc.severity_admin, hpc.pin_admin,
+             hpc.monitoring_admin, hpc.monitoring_national, hpc.monitoring_periods]
+  - id: ipc
+    stage: dev
+    label: "IPC / Cadre Harmonisé food insecurity"
+    about: "IPC and CH analyses and the population in each phase, national and by area. Not FEWS NET."
+    page: pipelines/ipc-mirror.md
+    licence: "IPC: attribution, non-commercial"
+    tables: [ipc.analyses, ipc.population, ipc.population_admin]
+  - id: fewsnet
+    stage: dev
+    label: "FEWS NET food-security classifications"
+    about: "FEWS NET's IPC-compatible classifications on FEWS NET's own units. Not the IPC consensus."
+    page: pipelines/fewsnet-mirror.md
+    tables: [fewsnet.classification, fewsnet.units]
+  - id: population
+    stage: dev
+    label: "Population per admin unit (baseline)"
+    about: "Baseline population per admin unit from HDX HAPI, refreshed monthly."
+    page: pipelines/population-mirror.md
+    tables: [pop.population_admin]
+
+# Left out on purpose (not readable). Kept so that a new, unreviewed table can be told apart.
+excluded:
+  - reason: "AA tracker's own records: staff get the AA tracker through its published (open) layer instead"
+    stage: dev
+    tables: ["aa.*"]          # minus the OneGMS mirrors listed above, which the groups re-include
+  - reason: "FloodScan and everything derived from it: AER licence, sharing derived products needs AER approval"
+    stage: "*"
+    tables: [public.floodscan, "app.*"]
+  - reason: "Fiji Met Service / Météo-France forecast tracks: sharing not agreed yet (owner to decide)"
+    stage: prod
+    tables: ["storms.fms_*", "storms.mfr_*"]
+  - reason: "framework monitoring series (projects schema): kept internal for now (owner to decide)"
+    stage: dev
+    tables: ["projects.*"]
+  - reason: "CHIRPS statistics and the baseline table: no pipeline page names their writer (owner to decide)"
+    stage: dev
+    tables: [public.chirps, public.baseline]
+  - reason: "dev copies of tables whose endorsed copy is on prod"
+    stage: dev
+    tables: ["storms.*", public.era5, public.era5_temp, public.era5_completeness, public.seas5,
+             public.seas5_completeness, public.imerg, public.imerg_completeness, public.polygon, public.iso3]
+  - reason: "run logs, test tables, scheduler, usage telemetry, PostGIS internals"
+    stage: "*"
+    tables: [public.qa, public.ibtracs_tracks_geo_isa, public.storm_forecasts, public.spatial_ref_sys,
+             public.geography_columns, public.geometry_columns, "cron.*", "kb_usage.*",
+             storms.adam_fm_lookup_test]

@@ -90,17 +90,28 @@ def _preexec(timeout_s: int):
     return _apply
 
 
-def run_python(code: str, timeout_s: int = _DEFAULT_TIMEOUT_S) -> str:
-    """Run `code` in the sandbox and return its stdout (+ stderr). See module docstring."""
+def run_python(code: str, timeout_s: int = _DEFAULT_TIMEOUT_S, *, extra_env: dict | None = None,
+               preamble: str = "", max_timeout_s: int = _MAX_TIMEOUT_S, collect=None) -> str:
+    """Run `code` in the sandbox and return its stdout (+ stderr). See module docstring.
+
+    The keyword options are for the staff Python box (mcp_server/staff/pybox.py) and default to the
+    behaviour above: `extra_env` adds variables to the child's allow-listed env, `preamble` is one
+    line run before the code (it must not contain a newline, so tracebacks keep the user's line
+    numbers + 1), and `collect(workdir)` is called after the run, before the dir is removed; what
+    it returns is appended to the output."""
     if not code or not code.strip():
         return "No code provided."
-    timeout_s = max(1, min(int(timeout_s), _MAX_TIMEOUT_S))
+    if "\n" in preamble:
+        raise ValueError("preamble must be one line")
+    timeout_s = max(1, min(int(timeout_s), max_timeout_s))
     workdir = tempfile.mkdtemp(prefix="kbpy-")
     os.chmod(workdir, 0o777)  # usable by the dropped-privilege child
-    env = {**_SAFE_ENV_BASE, "HOME": workdir, "TMPDIR": workdir}
+    env = {**_SAFE_ENV_BASE, **(extra_env or {}), "HOME": workdir, "TMPDIR": workdir}
+    source = (preamble + "\n" + code) if preamble else code
+    collected = ""
     try:
         proc = subprocess.run(
-            [sys.executable, "-I", "-c", code],
+            [sys.executable, "-I", "-c", source],
             cwd=workdir, env=env, capture_output=True, text=True,
             timeout=timeout_s, preexec_fn=_preexec(timeout_s),
         )
@@ -109,6 +120,11 @@ def run_python(code: str, timeout_s: int = _DEFAULT_TIMEOUT_S) -> str:
     except Exception as e:  # noqa: BLE001 — surface to the model, don't crash the tool
         return f"Execution error ({type(e).__name__}: {e})."
     finally:
+        if collect is not None:
+            try:
+                collected = collect(workdir) or ""
+            except Exception as e:  # noqa: BLE001
+                collected = f"(files not kept: {type(e).__name__}: {e})"
         shutil.rmtree(workdir, ignore_errors=True)
 
     out = (proc.stdout or "").rstrip()
@@ -121,7 +137,10 @@ def run_python(code: str, timeout_s: int = _DEFAULT_TIMEOUT_S) -> str:
         sig = -proc.returncode
         limit_hint = " — exceeded the sandbox CPU/time or memory limit" if sig in (9, 24, 25) else ""
         msg = f"[sandbox terminated the process (signal {sig}){limit_hint}]"
-        return (out + "\n" + msg).strip() if out else msg
+        out = (out + "\n" + msg).strip() if out else msg
+        return (out + "\n\n" + collected).strip() if collected else out
+    if collected:
+        out = (out + "\n\n" + collected).strip()
     if proc.returncode != 0 and not out:
         return f"Exited with code {proc.returncode} and no output."
     return out or "(ran successfully; no output — use print() to see results)"
