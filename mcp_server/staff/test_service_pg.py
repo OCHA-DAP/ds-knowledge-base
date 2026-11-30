@@ -97,7 +97,7 @@ def test_layers_behind_the_gate_refuse_writes(monkeypatch):
 def test_statement_timeout(monkeypatch):
     monkeypatch.setattr(service, "_TIMEOUT_S", 1)
     out = service.query("select count(*) from generate_series(1, 10000000000)", "prod")
-    assert "statement timeout" in out, out
+    assert "1-second limit" in out, out
 
 
 def test_timeout_does_not_leak_into_the_next_query(monkeypatch):
@@ -114,7 +114,12 @@ def test_time_limit_covers_the_whole_query_not_each_batch(monkeypatch):
     t0 = __import__("time").monotonic()
     out = service.query("select pg_sleep(0.01), g from generate_series(1, 2000) g", "prod", max_rows=2000)
     took = __import__("time").monotonic() - t0
-    assert ("2-second limit" in out or "statement timeout" in out) and took < 6, (took, out[-200:])
+    assert "2-second limit" in out and took < 6, (took, out[-200:])
+
+
+def test_a_bad_query_reports_the_database_error():
+    out = service.query("select no_such_column from storms.nhc_storms", "prod")
+    assert out.startswith("Query failed: UndefinedColumn"), out
 
 
 def test_json_values_come_back_as_json():
@@ -198,6 +203,9 @@ def test_api_parquet_and_refusal(client):
          "stage": "prod"}
     r = c.post("/api/query", json={**q, "format": "json"}, headers=h)
     assert r.status_code == 200 and r.json()["rows"][0][1] == [1.5], r.text
+    r = c.post("/api/query", json={"sql": "select 'NaN'::float8 x, 'Infinity'::float8 y", "stage": "prod",
+                                   "format": "json"}, headers=h)
+    assert r.status_code == 200 and r.json()["rows"] == [[None, None]], r.text
     r = c.post("/api/query", json={**q, "format": "csv"}, headers=h)
     assert r.status_code == 200 and ",[1.5]" in r.text and "Decimal" not in r.text and "datetime" not in r.text, r.text
 

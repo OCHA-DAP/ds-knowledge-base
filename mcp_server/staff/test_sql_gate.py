@@ -47,7 +47,14 @@ OK = [
     "select mean::int, mean::double precision, pcode::varchar(3), valid_date::timestamptz, "
     "array[1, 2]::bigint[], '{\"a\": 1}'::jsonb from public.era5",
     "select st_transform(geometry, 3857), row_to_json(t) from storms.nhc_tracks_geo t",
+    "with r as (select iso3, rank() over (order by mean) as rank from public.era5) select rank from r",
 ]
+
+
+def test_alias_named_like_a_function_says_what_to_do():
+    with pytest.raises(GateError, match="rename that column or alias, or drop the qualifier"):
+        check_query("with r as (select rank() over (order by mean) as rank from public.era5) "
+                    "select r.rank from r", ALLOWED)
 
 
 @pytest.mark.parametrize("sql", OK)

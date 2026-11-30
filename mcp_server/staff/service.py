@@ -31,6 +31,7 @@ import csv
 import hmac
 import io
 import json
+import math
 import os
 import threading
 import time
@@ -168,6 +169,8 @@ def run_query(sql: str, stage: str, max_rows: int, cap: int, max_bytes: int = MC
 
 def _jsonable(v):
     """A value in plain JSON terms, all the way down: dates as ISO text, Decimal as float."""
+    if isinstance(v, float) and not math.isfinite(v):
+        return None   # JSON has no NaN or infinity
     if v is None or isinstance(v, (str, bool, int, float)):
         return v
     if isinstance(v, dict):
@@ -268,6 +271,9 @@ def query(sql: str, stage: str = "prod", max_rows: int = 200) -> str:
     except QueryTimeout as e:
         return f"Query failed: {e}; narrow it (a country, a date range) or aggregate in SQL"
     except Exception as e:  # noqa: BLE001 — the DB's own error, for the model to fix its SQL
+        if getattr(e, "pgcode", None) == "57014":   # the server's statement timeout, inside a FETCH
+            return (f"Query failed: the query passed the {_TIMEOUT_S}-second limit; narrow it "
+                    "(a country, a date range) or aggregate in SQL")
         msg = str(getattr(e, "pgerror", None) or e).strip().splitlines()[0][:400]
         return f"Query failed: {type(e).__name__}: {msg}"
     buf = io.StringIO()
@@ -376,6 +382,9 @@ def register(srv) -> None:
         except QueryTimeout as e:
             return JSONResponse({"error": f"{e}; narrow it or aggregate in SQL"}, status_code=504)
         except Exception as e:  # noqa: BLE001
+            if getattr(e, "pgcode", None) == "57014":   # the server's statement timeout, inside a FETCH
+                return JSONResponse({"error": f"the query passed the {_TIMEOUT_S}-second limit; narrow it or "
+                                              "aggregate in SQL"}, status_code=504)
             msg = str(getattr(e, "pgerror", None) or e).strip().splitlines()[0][:400]
             return JSONResponse({"error": f"query failed: {type(e).__name__}: {msg}"}, status_code=400)
         headers = {"X-Rows": str(len(rows)), "X-Capped": stopped or "0",

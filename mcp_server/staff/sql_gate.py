@@ -238,14 +238,16 @@ class _Walker:
         fields = list(node.fields or ())
         last = fields[-1] if fields else None
         if len(fields) >= 2 and isinstance(last, ast.String) and last.sval in _ROW_FUNCS:
-            raise GateError(f"write {last.sval}(…) as a function call, not as a column")
+            raise GateError(f"'{last.sval}' can't be read as alias.{last.sval} here (Postgres could read it as the "
+                            f"function {last.sval}()): rename that column or alias, or drop the qualifier")
         self._children(node, scope, depth)
 
     def _A_Indirection(self, node, scope, depth):
         # (expr).name: the same column-style call on a parenthesised row
         for ind in node.indirection or ():
             if isinstance(ind, ast.String) and ind.sval in _ROW_FUNCS:
-                raise GateError(f"write {ind.sval}(…) as a function call, not as a column")
+                raise GateError(f"'{ind.sval}' can't be read as (…).{ind.sval} here (Postgres could read it as the "
+                                f"function {ind.sval}()): rename that column or alias")
         self._children(node, scope, depth)
 
     def _SQLValueFunction(self, node, scope, depth):
