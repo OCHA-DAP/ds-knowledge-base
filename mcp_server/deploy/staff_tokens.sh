@@ -19,8 +19,12 @@ PY_APP=chd-ds-demos PY_SLOT=staff-py
 CHAT_APP=chd-ds-kb-chat
 
 t1=$(openssl rand -hex 32); t2=$(openssl rand -hex 32); t3=$(openssl rand -hex 32)
-data_url="https://$DATA_APP.azurewebsites.net/staff"
-py_url="https://$PY_APP-$PY_SLOT.azurewebsites.net/mcp"
+# the real hostnames: a slot's carries a random suffix, so never build one from the names
+data_host=$(az webapp show -g "$RG" -n "$DATA_APP" --query defaultHostName -o tsv)
+py_host=$(az webapp show -g "$RG" -n "$PY_APP" --slot "$PY_SLOT" --query defaultHostName -o tsv)
+test -n "$data_host" && test -n "$py_host" || { echo "could not read a hostname"; exit 1; }
+data_url="https://$data_host/staff"
+py_url="https://$py_host/mcp"
 
 az webapp config appsettings set -g "$RG" -n "$DATA_APP" -o none --settings \
   KB_MCP_STAFF=1 KB_MCP_STAFF_TOKEN="$t1" KB_MCP_STAFF_API_TOKEN="$t2"

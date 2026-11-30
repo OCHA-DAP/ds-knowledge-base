@@ -27,7 +27,7 @@ cmd_create() {
   # nothing of the parent's may be on this slot: it must start empty of credentials
   local names; names=$(az webapp config appsettings list -n "$APP" -g "$RG" --slot "$SLOT" --query "[].name" -o tsv)
   if grep -qE '^(DSCI_AZ_|AZURE_|KB_USAGE_DB)' <<<"$names"; then echo "credentials on the slot: remove them"; exit 1; fi
-  echo "created https://$APP-$SLOT.azurewebsites.net — now run staff_tokens.sh, then deploy"
+  echo "created https://$(az webapp show -n "$APP" -g "$RG" --slot "$SLOT" --query defaultHostName -o tsv) — now run staff_tokens.sh, then deploy"
 }
 
 cmd_deploy() {
@@ -39,7 +39,7 @@ cmd_deploy() {
   (cd "$TMP" && zip -qr app.zip . -x "*.pyc" -x "__pycache__/*")
   echo "deploying $(du -h "$TMP/app.zip" | cut -f1) to $APP/$SLOT …"
   az webapp deploy -n "$APP" -g "$RG" --slot "$SLOT" --src-path "$TMP/app.zip" --type zip
-  echo "verify: curl -s -o /dev/null -w '%{http_code}' -X POST https://$APP-$SLOT.azurewebsites.net/mcp   # 401 without the bearer"
+  echo "verify: curl -s -o /dev/null -w '%{http_code}' -X POST https://$(az webapp show -n "$APP" -g "$RG" --slot "$SLOT" --query defaultHostName -o tsv)/mcp   # 401 without the bearer"
 }
 
 case "${1:-}" in
