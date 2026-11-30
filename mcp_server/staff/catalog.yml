@@ -74,8 +74,9 @@ groups:
     label: "Fiji Meteorological Service (RSMC Nadi) cyclone forecast tracks, wind buffers, exposure"
     about: >-
       The forecast tracks the Fiji Meteorological Service has sent OCHA for South Pacific cyclones.
-      NOT a complete record: 14 systems only (one in 2012/13, one each in 2020 to 2022, the rest
-      since 2024), so never count storms or work out frequencies from it; the history is IBTrACS.
+      NOT a complete record: four systems before the 2023/24 season (one in 2012/13, one in each
+      of 2019/20 to 2021/22) and those since, so never count storms or work out frequencies from
+      it; the history is IBTrACS.
       Keyed by disturbance_id, track_type and issued_time; use track_type 'Official Forecast
       Track' (buffers and exposure exist only for it). With them: the 34/50/64-knot wind buffers
       (10-minute winds, so not comparable with NHC's 1-minute thresholds) and the population
