@@ -1,6 +1,6 @@
 ---
 content_type: infrastructure
-last_reviewed: "2026-08-07"   # bump when a human verifies the page is still accurate
+last_reviewed: "2026-12-01"   # bump when a human verifies the page is still accurate
 # The KB's own published products (site.yml). Declared here — not swept — because gen_pages_registry.py
 # IGNOREs the KB repo in its org sweep; declaring them gives them the same daily probe as every other
 # surface, and the team hub (gen_team_hub.py, D103) cards them from this.
@@ -16,7 +16,8 @@ surfaces:
 Everything in this knowledge base is created or changed by one of the paths below, and **almost all of
 them end in a human-reviewed PR.** The one exception is deterministic generators — pure functions of
 live state — which commit straight to `main`. **Claude never writes to `main` directly**, and **nothing
-auto-merges.** This page is the map of every path, every automation, and its schedule; per-script detail
+auto-merges** except two mechanically gated cases: `external-frameworks/` drafts (D92) and the steward's
+pure re-syncs (`kb-automerge.yml`, D119). This page is the map of every path, every automation, and its schedule; per-script detail
 is in [`scripts/README.md`](../scripts/README.md).
 
 **Two ways in:**
@@ -27,7 +28,7 @@ is in [`scripts/README.md`](../scripts/README.md).
 **Colour = who acts:** 🟦 **you** (any DS-team member — repo write/admin) · 🟩 the **steward** bot (`chd-ds-kb-steward`) · **grey** = **mechanical CI**
 (`github-actions[bot]`). Shared artifacts — `main`, live sources, and **PRs awaiting your review** — are
 left **white** (not an actor: the bot *opens* a PR, **you** review and merge it). Nothing green reaches
-`main` without you merging; only grey commits directly (deterministic, no judgement). And **every merge to
+`main` without you merging (bar the two gated auto-merge cases above); only grey commits directly (deterministic, no judgement). And **every merge to
 `main` auto-regenerates and redeploys the public AA map + site** (`site.yml` runs the no-DB generators →
 GitHub Pages), so the live map never drifts from the pages — no manual step.
 
@@ -129,7 +130,7 @@ Pure functions of live state; no judgment, so they regenerate and commit straigh
 | **KB self-health** — this table's workflows, judged on `main` (D106) | `gen_kb_health.py` | `kb-health.yml` | daily |
 | Framework PDF text + visual captions | `gen_framework_extracts.py`, `gen_framework_captions.py` | `framework-sync.yml` | weekly |
 | Catalog, framework READMEs, **doc counts** | `gen_catalog.py`, `gen_framework_readmes.py`, `gen_doc_counts.py` | `refresh-site.yml` | monthly |
-| **Database network map** (`db_network.html` → `/db-network/`) — every job/app that reads or writes the Postgres DBs, table groups, downstream CERF frameworks; curated text in `infrastructure/db-network.yml` | `gen_db_network.py` | `site.yml` (deploy-time, not committed) | every push + after registry / DB-snapshot / Listmonk-snapshot runs |
+| **Database network map** (`db_network.html` → `/db-network/`) — every job/app that reads or writes the Postgres DBs, table groups, downstream CERF frameworks; curated text in `infrastructure/db-network.yml` | `gen_db_network.py` | `site.yml` (deploy-time, not committed) | every push + after registry / DB-snapshot runs |
 | **Database ER map** (`db_erd.html` → `/db-erd/`) — every table and view in the Postgres DBs, grouped by where the data comes from, with declared and by-convention joins; grouping, sources and the by-convention joins curated in `infrastructure/db-erd.yml` | `gen_db_erd.py` | `site.yml` (deploy-time; the committed copy is the fallback) | every push + after DB-snapshot runs |
 | Cross-org AA page (`/anticipatory-action/global.html`, served fresh; bilingual EN/FR via `site_i18n.py`, D86 — see [docs/I18N.md](../docs/I18N.md)). The OCHA status map / trigger stats / framework pages moved to the [ds-aa-tracking site](https://ocha-dap.github.io/ds-aa-tracking/) (D110); the old URLs redirect | `gen_global_site.py`, `gen_aa_site.py` | `site.yml` (regen-at-deploy) | every push to main |
 | **Team hub** — every dashboard/app/analysis on one visual page at the Pages root (D103); pure function of the committed registries + frontmatter | `gen_team_hub.py` | `site.yml` (every deploy) | every push to `main` |
@@ -196,7 +197,7 @@ One FastMCP middleware captures **every** path (chatbot, claude.ai connectors, d
 single hook. The highest-value signal is **searches that found nothing** → a missing/mis-titled page or
 a needed search synonym. Findings route to both KB-organisation fixes and MCP-behaviour fixes.
 **Digest-first** for now (a human reviews the `kb-usage` issue); wire it into `kb-ingest` to auto-draft
-PRs once trusted. **Live and collecting since ~2026-07** (`kb_usage.events` — 397 rows at the last dev-DB
+PRs once trusted. **Live and collecting since ~2026-07** (`kb_usage.events` — ~1.7k rows at the last dev-DB
 snapshot); the middleware still no-ops gracefully on any app where `KB_USAGE_*` is unset. Caveat: the
 write credential is intended to be a **dedicated INSERT-only DB role** but is still the broader
 `dbwriter` login — see the interim note in usage.md.
@@ -436,7 +437,7 @@ portfolio every run. (See [INGESTION.md](../docs/INGESTION.md) for the framework
 - **Who opens the auto-draft PRs (and why CI runs without "Approve and run").** A PR opened by the
   default `GITHUB_TOKEN` **cannot trigger workflows** (GitHub's anti-recursion rule), so its `lint-docs`
   **link check** would sit in *action_required* until a maintainer clicks **"Approve and run"**.
-  The three PR-opening workflows (`kb-ingest.yml`, `ingest-app.yml`, `kb-steward.yml`) therefore push
+  The four PR-opening workflows (`kb-ingest.yml`, `ingest-app.yml`, `kb-steward.yml`, `docs-audit.yml`) therefore push
   the branch + open the PR with a **non-default identity**, picked in this order of preference:
   1. **GitHub App token** — `KB_BOT_APP_ID` + `KB_BOT_APP_PRIVATE_KEY` (the **chd-ds-kb-steward** App, id 4185926,
      installed on this repo only). Each run mints a short-lived installation token via

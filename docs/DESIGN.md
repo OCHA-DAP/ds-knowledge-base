@@ -21,7 +21,7 @@ flowchart TD
   end
 
   subgraph KB["The KB"]
-    Hub["<b>Public hub repo</b><br/>7 content types · raw/ extracts · generated indexes"]
+    Hub["<b>Public hub repo</b><br/>8 content types · raw/ extracts · generated indexes"]
     Int["<b>Private companion</b><br/>Drive manifest ·<br/>extracts · captions"]
     Data["<b>Data stores</b><br/>blob <code>knowledge-base</code> ·<br/>Postgres <code>aa</code>, <code>kb_usage</code>"]
   end
@@ -366,4 +366,4 @@ Lightweight ADRs. Each: the decision, why, and what it rejects. Dated. The full 
 - **Broad ingestion mechanism — RESOLVED.** Phase 2b ran (D25/D34/D39); ongoing ingestion is the automated `kb-ingest` loop with an Opus QA gate (D50/D54).
 - **Public-vs-internal default per content type — RESOLVED.** Settled by [PRIVACY.md](PRIVACY.md): classification follows the source (D44/D44b).
 - **Licensing of the repos and of this KB's content** *(open, nothing decided)* — most public team repos carry no license at all, and the KB has no content license. A proposal exists (Apache-2.0 for code, CC BY 4.0 for KB content, the no-implied-endorsement line in `NOTICE` rather than the license) along with the reasoning for rejecting non-commercial and anti-AI clauses, and a blocking carve-out for pages derived from non-commercially-licensed sources (EM-DAT, IPC). Captured in [infrastructure/licensing.md](../infrastructure/licensing.md); needs a human decision before anything ships.
-- **`pre-development` vs `development` is usually not externally determinable** *(still open)* — that's internal info. Signal: the OCHA AA site has a map where pre-dev frameworks are *not shown* (pre-dev = not on map). The site fetch itself now exists — D69/D71 prefetch the OCHA AA framework library every aa-watch run — but wiring portfolio-presence into `status` is still unbuilt; for now default to `development` when a repo exists but no published PDF, and don't sweat the pre-dev distinction.
+- **`pre-development` vs `development` is usually not externally determinable** — **RESOLVED by D124 (2026-10-27):** `status` is a document field owned by ds-aa-tracking and read-only here, so the KB no longer decides it. *Original note:* that's internal info. Signal: the OCHA AA site has a map where pre-dev frameworks are *not shown* (pre-dev = not on map). The site fetch itself now exists — D69/D71 prefetch the OCHA AA framework library every aa-watch run — but wiring portfolio-presence into `status` is still unbuilt; for now default to `development` when a repo exists but no published PDF, and don't sweat the pre-dev distinction.
