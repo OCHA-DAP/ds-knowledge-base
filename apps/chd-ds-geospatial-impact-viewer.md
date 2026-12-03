@@ -39,7 +39,7 @@ surfaces:
   - {url: "https://ocha-dap.github.io/ds-geospatial-impact-estimates/venezuela-earthquake-2026/", title: "Venezuela Earthquake 2026 — Geospatial Impact Estimates", auto: true, first_seen: 2026-11-03}
   - {url: "https://ocha-dap.github.io/ds-geospatial-impact-estimates/damage-analysis-platform/", title: "Damage Analysis Platform — Geospatial Impact Estimates", auto: true, first_seen: 2026-11-24}
 source_repo: ocha-dap/ds-geospatial-impact-estimates
-source_branch: v1
+source_branch: main
 source_sha: 7ee8f10
 code_ref:
   - asgi.py
@@ -116,10 +116,10 @@ is gated on the App Service retirement decision.
 
 ## Deployment & access
 
-- **Two parallel hosts, one codebase/branch (`v1`)** since 2026-07-15 (ADR-0023): the
+- **Two parallel hosts, one codebase/branch (`main`, named `v1` until 2026-12-02)** since 2026-07-15 (ADR-0023): the
   **Static Web App `chd-ds-satellite-impact-viewer`** (Free tier, same RG,
   https://ashy-sea-03134990f.7.azurestaticapps.net) is the live production host, deployed by
-  `swa-deploy.yml` (push to `v1` → prod; **PRs touching `web/` → SWA preview environments** on
+  `swa-deploy.yml` (push to `main` → prod; **PRs touching `web/` → SWA preview environments** on
   the staging data tier). As of 2026-08 it has **zero App Service dependencies** — PR #50 severed
   the last one, a server-side export fallback, which is now gated to the legacy
   `20260624-ve-earthquake` event only.
@@ -150,7 +150,7 @@ is gated on the App Service retirement decision.
 
 ## Maintenance / known issues
 
-- **CI exists**: `swa-deploy.yml` (push to `v1` → SWA prod; PRs touching `web/` → SWA preview
+- **CI exists**: `swa-deploy.yml` (push to `main` → SWA prod; PRs touching `web/` → SWA preview
   envs on the staging tier) and `azure-deploy.yml` (App Service). The App Service deploy is still
   zip-based under the hood (Oryx build, matches sibling `chd-ds-*` apps): build the SPA
   (`cd web && npm run build`), generate `requirements.txt` from the lock
