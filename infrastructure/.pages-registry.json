@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-02 07:05 UTC",
+  "generated": "2026-12-03 07:07 UTC",
   "sites": [
     {
       "repo": "ds-aa-bfa-drought",
@@ -563,7 +563,7 @@
       "probed": true,
       "title": "Geospatial Impact Estimates — OCHA Centre for Humanitarian Data",
       "build": "workflow",
-      "branch": "v1",
+      "branch": "main",
       "path": "/",
       "children": [
         "https://ocha-dap.github.io/ds-geospatial-impact-estimates/venezuela-earthquake-2026/",
@@ -1089,8 +1089,8 @@
       "origin": "team",
       "discovered": false,
       "repo": null,
-      "http": 200,
-      "live_title": "seasonal bulletin",
+      "http": null,
+      "live_title": "",
       "probed": true
     },
     {
