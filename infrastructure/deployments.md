@@ -109,7 +109,7 @@ creating one is an **IT request** (unlike deployments inside the shared `DsciApp
 | resource | type | repo | url | notes |
 |---|---|---|---|---|
 | chd-ds-token-issuer | Function App (Consumption, Linux, Py 3.11) | `ds-geospatial-impact-estimates` (`token-issuer/`) | https://chd-ds-token-issuer.azurewebsites.net/api/token | **shared multi-app** keyless SAS minter — [token-issuer.md](token-issuer.md) |
-| chd-ds-satellite-impact-viewer | SWA (Free) | `ds-geospatial-impact-estimates` (`swa-deploy.yml`, branch `main`; was `v1` until 2026-12-02) | https://ashy-sea-03134990f.7.azurestaticapps.net | satellite impact viewer — supersedes the `chd-ds-geospatial-impact-viewer` App Service (kept as classic-URL fallback); PR previews on staging tier |
+| chd-ds-satellite-impact-viewer | SWA (Free) | `ds-geospatial-impact-estimates` (`swa-deploy.yml`, branch `main`; was `v1` until 2026-12-02) | https://ashy-sea-03134990f.7.azurestaticapps.net | satellite impact viewer, current code; **development copy since 2026-12-02** (the public pages link the `chd-ds-geospatial-impact-viewer` App Service again); PR previews on staging tier |
 | dsci-monitor | SWA (Free) | `ds-pipelines-status` | https://thankful-ground-0e9f52a0f.7.azurestaticapps.net | pipelines-status dashboard (superseded by [pipeline-registry.md](pipeline-registry.md)) |
 | CHD-HDXSignalsBlobTriggerApp | Function App (Linux) | — (HDX Signals) | — | blob-trigger function; not DS-team-owned day-to-day |
 
