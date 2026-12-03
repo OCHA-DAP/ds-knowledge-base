@@ -122,11 +122,18 @@ is gated on the App Service retirement decision.
   the "For data providers" link (to the provider site, `cda-submission-test.unocha.org`). The
   App Service still runs its build of 2026-07-24 (Venezuela only, no multi-event landing): its
   deploy is manual and has failed since 2026-09-03 (product repo issue #11).
+- **Which data the development copy reads (since 2026-12-03):** the **working (staging) tier,
+  `platinum/`, in every environment**, production and PR previews alike (product repo
+  ADR-0047). Before that its production environment read the published tier. So working
+  data has a stable address, and no viewer with the current code shows published data: the
+  published tier (`platinum-prod/`) is read by the App Service only. Rehearsal events
+  (registry status `rehearsal`) live on the working tier and `promote.py` never publishes
+  them (product repo ADR-0048).
 - **Two parallel hosts, one codebase/branch (`main`, named `v1` until 2026-12-02)** since 2026-07-15 (ADR-0023): the
   **Static Web App `chd-ds-satellite-impact-viewer`** (Free tier, same RG,
   https://ashy-sea-03134990f.7.azurestaticapps.net) was the live production host until 2026-12-02, deployed by
-  `swa-deploy.yml` (push to `main` → prod; **PRs touching `web/` → SWA preview environments** on
-  the staging data tier). As of 2026-08 it has **zero App Service dependencies** — PR #50 severed
+  `swa-deploy.yml` (push to `main` → the app's production environment; **PRs touching `web/` →
+  SWA preview environments**; both on the staging data tier since 2026-12-03, see above). As of 2026-08 it has **zero App Service dependencies** — PR #50 severed
   the last one, a server-side export fallback, which is now gated to the legacy
   `20260624-ve-earthquake` event only.
 - **Azure App Service** Linux Python 3.13 web app `chd-ds-geospatial-impact-viewer` on plan
