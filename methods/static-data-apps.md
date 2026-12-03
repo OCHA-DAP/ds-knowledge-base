@@ -332,6 +332,40 @@ use the **[shared App Service Plan](#self-serve-alternative-deploy-into-the-shar
 [token-issuer.md](../infrastructure/token-issuer.md#hosting-context--swas-and-the-it-resource-constraint).
 Once a SWA resource *does* exist, day-to-day deploys are self-serve via its deployment token.
 
+### Deploying to a SWA someone else created — gotchas (2026-12-02)
+
+Hit while moving a provider-submission site onto a Standard SWA that IT had created from the
+portal (reference: `cda-deploy.yml` in `ds-geospatial-impact-estimates`; the full dated log is in
+the internal KB under `proposals/2026-10-unite-apps/`).
+
+- **Read the app before writing a workflow:** `az rest` GET on the app, `properties.deploymentAuthPolicy`,
+  `repositoryUrl`, `branch`, `customDomains`, `sku`. A portal-created app has policy **GitHub**:
+  Azure then checks GitHub's ID token from the *linked* repo and the *generated* workflow
+  filename, so a deploy from your own repo with your own workflow name fails with "No matching
+  Static Web App was found or the api key was invalid" or "Could not determine the Static Web App
+  from the GitHub OIDC workflow reference". Switch the policy to **DeploymentToken** first
+  (`az staticwebapp disconnect`, then PATCH `deploymentAuthPolicy` with a `repositoryToken` and
+  `buildProperties` incl. `skipGithubActionWorkflowGeneration: true`; recipe in the internal KB),
+  and send the key only, no `github_id_token`.
+- **Relinking or resetting regenerates the deployment key.** Re-read `az staticwebapp secrets list`
+  and re-store the repo secret with `printf '%s' "$KEY" | gh secret set NAME` (no trailing
+  newline) after any disconnect, `az staticwebapp update --source/--branch`, or policy change.
+- **Secrets for managed Functions go in application settings** (`az staticwebapp appsettings set`,
+  needs Contributor on the app). They are copied to PR preview environments, so previews need no
+  separate handling. Never write secrets into the package.
+- **A custom domain binds to the production environment only.** Previews stay on
+  `<host>-<n>.<region>.<n>.azurestaticapps.net`. With the CNAME already in place,
+  `az staticwebapp hostname set` validates in a couple of minutes.
+- **Do not test managed Functions through a local deploy.** The action's container
+  (`mcr.microsoft.com/appsvc/staticappsclient`) run under amd64 emulation on Apple Silicon
+  uploads static sites fine but every Functions package it produced was refused ("Failed to
+  deploy the Azure Functions"), including a one-function hello world; the same code from a GitHub
+  runner deployed first time. A failure from that path says nothing about the app.
+- **`skip_app_build: true` needs an `index.html` at the app location's root**, or the client
+  stops with "Failed to find a default file". A route rewrite of `/` can still serve another page.
+- **Pin `platform.apiRuntime`** in `staticwebapp.config.json` (Node 20 worked on a Standard app
+  in December 2026); do not rely on the default.
+
 ---
 
 ## Self-serve alternative: deploy into the shared App Service Plan
