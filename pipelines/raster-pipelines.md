@@ -104,6 +104,8 @@ All four pipelines run as Databricks jobs in the `adb-6009046713167663` workspac
 | Run IMERG | 666239885322861 | `56 40 14 * * ?` (daily at 14:40 UTC) | live / UNPAUSED |
 | Run FloodScan | 792911256578092 | `36 0 20 * * ?` (daily at 20:00 UTC) | live / UNPAUSED |
 
+There is also an **unscheduled, manually triggered** job, **FloodScan - extended historical** (`538292901176798`, job compute), attributed to this repo in the [pipeline registry](../infrastructure/pipeline-registry.md). It was called "FloodScan - extended testing" and ran with dev data until the infra-drift check saw it renamed and switched to prod (`data_mode` dev → prod) on 2026-12-04. It presumably loads the extended-historical FloodScan archive from the `HDXPIPE-102_floodscan-extended-historical` branch (see discrepancies). <!-- TODO: confirm the job's branch/entrypoint and whether it now writes the extended archive to the prod raster container. -->
+
 Note: `ds-imerg` also has a separate GHA-triggered ingest that shares the same blob paths (see downstream). The GHA `run_tests.yml` is CI-only (push/PR to `main`), not a scheduled pipeline.
 
 ## Inputs
