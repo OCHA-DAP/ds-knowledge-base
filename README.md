@@ -24,7 +24,7 @@ It is **not** a chatbot or a trained model. It's a structured markdown corpus; "
 
 **Hub-and-spoke.** This repo is the *hub* — summaries, cross-links, and the cross-framework comparison no single repo can hold. The individual `ocha-dap` repos are the *spokes*, holding the deep, code-adjacent detail. **One home per fact:** pages here link to the canonical code/PDF via `source_repo`/`code_ref` rather than copying it.
 
-Eight content types:
+Nine content types:
 
 | Folder | What's in it |
 |---|---|
@@ -34,6 +34,7 @@ Eight content types:
 | [`apps/`](apps/) | Deployed interactive surfaces (marimo / Dash / Quarto) on Azure / GH Pages — all of them, plus every other published site, are cards on the [team hub](https://ocha-dap.github.io/ds-knowledge-base/) |
 | [`analysis/`](analysis/) | Analysis repos that aren't frameworks or pipelines — regional overviews, ad-hoc activations, pre-framework exploration |
 | [`methods/`](methods/) | Cross-cutting "how we do it" — e.g. the trigger typology |
+| [`mandates/`](mandates/) | What OCHA, the Emergency Relief Coordinator and CERF were set up to do, read from the UN resolutions, Secretary-General's bulletins and budget documents themselves (texts in [`raw/mandates/`](raw/mandates/)) |
 | [`infrastructure/`](infrastructure/) | Conventions + registries: storage, database, deployments, the [pipeline registry](infrastructure/pipeline-registry.md), shared [libraries](infrastructure/libs/), the [MCP connector](infrastructure/mcp-connectors.md) |
 | [`assets/`](assets/) | What data we actually hold in blob per project — coverage / gap reports (Phase 8, piloting) |
 
