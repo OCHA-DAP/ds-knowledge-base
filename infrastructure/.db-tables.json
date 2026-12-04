@@ -184,7 +184,7 @@
 },
 "public.floodscan": {
 "rows": 52565144,
-"bytes": 8507588608,
+"bytes": 8507817984,
 "columns": [
 "iso3",
 "pcode",
@@ -202,7 +202,7 @@
 },
 "public.imerg": {
 "rows": 76862448,
-"bytes": 11865899008,
+"bytes": 11866857472,
 "columns": [
 "iso3",
 "pcode",
@@ -261,7 +261,7 @@
 },
 "public.qa": {
 "rows": 2697,
-"bytes": 1485430784,
+"bytes": 1485438976,
 "columns": [
 "date",
 "iso3",
@@ -425,7 +425,7 @@
 },
 "storms.fms_tracks_fcast_buffers": {
 "rows": 240,
-"bytes": 6709248,
+"bytes": 6733824,
 "columns": [
 "disturbance_id",
 "issued_time",
@@ -448,7 +448,7 @@
 },
 "storms.fms_tracks_fcastonly_buffers": {
 "rows": 240,
-"bytes": 6619136,
+"bytes": 6635520,
 "columns": [
 "disturbance_id",
 "issued_time",
@@ -471,7 +471,7 @@
 },
 "storms.fms_tracks_geo": {
 "rows": 1931,
-"bytes": 1007616,
+"bytes": 1015808,
 "columns": [
 "disturbance_id",
 "provider",
@@ -504,7 +504,7 @@
 },
 "storms.fms_tracks_obsv_buffers": {
 "rows": 240,
-"bytes": 3473408,
+"bytes": 4038656,
 "columns": [
 "disturbance_id",
 "valid_time",
@@ -527,7 +527,7 @@
 },
 "storms.fms_tracks_scenario_envelope": {
 "rows": 243,
-"bytes": 21676032,
+"bytes": 21708800,
 "columns": [
 "disturbance_id",
 "issued_time",
@@ -538,7 +538,7 @@
 },
 "storms.fms_tracks_scenario_exposure": {
 "rows": 6991,
-"bytes": 1245184,
+"bytes": 1253376,
 "columns": [
 "disturbance_id",
 "issued_time",
@@ -665,7 +665,7 @@
 ]
 },
 "storms.mfr_files": {
-"rows": 6657,
+"rows": 6659,
 "bytes": 6791168,
 "columns": [
 "source",
@@ -686,7 +686,7 @@
 },
 "storms.mfr_forecasts": {
 "rows": 3772,
-"bytes": 4644864,
+"bytes": 4661248,
 "columns": [
 "disturbance_id",
 "issued_time",
@@ -733,7 +733,7 @@
 },
 "storms.mfr_tracks_fcast_buffers": {
 "rows": 51,
-"bytes": 1155072,
+"bytes": 1515520,
 "columns": [
 "disturbance_id",
 "issued_time",
@@ -756,7 +756,7 @@
 },
 "storms.mfr_tracks_fcastonly_buffers": {
 "rows": 51,
-"bytes": 1138688,
+"bytes": 1499136,
 "columns": [
 "disturbance_id",
 "issued_time",
@@ -779,7 +779,7 @@
 },
 "storms.mfr_tracks_geo": {
 "rows": 56551,
-"bytes": 34635776,
+"bytes": 34668544,
 "columns": [
 "disturbance_id",
 "provider",
@@ -815,7 +815,7 @@
 },
 "storms.mfr_tracks_obsv_buffers": {
 "rows": 51,
-"bytes": 843776,
+"bytes": 909312,
 "columns": [
 "disturbance_id",
 "valid_time",
@@ -838,7 +838,7 @@
 },
 "storms.mfr_tracks_scenario_envelope": {
 "rows": 51,
-"bytes": 6881280,
+"bytes": 7569408,
 "columns": [
 "disturbance_id",
 "issued_time",
