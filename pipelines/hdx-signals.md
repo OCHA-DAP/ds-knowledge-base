@@ -63,6 +63,9 @@ downstream:
   - "Mailchimp `HDX Signals` email subscriber list — external recipients of signal alert emails"
 depends_on:
   - "ipc"
+surfaces:
+  - {url: "https://ocha-dap.github.io/hdx-signals/", title: "SEAS5 signals review", auto: true, first_seen: 2026-12-04}
+  - {url: "https://ocha-dap.github.io/hdx-signals/github_page_preview/", title: "Unusual seasonal rainfall forecast", auto: true, first_seen: 2026-12-04}
 source_repo: ocha-dap/hdx-signals
 source_branch: main
 source_sha: 697a925

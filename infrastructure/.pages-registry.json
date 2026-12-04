@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-03 07:07 UTC",
+  "generated": "2026-12-04 06:56 UTC",
   "sites": [
     {
       "repo": "ds-aa-bfa-drought",
@@ -592,6 +592,29 @@
       "ignored": null
     },
     {
+      "repo": "ds-google-ai-climate-benchmarking",
+      "name": "ds-google-ai-climate-benchmarking",
+      "visibility": "public",
+      "public": true,
+      "archived": false,
+      "url": "https://ocha-dap.github.io/ds-google-ai-climate-benchmarking/",
+      "final_url": "https://ocha-dap.github.io/ds-google-ai-climate-benchmarking/",
+      "http": 200,
+      "probed": true,
+      "title": "Google flood model benchmark — OCHA Centre for Humanitarian Data",
+      "build": "workflow",
+      "branch": "main",
+      "path": "/",
+      "children": [
+        "https://ocha-dap.github.io/ds-google-ai-climate-benchmarking/benchmark/",
+        "https://ocha-dap.github.io/ds-google-ai-climate-benchmarking/outline/",
+        "https://ocha-dap.github.io/ds-google-ai-climate-benchmarking/stations/",
+        "https://ocha-dap.github.io/ds-google-ai-climate-benchmarking/points/",
+        "https://ocha-dap.github.io/ds-google-ai-climate-benchmarking/data/"
+      ],
+      "ignored": null
+    },
+    {
       "repo": "ds-google-flood-hub",
       "name": "ds-google-flood-hub",
       "visibility": "public",
@@ -911,6 +934,25 @@
       "ignored": null
     },
     {
+      "repo": "hdx-signals",
+      "name": "hdx-signals",
+      "visibility": "public",
+      "public": true,
+      "archived": false,
+      "url": "https://ocha-dap.github.io/hdx-signals/",
+      "final_url": "https://ocha-dap.github.io/hdx-signals/",
+      "http": 200,
+      "probed": true,
+      "title": "SEAS5 signals review",
+      "build": "legacy",
+      "branch": "seas5-review",
+      "path": "/",
+      "children": [
+        "https://ocha-dap.github.io/hdx-signals/github_page_preview/"
+      ],
+      "ignored": null
+    },
+    {
       "repo": "ocha-lens",
       "name": "ocha-lens",
       "visibility": "public",
@@ -1089,8 +1131,8 @@
       "origin": "team",
       "discovered": false,
       "repo": null,
-      "http": null,
-      "live_title": "",
+      "http": 200,
+      "live_title": "seasonal bulletin",
       "probed": true
     },
     {
@@ -3391,6 +3433,102 @@
       "probed": true
     },
     {
+      "url": "https://ocha-dap.github.io/ds-google-ai-climate-benchmarking/",
+      "declared_by": null,
+      "kind": null,
+      "title": "Google flood model benchmark — OCHA Centre for Humanitarian Data",
+      "auto": false,
+      "access": "public",
+      "status": "live",
+      "origin": "team",
+      "discovered": true,
+      "repo": "ds-google-ai-climate-benchmarking",
+      "site": "https://ocha-dap.github.io/ds-google-ai-climate-benchmarking/",
+      "http": 200,
+      "live_title": "Google flood model benchmark — OCHA Centre for Humanitarian Data",
+      "probed": true
+    },
+    {
+      "url": "https://ocha-dap.github.io/ds-google-ai-climate-benchmarking/benchmark/",
+      "declared_by": null,
+      "kind": null,
+      "title": "Results · Google flood model benchmark",
+      "auto": false,
+      "access": "public",
+      "status": "live",
+      "origin": "team",
+      "discovered": true,
+      "repo": "ds-google-ai-climate-benchmarking",
+      "site": "https://ocha-dap.github.io/ds-google-ai-climate-benchmarking/",
+      "http": 200,
+      "live_title": "Results · Google flood model benchmark",
+      "probed": true
+    },
+    {
+      "url": "https://ocha-dap.github.io/ds-google-ai-climate-benchmarking/data/",
+      "declared_by": null,
+      "kind": null,
+      "title": "Data and provenance · Google flood model benchmark",
+      "auto": false,
+      "access": "public",
+      "status": "live",
+      "origin": "team",
+      "discovered": true,
+      "repo": "ds-google-ai-climate-benchmarking",
+      "site": "https://ocha-dap.github.io/ds-google-ai-climate-benchmarking/",
+      "http": 200,
+      "live_title": "Data and provenance · Google flood model benchmark",
+      "probed": true
+    },
+    {
+      "url": "https://ocha-dap.github.io/ds-google-ai-climate-benchmarking/outline/",
+      "declared_by": null,
+      "kind": null,
+      "title": "Paper outline · Google flood model benchmark",
+      "auto": false,
+      "access": "public",
+      "status": "live",
+      "origin": "team",
+      "discovered": true,
+      "repo": "ds-google-ai-climate-benchmarking",
+      "site": "https://ocha-dap.github.io/ds-google-ai-climate-benchmarking/",
+      "http": 200,
+      "live_title": "Paper outline · Google flood model benchmark",
+      "probed": true
+    },
+    {
+      "url": "https://ocha-dap.github.io/ds-google-ai-climate-benchmarking/points/",
+      "declared_by": null,
+      "kind": null,
+      "title": "Point audit · Google flood model benchmark",
+      "auto": false,
+      "access": "public",
+      "status": "live",
+      "origin": "team",
+      "discovered": true,
+      "repo": "ds-google-ai-climate-benchmarking",
+      "site": "https://ocha-dap.github.io/ds-google-ai-climate-benchmarking/",
+      "http": 200,
+      "live_title": "Point audit · Google flood model benchmark",
+      "probed": true
+    },
+    {
+      "url": "https://ocha-dap.github.io/ds-google-ai-climate-benchmarking/stations/",
+      "declared_by": null,
+      "kind": null,
+      "title": "Station audit · Google flood model benchmark",
+      "auto": false,
+      "access": "public",
+      "status": "live",
+      "origin": "team",
+      "discovered": true,
+      "repo": "ds-google-ai-climate-benchmarking",
+      "site": "https://ocha-dap.github.io/ds-google-ai-climate-benchmarking/",
+      "http": 200,
+      "live_title": "Station audit · Google flood model benchmark",
+      "probed": true
+    },
+    {
       "url": "https://ocha-dap.github.io/ds-google-flood-hub/",
       "raw": "https://ocha-dap.github.io/ds-google-flood-hub/",
       "declared_by": "apps/google-flood-hub.md",
@@ -4204,6 +4342,38 @@
       "site": "https://ocha-dap.github.io/ds-teleconnections/",
       "http": 200,
       "live_title": "ERA5 Precipitation Teleconnection Analysis",
+      "probed": true
+    },
+    {
+      "url": "https://ocha-dap.github.io/hdx-signals/",
+      "declared_by": "pipelines/hdx-signals.md",
+      "kind": null,
+      "title": "SEAS5 signals review",
+      "auto": true,
+      "access": "public",
+      "status": "live",
+      "origin": "team",
+      "discovered": true,
+      "repo": "hdx-signals",
+      "site": "https://ocha-dap.github.io/hdx-signals/",
+      "http": 200,
+      "live_title": "SEAS5 signals review",
+      "probed": true
+    },
+    {
+      "url": "https://ocha-dap.github.io/hdx-signals/github_page_preview/",
+      "declared_by": "pipelines/hdx-signals.md",
+      "kind": null,
+      "title": "Unusual seasonal rainfall forecast",
+      "auto": true,
+      "access": "public",
+      "status": "live",
+      "origin": "team",
+      "discovered": true,
+      "repo": "hdx-signals",
+      "site": "https://ocha-dap.github.io/hdx-signals/",
+      "http": 200,
+      "live_title": "Unusual seasonal rainfall forecast",
       "probed": true
     },
     {
