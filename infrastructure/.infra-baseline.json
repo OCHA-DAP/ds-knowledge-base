@@ -204,7 +204,7 @@
       "state": "Running"
     }
   },
-  "generated": "2026-12-03 12:45 UTC",
+  "generated": "2026-12-04 12:45 UTC",
   "pipelines": {
     "dbx:1002058609590918": {
       "category": "prod",
@@ -516,8 +516,8 @@
       "category": "trigger/manual",
       "compute": "job-compute",
       "cron": null,
-      "data_mode": "dev",
-      "name": "FloodScan - extended testing",
+      "data_mode": "prod",
+      "name": "FloodScan - extended historical",
       "paused": false,
       "repo": "OCHA-DAP/ds-raster-pipelines"
     },
