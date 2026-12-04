@@ -23,14 +23,15 @@ there, or clone immediately yourself:
 ## Using it
 
 - **Scope check first.** The KB covers the CHD DS team's own portfolio and
-  infrastructure. If the task merely shares vocabulary with it (a generic
+  infrastructure, plus OCHA's and CERF's mandates (`mandates/`: the UN resolutions
+  and bulletins behind them, and who can receive a CERF grant). If the task merely shares vocabulary with it (a generic
   "pipeline" or "trigger" in an unrelated project), don't search — answer normally.
 - **Announce before searching** (D112): tell the user in one line what you're
   looking for and why the KB should have it — *"Searching team KB for `<what>`
   because `<why>`"*. That line is their interception point, and articulating the
   retrieval goal keeps the search targeted.
 - **Search the KB first** for team questions (frameworks/triggers, what feeds a
-  pipeline, blob/DB conventions, past decisions) — read the clone rather than
+  pipeline, blob/DB conventions, past decisions, OCHA's or CERF's mandate) — read the clone rather than
   answering from memory, using the **Read / Grep / Glob tools, not Bash** (`cat`,
   `grep -r`, `sed`): only those reach the activity log and rollup, so a Bash search
   looks to the user like you announced a search and then read nothing. Start from
