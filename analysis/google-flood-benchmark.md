@@ -18,7 +18,7 @@ surfaces:
 # --- source repo ---
 source_repo: ocha-dap/ds-google-ai-climate-benchmarking
 source_branch: reproducible-site
-source_sha: d87f10d
+source_sha: 5b33000
 code_ref:
   - "scripts/pipeline.py — the stages from sources to site (coverage, stations, proxy, rescore, ledger, impact, site)"
   - "scripts/provenance.py + results/MANIFEST.json — every results table with its hash, script, commit and inputs"
@@ -39,7 +39,7 @@ extra:
   blob: "dev projects/ds-google-ai-climate-benchmarking/{raw,processed}/ — dated copies of the CERF feed and the Somalia spoke's published tables, the GloFAS extension from EWDS, the per-country pulls of the country evaluation"
   mirror: "the GloFAS v4 reanalysis mirror on the team blob (global/glofas/v4/reanalysis/) was built for this work; repo decision 0003"
 visibility: public
-last_synced: "2026-12-03"
+last_synced: "2026-12-04"
 ---
 
 # Google's 2026 flood model against the framework models — analysis
@@ -76,7 +76,7 @@ Four pieces, each a stage of `scripts/pipeline.py`:
 - **Country evaluation.** GRRR 2026 and GloFAS v4 at about 75,000 matched river points in every
   country CERF has funded a flood rapid response in, against EM-DAT and CERF allocation years.
 
-Headline as of 3 December 2026, in words: GRRR 2026 follows the gauges more closely than the
+Headline as of 4 December 2026, in words: GRRR 2026 follows the gauges more closely than the
 incumbents, and it does not catch more of the floods that mattered at the frameworks' own stations
 and thresholds; across all CERF flood countries its history sits slightly closer to the
 humanitarian record than GloFAS v4. The site's summary carries the numbers and their intervals.
@@ -100,7 +100,10 @@ against them.
 
 - Repo: [OCHA-DAP/ds-google-ai-climate-benchmarking](https://github.com/OCHA-DAP/ds-google-ai-climate-benchmarking),
   branch `reproducible-site` until merged. Its README has the three layers (`results/`,
-  `reference/`, the generated site) and the rules its CI enforces; decisions 0005 to 0007 record why.
+  `reference/`, the generated site) and the rules its CI enforces; decisions 0005 to 0010 record why.
+- A code review of the analysis code on 3 December 2026 found ten problems. All were fixed and the
+  affected tables rerun on 4 December; pull request 4 lists what moved. The headline above did not
+  change.
 - Rerun: `uv run scripts/pipeline.py` (about 15 minutes; team blob and shared drive). Build the
   site alone: `uv run --only-group site scripts/site/build.py` (no credentials).
 - Third-party sources: [EM-DAT](../infrastructure/datasets/emdat.md) (the manually refreshed blob
