@@ -24,6 +24,7 @@ If you're about to write the same fact on a second page, stop — give it one ho
 | library | `infrastructure/libs/` | A shared Python library the team builds on (`ocha-stratus/lens/relay/anticipy`, `ds-toolkit`, …) | API/usage reference: purpose, install + auth, key API, used-by |
 | dataset | `infrastructure/datasets/` | A **third-party** data source we consume regularly but don't produce (IPC/CH, HDX, HRP/HNRP, FEWS NET, EM-DAT, WorldPop, FAO ASI/VHI, GHSL) | reference: access/API + auth, resolution, license, loader (`code_ref`), used-by (see the folder README) |
 | method | `methods/` | Cross-cutting how-we-do-it (trigger typology, calibration, monitoring design) | free prose, emerges bottom-up |
+| mandate | `mandates/` | What OCHA/the ERC and CERF are mandated to do: GA, ECOSOC and Security Council resolutions, Secretary-General's bulletins, the Section 27 budget chain (D121) | prose cited to the paragraph in `raw/mandates/`, with the authority level of each statement; tables rendered from `mandates/registry.yml` (rules under [Source pointers](#source-pointers-every-page)) |
 | infrastructure | `infrastructure/` | Conventions: storage, DB, stratus/lens, GHA patterns | reference |
 
 Apps are deliverables/deployments, distinct from pipelines (which transform data on a schedule). The deployment *inventory* is `infrastructure/deployments.md`; `apps/` pages add the per-app prose.

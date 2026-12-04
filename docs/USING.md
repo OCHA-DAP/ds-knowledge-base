@@ -269,6 +269,7 @@ Local *commits* on main instead: `git branch <branch>` to save them, then
 | a deployed app / dashboard | `apps/<name>.md` |
 | ad-hoc activations, regional overviews, pre-framework work | `analysis/` |
 | how we do things (triggers, return periods, style) | `methods/` |
+| OCHA's and CERF's mandates, the yearly humanitarian resolutions, who can receive a CERF grant | `mandates/` |
 | DB schemas, deployments, dependency graph, datasets | `infrastructure/` |
 | what data is in blob for a project | `assets/<project>/` |
 | Drive docs, style-reference mirror (internal) | `ds-knowledge-base-internal` |
