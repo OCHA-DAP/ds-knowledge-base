@@ -183,8 +183,8 @@
 ]
 },
 "public.floodscan": {
-"rows": 52565144,
-"bytes": 8507817984,
+"rows": 79685328,
+"bytes": 12322226176,
 "columns": [
 "iso3",
 "pcode",
@@ -202,7 +202,7 @@
 },
 "public.imerg": {
 "rows": 76862448,
-"bytes": 11866857472,
+"bytes": 11867807744,
 "columns": [
 "iso3",
 "pcode",
@@ -220,6 +220,22 @@
 "public.iso3": {
 "rows": 154,
 "bytes": 57344,
+"columns": [
+"iso3",
+"src_update",
+"o_shp",
+"has_active_hrp",
+"max_adm_level",
+"stats_last_updated",
+"adm1-pcode-count",
+"adm2-pcode-count",
+"adm0-pcode-count",
+"total-pcodes"
+]
+},
+"public.iso3_backup": {
+"rows": 154,
+"bytes": 40960,
 "columns": [
 "iso3",
 "src_update",
@@ -261,7 +277,7 @@
 },
 "public.qa": {
 "rows": 2697,
-"bytes": 1485438976,
+"bytes": 1485701120,
 "columns": [
 "date",
 "iso3",
@@ -665,7 +681,7 @@
 ]
 },
 "storms.mfr_files": {
-"rows": 6659,
+"rows": 6667,
 "bytes": 6791168,
 "columns": [
 "source",
@@ -686,7 +702,7 @@
 },
 "storms.mfr_forecasts": {
 "rows": 3772,
-"bytes": 4661248,
+"bytes": 4702208,
 "columns": [
 "disturbance_id",
 "issued_time",
@@ -733,7 +749,7 @@
 },
 "storms.mfr_tracks_fcast_buffers": {
 "rows": 51,
-"bytes": 1515520,
+"bytes": 2203648,
 "columns": [
 "disturbance_id",
 "issued_time",
@@ -756,7 +772,7 @@
 },
 "storms.mfr_tracks_fcastonly_buffers": {
 "rows": 51,
-"bytes": 1499136,
+"bytes": 2179072,
 "columns": [
 "disturbance_id",
 "issued_time",
@@ -779,7 +795,7 @@
 },
 "storms.mfr_tracks_geo": {
 "rows": 56551,
-"bytes": 34668544,
+"bytes": 34725888,
 "columns": [
 "disturbance_id",
 "provider",
@@ -815,7 +831,7 @@
 },
 "storms.mfr_tracks_obsv_buffers": {
 "rows": 51,
-"bytes": 909312,
+"bytes": 1327104,
 "columns": [
 "disturbance_id",
 "valid_time",
@@ -838,7 +854,7 @@
 },
 "storms.mfr_tracks_scenario_envelope": {
 "rows": 51,
-"bytes": 7569408,
+"bytes": 8577024,
 "columns": [
 "disturbance_id",
 "issued_time",
@@ -1068,7 +1084,7 @@
 },
 "storms.swio_hist_wind_buffers": {
 "rows": 1263,
-"bytes": 76070912,
+"bytes": 76193792,
 "columns": [
 "disturbance_id",
 "storm_id",
@@ -1082,7 +1098,7 @@
 },
 "storms.swio_hist_wind_exposure": {
 "rows": 1787,
-"bytes": 352256,
+"bytes": 344064,
 "columns": [
 "disturbance_id",
 "wind_speed_kt",
