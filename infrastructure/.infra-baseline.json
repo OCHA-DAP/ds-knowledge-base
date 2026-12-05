@@ -204,7 +204,7 @@
       "state": "Running"
     }
   },
-  "generated": "2026-12-04 12:45 UTC",
+  "generated": "2026-12-05 12:48 UTC",
   "pipelines": {
     "dbx:1002058609590918": {
       "category": "prod",
@@ -296,6 +296,15 @@
       "paused": false,
       "repo": null
     },
+    "dbx:187654510479635": {
+      "category": "trigger/manual",
+      "compute": "job-compute-single-node",
+      "cron": null,
+      "data_mode": "prod",
+      "name": "SEAS5 2m Temperature MARS Backfill",
+      "paused": false,
+      "repo": "OCHA-DAP/ds-raster-pipelines"
+    },
     "dbx:197203772269744": {
       "category": "prod",
       "compute": "job-compute-single-node",
@@ -313,6 +322,24 @@
       "name": "[dev adm_hker1] US Award Beneficiary Deduplication",
       "paused": true,
       "repo": "OCHA-DAP/ds-ait-reporting"
+    },
+    "dbx:241977103095471": {
+      "category": "trigger/manual",
+      "compute": "job-compute-single-node",
+      "cron": null,
+      "data_mode": "dev",
+      "name": "[dev adm_zarno1] SEAS5 2m Temperature MARS Backfill",
+      "paused": false,
+      "repo": "OCHA-DAP/ds-raster-pipelines"
+    },
+    "dbx:255146666122011": {
+      "category": "trigger/manual",
+      "compute": "job-compute-single-node",
+      "cron": null,
+      "data_mode": "dev",
+      "name": "[dev adm_zarno1] SEAS5 Precipitation Members MARS Backfill",
+      "paused": false,
+      "repo": "OCHA-DAP/ds-raster-pipelines"
     },
     "dbx:261276947757239": {
       "category": "prod",
