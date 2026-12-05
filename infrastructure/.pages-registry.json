@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-04 06:56 UTC",
+  "generated": "2026-12-05 06:56 UTC",
   "sites": [
     {
       "repo": "ds-aa-bfa-drought",
@@ -1131,8 +1131,8 @@
       "origin": "team",
       "discovered": false,
       "repo": null,
-      "http": 200,
-      "live_title": "seasonal bulletin",
+      "http": null,
+      "live_title": "",
       "probed": true
     },
     {
@@ -4346,6 +4346,7 @@
     },
     {
       "url": "https://ocha-dap.github.io/hdx-signals/",
+      "raw": "https://ocha-dap.github.io/hdx-signals/",
       "declared_by": "pipelines/hdx-signals.md",
       "kind": null,
       "title": "SEAS5 signals review",
@@ -4362,6 +4363,7 @@
     },
     {
       "url": "https://ocha-dap.github.io/hdx-signals/github_page_preview/",
+      "raw": "https://ocha-dap.github.io/hdx-signals/github_page_preview/",
       "declared_by": "pipelines/hdx-signals.md",
       "kind": null,
       "title": "Unusual seasonal rainfall forecast",
