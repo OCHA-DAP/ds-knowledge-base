@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-05 06:56 UTC",
+  "generated": "2026-12-06 06:56 UTC",
   "sites": [
     {
       "repo": "ds-aa-bfa-drought",
@@ -943,13 +943,11 @@
       "final_url": "https://ocha-dap.github.io/hdx-signals/",
       "http": 200,
       "probed": true,
-      "title": "SEAS5 signals review",
-      "build": "legacy",
-      "branch": "seas5-review",
+      "title": "Unusual seasonal rainfall forecast",
+      "build": "workflow",
+      "branch": "main",
       "path": "/",
-      "children": [
-        "https://ocha-dap.github.io/hdx-signals/github_page_preview/"
-      ],
+      "children": [],
       "ignored": null
     },
     {
@@ -1131,8 +1129,8 @@
       "origin": "team",
       "discovered": false,
       "repo": null,
-      "http": null,
-      "live_title": "",
+      "http": 200,
+      "live_title": "seasonal bulletin",
       "probed": true
     },
     {
@@ -4358,7 +4356,7 @@
       "repo": "hdx-signals",
       "site": "https://ocha-dap.github.io/hdx-signals/",
       "http": 200,
-      "live_title": "SEAS5 signals review",
+      "live_title": "Unusual seasonal rainfall forecast",
       "probed": true
     },
     {
@@ -4371,11 +4369,10 @@
       "access": "public",
       "status": "live",
       "origin": "team",
-      "discovered": true,
+      "discovered": false,
       "repo": "hdx-signals",
-      "site": "https://ocha-dap.github.io/hdx-signals/",
-      "http": 200,
-      "live_title": "Unusual seasonal rainfall forecast",
+      "http": 404,
+      "live_title": "",
       "probed": true
     },
     {
