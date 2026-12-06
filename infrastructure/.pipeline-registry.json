@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-05 06:49 UTC",
+  "generated": "2026-12-06 06:49 UTC",
   "entries": [
     {
       "handle": "dbx:187654510479635",
@@ -20,8 +20,8 @@
       "note": "",
       "last_result": "SUCCESS",
       "last_life": "TERMINATED",
-      "last_age_h": 2.8,
-      "success_age_h": 2.8,
+      "last_age_h": 26.8,
+      "success_age_h": 26.8,
       "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/187654510479635/run/1079289904964385",
       "_status": "OK",
       "_flags": []
@@ -70,8 +70,8 @@
       "note": "",
       "last_result": "SUCCESS",
       "last_life": "TERMINATED",
-      "last_age_h": 14.7,
-      "success_age_h": 14.7,
+      "last_age_h": 38.7,
+      "success_age_h": 38.7,
       "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/241977103095471/run/239102867200725",
       "_status": "OK",
       "_flags": []
@@ -97,7 +97,7 @@
       "last_life": "TERMINATED",
       "last_age_h": 20.8,
       "success_age_h": 20.8,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/651816001805295/run/464252376312920",
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/651816001805295/run/261183614712096",
       "_status": "OK",
       "_flags": []
     },
@@ -122,7 +122,7 @@
       "last_life": "TERMINATED",
       "last_age_h": 4.3,
       "success_age_h": 4.3,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/399347136887537/run/1103247936163834",
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/399347136887537/run/645776962572271",
       "_status": "OK",
       "_flags": []
     },
@@ -147,7 +147,7 @@
       "last_life": "TERMINATED",
       "last_age_h": 5.1,
       "success_age_h": 5.1,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/761566935367022/run/122561734904836",
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/761566935367022/run/783254469617158",
       "_status": "OK",
       "_flags": []
     },
@@ -172,7 +172,7 @@
       "last_life": "TERMINATED",
       "last_age_h": 0.5,
       "success_age_h": 0.5,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/16484727268737/run/966631152556305",
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/16484727268737/run/1066633187401163",
       "_status": "OK",
       "_flags": []
     },
@@ -195,8 +195,8 @@
       "note": "",
       "last_result": "SUCCESS",
       "last_life": "TERMINATED",
-      "last_age_h": 27.2,
-      "success_age_h": 27.2,
+      "last_age_h": 51.2,
+      "success_age_h": 51.2,
       "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/407939764489031/run/306665385309258",
       "_status": "OK",
       "_flags": []
@@ -220,8 +220,8 @@
       "note": "",
       "last_result": "SUCCESS",
       "last_life": "TERMINATED",
-      "last_age_h": 566.0,
-      "success_age_h": 566.0,
+      "last_age_h": 590.0,
+      "success_age_h": 590.0,
       "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/748542173483203/run/1090569064687114",
       "_status": "OK",
       "_flags": []
@@ -246,8 +246,8 @@
       "last_result": "FAILED",
       "last_life": "INTERNAL_ERROR",
       "last_age_h": 14.3,
-      "success_age_h": 62.3,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/901757379875363/run/544951482944103",
+      "success_age_h": 86.3,
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/901757379875363/run/938279768094441",
       "_status": "DOWN",
       "_flags": [
         "FAILING",
@@ -273,8 +273,8 @@
       "note": "",
       "last_result": "SUCCESS",
       "last_life": "TERMINATED",
-      "last_age_h": 706.2,
-      "success_age_h": 706.2,
+      "last_age_h": 730.2,
+      "success_age_h": 730.2,
       "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/48618764487730/run/750501654300250",
       "_status": "OK",
       "_flags": []
@@ -298,8 +298,8 @@
       "note": "",
       "last_result": "SUCCESS",
       "last_life": "TERMINATED",
-      "last_age_h": 27.2,
-      "success_age_h": 27.2,
+      "last_age_h": 51.2,
+      "success_age_h": 51.2,
       "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/306047616262981/run/472072708567060",
       "_status": "OK",
       "_flags": []
@@ -325,7 +325,7 @@
       "last_life": "TERMINATED",
       "last_age_h": 0.6,
       "success_age_h": 0.6,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/663812326408062/run/594370716102570",
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/663812326408062/run/970621813930603",
       "_status": "OK",
       "_flags": []
     },
@@ -348,8 +348,8 @@
       "note": "started per FMS forecast CSV by the pa-aa-fji-storms inbox poller (service principal fji-fms-relay); no schedule",
       "last_result": "SUCCESS",
       "last_life": "TERMINATED",
-      "last_age_h": 28.3,
-      "success_age_h": 28.3,
+      "last_age_h": 52.3,
+      "success_age_h": 52.3,
       "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/481931590521487/run/644678817088992",
       "_status": "OK",
       "_flags": []
@@ -373,8 +373,8 @@
       "note": "",
       "last_result": "SUCCESS",
       "last_life": "TERMINATED",
-      "last_age_h": 755.8,
-      "success_age_h": 755.8,
+      "last_age_h": 779.8,
+      "success_age_h": 779.8,
       "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/1083687571772166/run/975644823274292",
       "_status": "WARN",
       "_flags": [
@@ -400,8 +400,8 @@
       "note": "",
       "last_result": "SUCCESS",
       "last_life": "TERMINATED",
-      "last_age_h": 443.5,
-      "success_age_h": 443.5,
+      "last_age_h": 467.5,
+      "success_age_h": 467.5,
       "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/204564232936676/run/528665401388025",
       "_status": "WARN",
       "_flags": [
@@ -427,7 +427,7 @@
       "note": "",
       "last_result": "FAILED",
       "last_life": "INTERNAL_ERROR",
-      "last_age_h": 1259.1,
+      "last_age_h": 1283.1,
       "success_age_h": null,
       "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/850226726363048/run/535241035603591",
       "_status": "DOWN",
@@ -454,8 +454,8 @@
       "note": "",
       "last_result": "SUCCESS",
       "last_life": "TERMINATED",
-      "last_age_h": 889.3,
-      "success_age_h": 889.3,
+      "last_age_h": 913.3,
+      "success_age_h": 913.3,
       "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/1052060641730639/run/1097798561354170",
       "_status": "OK",
       "_flags": []
@@ -479,8 +479,8 @@
       "note": "",
       "last_result": "SUCCESS",
       "last_life": "TERMINATED",
-      "last_age_h": 1277.3,
-      "success_age_h": 1277.3,
+      "last_age_h": 1301.3,
+      "success_age_h": 1301.3,
       "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/718536903707906/run/876940144771744",
       "_status": "WARN",
       "_flags": [
@@ -533,7 +533,7 @@
       "last_life": "TERMINATED",
       "last_age_h": 1.8,
       "success_age_h": 1.8,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/960760288991537/run/1090946383894808",
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/960760288991537/run/784674921876702",
       "_status": "WARN",
       "_flags": [
         "MODE=dev"
@@ -558,8 +558,8 @@
       "note": "",
       "last_result": "SUCCESS",
       "last_life": "TERMINATED",
-      "last_age_h": 106.6,
-      "success_age_h": 106.6,
+      "last_age_h": 130.6,
+      "success_age_h": 130.6,
       "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/378197983224912/run/796135476897916",
       "_status": "WARN",
       "_flags": [
@@ -585,8 +585,8 @@
       "note": "",
       "last_result": "SUCCESS",
       "last_life": "TERMINATED",
-      "last_age_h": 1525.6,
-      "success_age_h": 1525.6,
+      "last_age_h": 1549.6,
+      "success_age_h": 1549.6,
       "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/1089199811732097/run/545051145463450",
       "_status": "OK",
       "_flags": []
@@ -612,7 +612,7 @@
       "last_life": "TERMINATED",
       "last_age_h": 0.8,
       "success_age_h": 0.8,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/314917446421609/run/464628262667436",
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/314917446421609/run/859261164538922",
       "_status": "OK",
       "_flags": []
     },
@@ -637,7 +637,7 @@
       "last_life": "TERMINATED",
       "last_age_h": 4.8,
       "success_age_h": 4.8,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/697198188582050/run/683968597920484",
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/697198188582050/run/1014192646954063",
       "_status": "OK",
       "_flags": []
     },
@@ -661,8 +661,8 @@
       "last_result": "FAILED",
       "last_life": "INTERNAL_ERROR",
       "last_age_h": 14.8,
-      "success_age_h": 62.8,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/1002058609590918/run/92117042121060",
+      "success_age_h": 86.8,
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/1002058609590918/run/324608228153414",
       "_status": "DOWN",
       "_flags": [
         "FAILING",
@@ -690,7 +690,7 @@
       "last_life": "TERMINATED",
       "last_age_h": 6.6,
       "success_age_h": 6.6,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/493953969912100/run/887842878984160",
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/493953969912100/run/52158693806531",
       "_status": "OK",
       "_flags": []
     },
@@ -713,8 +713,8 @@
       "note": "",
       "last_result": "SUCCESS",
       "last_life": "TERMINATED",
-      "last_age_h": 50.4,
-      "success_age_h": 50.4,
+      "last_age_h": 74.4,
+      "success_age_h": 74.4,
       "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/1003379915514892/run/226407479125603",
       "_status": "WARN",
       "_flags": [
@@ -742,7 +742,7 @@
       "last_life": "TERMINATED",
       "last_age_h": 3.2,
       "success_age_h": 3.2,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/355860094772841/run/837884456354207",
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/355860094772841/run/611851755516061",
       "_status": "WARN",
       "_flags": [
         "MODE=dev"
@@ -769,7 +769,7 @@
       "last_life": "TERMINATED",
       "last_age_h": 2.0,
       "success_age_h": 2.0,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/569167174484418/run/152991915649522",
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/569167174484418/run/650419524900348",
       "_status": "WARN",
       "_flags": [
         "MODE=dev"
@@ -795,8 +795,8 @@
       "last_result": "FAILED",
       "last_life": "INTERNAL_ERROR",
       "last_age_h": 2.5,
-      "success_age_h": 194.5,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/855087576933262/run/680989186868064",
+      "success_age_h": 218.5,
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/855087576933262/run/810933504242605",
       "_status": "DOWN",
       "_flags": [
         "FAILING",
@@ -823,9 +823,9 @@
       "note": "",
       "last_result": "SUCCESS",
       "last_life": "TERMINATED",
-      "last_age_h": 148.0,
-      "success_age_h": 148.0,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/865568113968934/run/48889094547457",
+      "last_age_h": 4.0,
+      "success_age_h": 4.0,
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/865568113968934/run/866711469115033",
       "_status": "WARN",
       "_flags": [
         "MODE=dev"
@@ -851,8 +851,8 @@
       "last_result": "FAILED",
       "last_life": "INTERNAL_ERROR",
       "last_age_h": 17.8,
-      "success_age_h": 137.8,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/326008260177607/run/292708930953679",
+      "success_age_h": 161.8,
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/326008260177607/run/574667905158899",
       "_status": "DOWN",
       "_flags": [
         "FAILING",
@@ -879,8 +879,8 @@
       "note": "",
       "last_result": "SUCCESS",
       "last_life": "TERMINATED",
-      "last_age_h": 611.9,
-      "success_age_h": 611.9,
+      "last_age_h": 635.9,
+      "success_age_h": 635.9,
       "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/70254428898838/run/333444693306290",
       "_status": "OK",
       "_flags": []
@@ -906,7 +906,7 @@
       "last_life": "TERMINATED",
       "last_age_h": 10.8,
       "success_age_h": 10.8,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/755265061277015/run/999426097366769",
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/755265061277015/run/745456322940273",
       "_status": "OK",
       "_flags": []
     },
@@ -930,8 +930,8 @@
       "last_result": "FAILED",
       "last_life": "INTERNAL_ERROR",
       "last_age_h": 5.3,
-      "success_age_h": 53.3,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/351228559024609/run/751852834872436",
+      "success_age_h": 77.3,
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/351228559024609/run/551012457694420",
       "_status": "DOWN",
       "_flags": [
         "FAILING",
@@ -958,8 +958,8 @@
       "last_result": "FAILED",
       "last_life": "INTERNAL_ERROR",
       "last_age_h": 7.6,
-      "success_age_h": 55.6,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/837650634477282/run/604596450720018",
+      "success_age_h": 79.6,
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/837650634477282/run/542319970262817",
       "_status": "DOWN",
       "_flags": [
         "FAILING",
@@ -1012,7 +1012,7 @@
       "last_life": "TERMINATED",
       "last_age_h": 10.8,
       "success_age_h": 10.8,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/496653473007283/run/970993898676855",
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/496653473007283/run/939676073063676",
       "_status": "OK",
       "_flags": []
     },
@@ -1037,7 +1037,7 @@
       "last_life": "TERMINATED",
       "last_age_h": 3.3,
       "success_age_h": 3.3,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/798403317983668/run/226695879866561",
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/798403317983668/run/368260595588536",
       "_status": "OK",
       "_flags": []
     },
@@ -1085,8 +1085,8 @@
       "note": "",
       "last_result": "SUCCESS",
       "last_life": "TERMINATED",
-      "last_age_h": 110.8,
-      "success_age_h": 110.8,
+      "last_age_h": 134.8,
+      "success_age_h": 134.8,
       "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/737451582204703/run/698881551047231",
       "_status": "OK",
       "_flags": []
@@ -1112,7 +1112,7 @@
       "last_life": "TERMINATED",
       "last_age_h": 8.8,
       "success_age_h": 8.8,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/261276947757239/run/44188138608844",
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/261276947757239/run/140902248211521",
       "_status": "OK",
       "_flags": []
     },
@@ -1135,8 +1135,8 @@
       "note": "",
       "last_result": "SUCCESS",
       "last_life": "TERMINATED",
-      "last_age_h": 7.4,
-      "success_age_h": 7.4,
+      "last_age_h": 31.4,
+      "success_age_h": 31.4,
       "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/538292901176798/run/181119117932818",
       "_status": "OK",
       "_flags": []
@@ -1160,8 +1160,8 @@
       "note": "",
       "last_result": "SUCCESS",
       "last_life": "TERMINATED",
-      "last_age_h": 772.4,
-      "success_age_h": 772.4,
+      "last_age_h": 796.4,
+      "success_age_h": 796.4,
       "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/563923219561241/run/489226992392266",
       "_status": "OK",
       "_flags": []
@@ -1212,7 +1212,7 @@
       "last_life": "TERMINATED",
       "last_age_h": 2.6,
       "success_age_h": 2.6,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/586426884912849/run/803393443368091",
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/586426884912849/run/444303654253574",
       "_status": "OK",
       "_flags": []
     },
@@ -1262,7 +1262,7 @@
       "last_life": "TERMINATED",
       "last_age_h": 3.3,
       "success_age_h": 3.3,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/959161297191654/run/821783482266313",
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/959161297191654/run/16332338361056",
       "_status": "OK",
       "_flags": []
     },
@@ -1287,7 +1287,7 @@
       "last_life": "TERMINATED",
       "last_age_h": 3.8,
       "success_age_h": 3.8,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/197203772269744/run/859028559294768",
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/197203772269744/run/313857454435492",
       "_status": "OK",
       "_flags": []
     },
@@ -1312,7 +1312,7 @@
       "last_life": "TERMINATED",
       "last_age_h": 3.2,
       "success_age_h": 3.2,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/527252598381643/run/194860400241691",
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/527252598381643/run/697759309299045",
       "_status": "OK",
       "_flags": []
     },
@@ -1337,7 +1337,7 @@
       "last_life": "TERMINATED",
       "last_age_h": 13.6,
       "success_age_h": 13.6,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/759011249647664/run/1074105515031562",
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/759011249647664/run/797116143358060",
       "_status": "OK",
       "_flags": []
     },
@@ -1416,7 +1416,7 @@
       "last_life": "TERMINATED",
       "last_age_h": 2.6,
       "success_age_h": 2.6,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/500881901438881/run/664319497229422",
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/500881901438881/run/323422983083574",
       "_status": "OK",
       "_flags": []
     },
@@ -1439,8 +1439,8 @@
       "note": "",
       "last_result": "SUCCESS",
       "last_life": "TERMINATED",
-      "last_age_h": 1575.8,
-      "success_age_h": 1575.8,
+      "last_age_h": 1599.8,
+      "success_age_h": 1599.8,
       "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/293793284625510/run/123374153389219",
       "_status": "WARN",
       "_flags": [
@@ -1768,9 +1768,9 @@
       "note": "",
       "last_result": null,
       "last_life": "QUEUED",
-      "last_age_h": 7.7,
-      "success_age_h": 16.4,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/957783975148658/run/135880326293284",
+      "last_age_h": 18.5,
+      "success_age_h": 40.4,
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/957783975148658/run/436940803541279",
       "_status": "\u2014",
       "_flags": []
     },
@@ -1816,14 +1816,15 @@
       "writes": "public.floodscan",
       "in_status_dashboard": true,
       "note": "",
-      "last_result": null,
-      "last_life": "RUNNING",
+      "last_result": "FAILED",
+      "last_life": "INTERNAL_ERROR",
       "last_age_h": 7.8,
-      "success_age_h": 31.8,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/792911256578092/run/787813508157764",
-      "_status": "WARN",
+      "success_age_h": 55.8,
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/792911256578092/run/1036736268479659",
+      "_status": "DOWN",
       "_flags": [
-        "NO-RUNS"
+        "FAILING",
+        "OVERDUE(>48h)"
       ]
     },
     {
@@ -1845,8 +1846,8 @@
       "note": "",
       "last_result": "SUCCESS",
       "last_life": "TERMINATED",
-      "last_age_h": 690.7,
-      "success_age_h": 690.7,
+      "last_age_h": 714.7,
+      "success_age_h": 714.7,
       "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/958368449638566/run/1092285816738455",
       "_status": "OK",
       "_flags": []
@@ -1872,7 +1873,7 @@
       "last_life": "TERMINATED",
       "last_age_h": 16.0,
       "success_age_h": 16.0,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/809803033083959/run/139805424306613",
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/809803033083959/run/245643409641725",
       "_status": "OK",
       "_flags": []
     },
@@ -1920,9 +1921,9 @@
       "note": "",
       "last_result": "SUCCESS",
       "last_life": "TERMINATED",
-      "last_age_h": 710.2,
-      "success_age_h": 710.2,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/184508905416553/run/324350945869003",
+      "last_age_h": 18.2,
+      "success_age_h": 18.2,
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/184508905416553/run/567970769289194",
       "_status": "OK",
       "_flags": []
     },
@@ -1945,8 +1946,8 @@
       "note": "",
       "last_result": "SUCCESS",
       "last_life": "TERMINATED",
-      "last_age_h": 690.8,
-      "success_age_h": 690.8,
+      "last_age_h": 714.8,
+      "success_age_h": 714.8,
       "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/954457722530604/run/212675713431511",
       "_status": "OK",
       "_flags": []
@@ -1972,7 +1973,7 @@
       "last_life": "TERMINATED",
       "last_age_h": 16.1,
       "success_age_h": 16.1,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/666239885322861/run/707191067660517",
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/666239885322861/run/353232295286657",
       "_status": "OK",
       "_flags": []
     },
@@ -1995,9 +1996,9 @@
       "note": "",
       "last_result": "SUCCESS",
       "last_life": "TERMINATED",
-      "last_age_h": 710.4,
-      "success_age_h": 710.4,
-      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/710204563973283/run/415864668546683",
+      "last_age_h": 18.3,
+      "success_age_h": 18.3,
+      "url": "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/710204563973283/run/803441364852224",
       "_status": "OK",
       "_flags": []
     },
@@ -2019,7 +2020,7 @@
       "in_status_dashboard": false,
       "note": "verify: last run 2026-06-08 (failing) \u2014 may be defunct",
       "last_result": "FAILURE",
-      "last_age_h": 4310.4,
+      "last_age_h": 4334.4,
       "success_age_h": null,
       "url": "https://github.com/OCHA-DAP/ds-nhc-forecast/actions/runs/27151551930",
       "_status": "DOWN",
@@ -2046,8 +2047,8 @@
       "in_status_dashboard": false,
       "note": "head of the daily exposure \u2192 quantiles \u2192 raster-stats chain",
       "last_result": "SUCCESS",
-      "last_age_h": 1735.5,
-      "success_age_h": 1735.5,
+      "last_age_h": 1759.5,
+      "success_age_h": 1759.5,
       "url": "https://github.com/OCHA-DAP/ds-floodexposure-monitoring/actions/runs/35933186020",
       "_status": "DOWN",
       "_flags": [
@@ -2098,7 +2099,7 @@
       "in_status_dashboard": false,
       "note": "",
       "last_result": "FAILURE",
-      "last_age_h": 1185.4,
+      "last_age_h": 1209.4,
       "success_age_h": null,
       "url": "https://github.com/OCHA-DAP/ds-storm-impact-harmonisation/actions/runs/38969236076",
       "_status": "DOWN",
@@ -2127,7 +2128,7 @@
       "last_result": "SUCCESS",
       "last_age_h": 0.4,
       "success_age_h": 0.4,
-      "url": "https://github.com/OCHA-DAP/ds-pipelines-status/actions/runs/47488767191",
+      "url": "https://github.com/OCHA-DAP/ds-pipelines-status/actions/runs/47617764154",
       "_status": "OK",
       "_flags": []
     },
@@ -2149,8 +2150,8 @@
       "in_status_dashboard": false,
       "note": "",
       "last_result": "FAILURE",
-      "last_age_h": 1749.9,
-      "success_age_h": 5702.6,
+      "last_age_h": 1773.9,
+      "success_age_h": 5726.6,
       "url": "https://github.com/OCHA-DAP/ds-aa-mdg-monitoring/actions/runs/35839756183",
       "_status": "DOWN",
       "_flags": [
@@ -2176,8 +2177,8 @@
       "in_status_dashboard": false,
       "note": "",
       "last_result": "SUCCESS",
-      "last_age_h": 5183.9,
-      "success_age_h": 5183.9,
+      "last_age_h": 5207.9,
+      "success_age_h": 5207.9,
       "url": "https://github.com/OCHA-DAP/ds-afro-cholera/actions/runs/25272451701",
       "_status": "DOWN",
       "_flags": [
@@ -2204,7 +2205,7 @@
       "last_result": "SUCCESS",
       "last_age_h": 22.6,
       "success_age_h": 22.6,
-      "url": "https://github.com/OCHA-DAP/ds-acled-fetcher/actions/runs/47295502219",
+      "url": "https://github.com/OCHA-DAP/ds-acled-fetcher/actions/runs/47497785397",
       "_status": "OK",
       "_flags": []
     },
@@ -2254,7 +2255,7 @@
       "last_result": "SUCCESS",
       "last_age_h": 0.1,
       "success_age_h": 0.1,
-      "url": "https://github.com/OCHA-DAP/pa-aa-fji-storms/actions/runs/47490539884",
+      "url": "https://github.com/OCHA-DAP/pa-aa-fji-storms/actions/runs/47619473273",
       "_status": "OK",
       "_flags": []
     }
