@@ -18,7 +18,7 @@ surfaces:
 # --- source repo ---
 source_repo: ocha-dap/ds-google-ai-climate-benchmarking
 source_branch: reproducible-site
-source_sha: 601cf3a
+source_sha: 6d97f4b
 code_ref:
   - "scripts/pipeline.py — the stages from sources to site (coverage, stations, proxy, rescore, ledger, impact, site)"
   - "scripts/provenance.py + results/MANIFEST.json — every results table with its hash, script, commit and inputs"
@@ -107,6 +107,10 @@ against them.
   `reference/`, the generated site) and the rules its CI enforces; decisions 0005 to 0011 record why.
 - A code review of the analysis code on 3 December 2026 found ten problems. All were fixed and the
   affected tables rerun on 4 December; pull request 4 lists what moved.
+- On 7 December 2026 an eleventh problem was found and fixed, and the tables rerun: where a flood
+  level was one of the record's own values, the year holding it was counted or dropped by rounding.
+  Both answers above stand in words. The pooled result at the frameworks' own thresholds against
+  CERF years, which had counted against Google's model, is now within noise.
 - On 7 December 2026 the results page was reframed as the two questions above. No table changed:
   the earlier summary pooled comparisons against GloFAS, against Google's earlier model and against
   an observed gauge, and the page now separates them.
