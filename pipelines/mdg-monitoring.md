@@ -7,7 +7,7 @@ deployment:
   platform: databricks-job
   resource_group: null
   jobs:
-    - { name: "MDG IMERG Monitoring", ref: "dbx:1002058609590918 (databricks.yml job key `mdg_imerg_monitoring`)", schedule: "0 16 * * * UTC (quartz `0 0 16 * * ?`) — deployed PAUSED by design", status: paused }
+    - { name: "MDG IMERG Monitoring", ref: "dbx:1002058609590918 (databricks.yml job key `mdg_imerg_monitoring`)", schedule: "0 16 * * * UTC (quartz `0 0 16 * * ?`) — UNPAUSED since 2026-10-21", status: live }
     - { name: "Monitor IMERG (GHA)", ref: ".github/workflows/run_monitor_imerg.yml", schedule: "on-demand (workflow_dispatch only — cron removed)", status: live }
 inputs:
   - "DB table: public.imerg (IMERG v7 daily raster stats per ADM1 pcode, prod — always queried at stage=\"prod\" regardless of the job's `stage` parameter)"
@@ -19,7 +19,7 @@ dependencies:
   - "ocha-relay @ v0.2.0 (ListmonkClient — campaign create/send)"
   - ocha-stratus==0.1.7
   - pandas==2.2.3
-  - sqlalchemy==2.0.36
+  - "sqlalchemy==2.0.58 (Databricks job libraries, pyproject.toml and requirements.txt since ds-aa-mdg-monitoring#25, 2026-12-07; was 2.0.36, which pandas 3.1 rejects)"
   - psycopg2-binary==2.9.10
   - matplotlib==3.10.0
   - scipy==1.17.0
@@ -76,16 +76,16 @@ last_synced: "2026-10-08"
 
 ## One-liner
 
-*Daily at 16:00 UTC (Databricks job `dbx:1002058609590918`, deployed **paused** on purpose — nothing is sending until it is resumed): pull IMERG ADM1 raster stats for Madagascar → check the 3-day rainfall total against the 300 mm threshold → send a French-language informational email with a bar chart to the Listmonk distribution list.*
+*Daily at 16:00 UTC (Databricks job `dbx:1002058609590918`, schedule unpaused since 2026-10-21): pull IMERG ADM1 raster stats for Madagascar → check the 3-day rainfall total against the 300 mm threshold → send a French-language informational email with a bar chart to the Listmonk distribution list.*
 
 ## Jobs & schedule
 
 | job | ref | schedule | status |
 |---|---|---|---|
-| MDG IMERG Monitoring (Databricks) | `databricks.yml` job `mdg_imerg_monitoring`, task `monitor_imerg` via `databricks/run_task.py` | `0 16 * * *` UTC (quartz `0 0 16 * * ?`) | **paused** by design (`dbx:1002058609590918`; resume per the README runbook) |
+| MDG IMERG Monitoring (Databricks) | `databricks.yml` job `mdg_imerg_monitoring`, task `monitor_imerg` via `databricks/run_task.py` | `0 16 * * *` UTC (quartz `0 0 16 * * ?`) | live, unpaused since 2026-10-21 (`dbx:1002058609590918`) |
 | Monitor IMERG (GHA) | `.github/workflows/run_monitor_imerg.yml` | none — `workflow_dispatch` only (cron removed) | live (manual fallback) |
 
-The Databricks job is the intended replacement for the GHA cron: GitHub-hosted runners were losing network access to the Postgres DB, so the schedule moved to a Databricks Job Compute cluster that runs the *unmodified* `pipelines/monitor_imerg.py` through a small wrapper (`databricks/run_task.py`). It is deployed **paused** on purpose (`pause_status: PAUSED` on `main` since ds-aa-mdg-monitoring#17, 2026-09-28) — the GHA cron had already been silently dead since 2026-04-11, and the migration was not meant to auto-resume monitoring. To switch the daily send on, follow the README's "Switching the daily send on": an optional test send to a single-recipient list (`databricks bundle run mdg_imerg_monitoring -t prod -p DEFAULT --params test_email=true,test_list_id=5`), then Resume the schedule in the workspace or set `pause_status: UNPAUSED` and redeploy the `prod` target. Failures notify the job owner by email (`email_notifications.on_failure`). The GHA workflow still exists with a `keep-alive` ping job and a `workflow_dispatch` trigger (`date`, `test` inputs) as a manual fallback; its own cron trigger has been deleted from the YAML.
+The Databricks job is the intended replacement for the GHA cron: GitHub-hosted runners were losing network access to the Postgres DB, so the schedule moved to a Databricks Job Compute cluster that runs the *unmodified* `pipelines/monitor_imerg.py` through a small wrapper (`databricks/run_task.py`). `main` has set `pause_status: UNPAUSED` since 2026-10-21, for the new season; it was deployed paused from ds-aa-mdg-monitoring#17 (2026-09-28) until then, because the GHA cron had already been silently dead since 2026-04-11, and the migration was not meant to auto-resume monitoring. To switch the daily send on, follow the README's "Switching the daily send on": an optional test send to a single-recipient list (`databricks bundle run mdg_imerg_monitoring -t prod -p DEFAULT --params test_email=true,test_list_id=5`), then Resume the schedule in the workspace or set `pause_status: UNPAUSED` and redeploy the `prod` target. Failures notify the job owner by email (`email_notifications.on_failure`). The GHA workflow still exists with a `keep-alive` ping job and a `workflow_dispatch` trigger (`date`, `test` inputs) as a manual fallback; its own cron trigger has been deleted from the YAML.
 
 Job parameters (Databricks): `stage` (dev/prod — cosmetic, see below), `test_email` (true/false — Listmonk test vs real list), `monitoring_date` (empty = T-2 default), `test_list_id` (which Listmonk list to use when `test_email=true`).
 
@@ -127,8 +127,10 @@ On Databricks, `databricks/run_task.py` wraps steps 1–6: it copies `src/` + `p
 
 ## Failure modes & debugging
 
-- **Nothing is scheduled to fire**: the Databricks job `mdg_imerg_monitoring` (`dbx:1002058609590918`) is deployed **PAUSED** by design, and the GHA cron has been removed entirely (manual `workflow_dispatch` only; GitHub-hosted runners cannot reach the Postgres private endpoints since 2026-09-30, so the GHA fallback only works for the email path if the DB is reachable — expect it to fail on the DB read). If Madagascar cyclone-season monitoring needs to resume, unpause the Databricks job (workspace UI, or `pause_status: UNPAUSED` in `databricks.yml` and redeploy the `prod` target) — don't assume either platform is sending emails without checking.
-- **Registry reads it as 🟡 WARN / PAUSED**: that is the intended state, not a fault. The old GHA row (🔴 DOWN/OVERDUE) in `infrastructure/pipeline-registry.md` and the GHA-only row in `infrastructure/deployments.md` are stale inventory, not outages. The `prod` target `run_as` is a named user, not a service principal (TODO in `databricks.yml`).
+- **`AttributeError: 'Engine' object has no attribute 'cursor'`** at the IMERG read: pandas 3.1 with SQLAlchemy older than 2.0.42. Scheduled runs failed this way 2026-12-03 to 2026-12-06 (no emails those days, not re-sent) until ds-aa-mdg-monitoring#25 pinned `sqlalchemy==2.0.58`; test run for 2026-12-04 to list 103 then sent (campaign 3334). See [databricks.md](../infrastructure/databricks.md) gotcha (4).
+- **Deploy ends in `403 ... only workspace admins can change the owner of a job`**: the deployer is not the job owner (`adm.tdowning`). Settings and libraries are already applied; only the permissions step fails. See [databricks.md](../infrastructure/databricks.md) gotcha (5).
+- **GHA is not a fallback**: the GHA cron has been removed entirely (manual `workflow_dispatch` only; GitHub-hosted runners cannot reach the Postgres private endpoints since 2026-09-30, so the GHA fallback only works for the email path if the DB is reachable — expect it to fail on the DB read). Pause or resume through `pause_status` in `databricks.yml` and a `prod` redeploy; check the job's run history before assuming emails went out.
+- **Registry rows**: the old GHA row (🔴 DOWN/OVERDUE) in `infrastructure/pipeline-registry.md` and the GHA-only row in `infrastructure/deployments.md` are stale inventory, not outages. The `prod` target `run_as` is a named user, not a service principal (TODO in `databricks.yml`).
 - **Missing IMERG dates**: script raises `ValueError` with the missing dates. Root cause: the upstream IMERG pipeline ([pipelines/imerg](imerg.md), Databricks "Run IMERG" `666239885322861` in `ds-raster-pipelines`) ran late or failed. Check that job's logs first.
 - **DB connection / SSL failure**: `db_utils.get_engine` builds a raw `postgresql+psycopg2://…/postgres` URL and does **not** set `sslmode`. Azure PostgreSQL needs `PGSSLMODE=require` — set it as an env var (GHA) or in `databricks/run_task.py`'s env dict if you see SSL handshake errors.
 - **Listmonk send failure**: bad/missing `DSCI_LISTMONK_*` secrets, unreachable base URL, or wrong list id. The campaign is created then sent with `skip_confirmation=True`; a failure at either step aborts the run. Check the campaign in the Listmonk UI.
