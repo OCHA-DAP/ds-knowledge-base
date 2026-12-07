@@ -73,5 +73,11 @@ records both columns for exactly this reason.
   (examples: aa-tracking snapshot, the mirrors' site data, hdx-floodscan
   prepare → publish). Blob itself still works from GitHub Actions. KB
   `infrastructure/database.md` → Network access.
+- **Pin `sqlalchemy>=2.0.42` when pandas is not pinned.** pandas 3.1 rejects older
+  SQLAlchemy and `pd.read_sql(q, engine)` fails with `'Engine' object has no
+  attribute 'cursor'` (MDG and Ethiopia jobs, December 2026). A `403 ... change the
+  owner of a job` at the end of `bundle deploy` means you are not the job owner: the
+  settings were applied, only the permissions step failed. KB
+  `infrastructure/databricks.md` → Job tags gotchas (4) and (5).
 - **Git**: changes land on `main` via PR (KB `infrastructure/conventions.md`);
   scheduled mechanical regeneration jobs are the exception.
