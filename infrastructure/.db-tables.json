@@ -183,8 +183,8 @@
 ]
 },
 "public.floodscan": {
-"rows": 133117488,
-"bytes": 19977863168,
+"rows": 151302432,
+"bytes": 22383525888,
 "columns": [
 "iso3",
 "pcode",
@@ -202,7 +202,7 @@
 },
 "public.imerg": {
 "rows": 76862448,
-"bytes": 11868774400,
+"bytes": 11869708288,
 "columns": [
 "iso3",
 "pcode",
@@ -277,7 +277,7 @@
 },
 "public.qa": {
 "rows": 3017,
-"bytes": 1486135296,
+"bytes": 1486290944,
 "columns": [
 "date",
 "iso3",
@@ -681,7 +681,7 @@
 ]
 },
 "storms.mfr_files": {
-"rows": 6675,
+"rows": 6683,
 "bytes": 6807552,
 "columns": [
 "source",
@@ -702,7 +702,7 @@
 },
 "storms.mfr_forecasts": {
 "rows": 3772,
-"bytes": 4734976,
+"bytes": 4767744,
 "columns": [
 "disturbance_id",
 "issued_time",
@@ -749,7 +749,7 @@
 },
 "storms.mfr_tracks_fcast_buffers": {
 "rows": 108,
-"bytes": 2818048,
+"bytes": 3375104,
 "columns": [
 "disturbance_id",
 "issued_time",
@@ -772,7 +772,7 @@
 },
 "storms.mfr_tracks_fcastonly_buffers": {
 "rows": 108,
-"bytes": 2785280,
+"bytes": 3358720,
 "columns": [
 "disturbance_id",
 "issued_time",
@@ -795,7 +795,7 @@
 },
 "storms.mfr_tracks_geo": {
 "rows": 56551,
-"bytes": 34791424,
+"bytes": 34889728,
 "columns": [
 "disturbance_id",
 "provider",
@@ -831,7 +831,7 @@
 },
 "storms.mfr_tracks_obsv_buffers": {
 "rows": 108,
-"bytes": 2121728,
+"bytes": 3162112,
 "columns": [
 "disturbance_id",
 "valid_time",
@@ -854,7 +854,7 @@
 },
 "storms.mfr_tracks_scenario_envelope": {
 "rows": 108,
-"bytes": 9486336,
+"bytes": 10280960,
 "columns": [
 "disturbance_id",
 "issued_time",
@@ -1084,7 +1084,7 @@
 },
 "storms.swio_hist_wind_buffers": {
 "rows": 1263,
-"bytes": 75595776,
+"bytes": 68673536,
 "columns": [
 "disturbance_id",
 "storm_id",
