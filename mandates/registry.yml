@@ -226,7 +226,7 @@ series:
       status: not adopted — draft A/80/L.25 withdrawn by its sponsor at the 60th plenary meeting on 2025-12-10 after five amendments were tabled — four by the United States (A/80/L.30–L.33, on the sexual and reproductive health and climate-change language) and one by the Russian Federation (A/80/L.36, on unilateral coercive measures)
       draft: A/80/L.25
       extract: A_80_L25.txt
-      source: press_GA_12742_2025-12-10.txt (UN Meetings Coverage GA/12742) and the amendments A_80_L30.txt–A_80_L33.txt, A_80_L36.txt; the verbatim record A/80/PV.60 was not yet in ODS on 2026-10-09
+      source: press_GA_12742_2025-12-10.txt (UN Meetings Coverage GA/12742) and the amendments A_80_L30.txt–A_80_L33.txt, A_80_L36.txt; the verbatim record A/80/PV.60 was still not in ODS on 2026-12-07
       note: First year since 1991 without this resolution.
   ga-natural-disasters:
     body: General Assembly
@@ -422,7 +422,7 @@ series:
       adopted: '2002-07-26'
       meeting: 41st plenary meeting
       extract: E_RES_2002_32.txt
-      note: First resolution under this title adopted at the humanitarian affairs segment (1998–2001 outputs were agreed conclusions/decisions).
+      note: First resolution under this title adopted at the humanitarian affairs segment; its preamble recalls the segment's agreed conclusions 1998/1 and 1999/1.
     - session: 2003
       symbol: E/RES/2003/5
       adopted: '2003-07-15'
@@ -667,7 +667,7 @@ security-council:
     meeting: 9802nd meeting
     subject: Extension of the 2664 carve-out for the ISIL (Da'esh)/Al-Qaida regime
     paragraph: OP3
-    what: Affirms the importance of the Council's consideration of the regular briefings received from the ERC under 2664 OP5; continues the carve-out (OP1)
+    what: Affirms the importance of the Council's consideration of information on implementation of the sanctions measures, taking into account the ERC's regular briefings under 2664 OP5; continues the carve-out (OP1)
     extract: S_RES_2761.txt
 general-assembly-addressed:
   about: GA resolutions outside the two annual series whose operative text tasks or names the ERC/OCHA (UNxml corpus, sessions 74–80). Only those with an extract are paragraph-cited.
