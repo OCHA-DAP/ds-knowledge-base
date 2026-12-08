@@ -40,7 +40,7 @@ site: "datascience.unocha.org (Azure, proposed)" {
 
   api: "API app\n(App Service)\n\napi.datascience\n.unocha.org\nMCP servers and APIs\n\nThrough Front Door\nif streaming passes\na test" {class: azure}
 
-  signed: "Signed-in apps\n\ninternal. (UN staff),\nait-viewers. (one group),\neach test copy\n(<name>-test.):\none hostname each,\nEntra ID sign-in" {class: later}
+  signed: "Signed-in apps\n\ninternal. and\n<name>.internal.\n(UN accounts),\nait-viewers. (one group),\neach test copy\n(<name>-test.):\none hostname each,\nEntra ID sign-in" {class: later}
 
   fd -> api: "api." {style.stroke-dash: 5}
   fd -> main: "everything else"
