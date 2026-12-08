@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-07 07:02 UTC",
+  "generated": "2026-12-08 06:56 UTC",
   "sites": [
     {
       "repo": "ds-aa-bfa-drought",
@@ -98,6 +98,27 @@
       "path": "/",
       "children": [
         "https://ocha-dap.github.io/ds-aa-drought-indicators/indicators-vs-impact/"
+      ],
+      "ignored": null
+    },
+    {
+      "repo": "ds-aa-eth-drought",
+      "name": "ds-aa-eth-drought",
+      "visibility": "public",
+      "public": true,
+      "archived": false,
+      "url": "https://ocha-dap.github.io/ds-aa-eth-drought/",
+      "final_url": "https://ocha-dap.github.io/ds-aa-eth-drought/",
+      "http": 200,
+      "probed": true,
+      "title": "Ethiopia drought anticipatory action: analyses — OCHA Centre for Humanitarian Data",
+      "build": "workflow",
+      "branch": "main",
+      "path": "/",
+      "children": [
+        "https://ocha-dap.github.io/ds-aa-eth-drought/ond-2026/",
+        "https://ocha-dap.github.io/ds-aa-eth-drought/jjas-2026/",
+        "https://ocha-dap.github.io/ds-aa-eth-drought/mam-2026/"
       ],
       "ignored": null
     },
@@ -1129,8 +1150,8 @@
       "origin": "team",
       "discovered": false,
       "repo": null,
-      "http": null,
-      "live_title": "",
+      "http": 200,
+      "live_title": "seasonal bulletin",
       "probed": true
     },
     {
@@ -1771,6 +1792,70 @@
       "repo": "ds-aa-drought-indicators",
       "http": 200,
       "live_title": "Moved",
+      "probed": true
+    },
+    {
+      "url": "https://ocha-dap.github.io/ds-aa-eth-drought/",
+      "declared_by": "frameworks/eth-drought/2026-06-09.md",
+      "kind": null,
+      "title": "Ethiopia drought anticipatory action: analyses — OCHA Centre for Humanitarian Data",
+      "auto": true,
+      "access": "public",
+      "status": "live",
+      "origin": "team",
+      "discovered": true,
+      "repo": "ds-aa-eth-drought",
+      "site": "https://ocha-dap.github.io/ds-aa-eth-drought/",
+      "http": 200,
+      "live_title": "Ethiopia drought anticipatory action: analyses — OCHA Centre for Humanitarian Data",
+      "probed": true
+    },
+    {
+      "url": "https://ocha-dap.github.io/ds-aa-eth-drought/jjas-2026/",
+      "declared_by": "frameworks/eth-drought/2026-06-09.md",
+      "kind": null,
+      "title": "Ethiopia: JJAS 2026 rainfall and vegetation check",
+      "auto": true,
+      "access": "public",
+      "status": "live",
+      "origin": "team",
+      "discovered": true,
+      "repo": "ds-aa-eth-drought",
+      "site": "https://ocha-dap.github.io/ds-aa-eth-drought/",
+      "http": 200,
+      "live_title": "Ethiopia: JJAS 2026 rainfall and vegetation check",
+      "probed": true
+    },
+    {
+      "url": "https://ocha-dap.github.io/ds-aa-eth-drought/mam-2026/",
+      "declared_by": "frameworks/eth-drought/2026-06-09.md",
+      "kind": null,
+      "title": "Ethiopia: MAM 2026 rainfall and vegetation check",
+      "auto": true,
+      "access": "public",
+      "status": "live",
+      "origin": "team",
+      "discovered": true,
+      "repo": "ds-aa-eth-drought",
+      "site": "https://ocha-dap.github.io/ds-aa-eth-drought/",
+      "http": 200,
+      "live_title": "Ethiopia: MAM 2026 rainfall and vegetation check",
+      "probed": true
+    },
+    {
+      "url": "https://ocha-dap.github.io/ds-aa-eth-drought/ond-2026/",
+      "declared_by": "frameworks/eth-drought/2026-06-09.md",
+      "kind": null,
+      "title": "Ethiopia: OND 2026 rainfall and vegetation check",
+      "auto": true,
+      "access": "public",
+      "status": "live",
+      "origin": "team",
+      "discovered": true,
+      "repo": "ds-aa-eth-drought",
+      "site": "https://ocha-dap.github.io/ds-aa-eth-drought/",
+      "http": 200,
+      "live_title": "Ethiopia: OND 2026 rainfall and vegetation check",
       "probed": true
     },
     {
