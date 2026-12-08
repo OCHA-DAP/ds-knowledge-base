@@ -11,6 +11,7 @@ deployment:
     - { name: "Run SEAS5",     ref: "710204563973283",  schedule: "19 30 12 5 * ?",       status: live }
     - { name: "Run IMERG",     ref: "666239885322861",  schedule: "56 40 14 * * ?",       status: live }
     - { name: "Run FloodScan", ref: "792911256578092",  schedule: "36 0 20 * * ?",        status: live }
+    - { name: "SEAS5 Precipitation Members MARS Backfill", ref: "105453268623944", schedule: "manual (no cron) — one-off MARS backfill", status: manual }
 inputs:
   - "ECMWF CDS API (ERA5 monthly total precipitation; reanalysis-era5-single-levels-monthly-means via cdsapi)"
   - "ECMWF MARS API (SEAS5 seasonal forecasts pre-2024; tprate, 0.4 deg global)"
@@ -23,6 +24,7 @@ outputs:
   - "blob:raster/era5/monthly/processed/  — monthly COG GeoTIFFs (precip_reanalysis_vYYYY-MM-DD.tif)"
   - "blob:raster/seas5/monthly/raw/  — raw GRIB files (tprate_YYYY.grib or T8L... filenames for >=2024)"
   - "blob:raster/seas5/monthly/processed/  — per-issued/leadtime COG GeoTIFFs (precip_em_iYYYY-MM-DD_ltN.tif)"
+  - "blob:raster/seas5-members/monthly/seas5_members.zarr  — SEAS5 precipitation per-ensemble-member store (written by the manual MARS Backfill job; per pipeline-registry)"
   - "blob:raster/floodscan/daily/v5/raw/  — raw ZIPs and historical NC4 files"
   - "blob:raster/floodscan/daily/v5/processed/  — daily COG GeoTIFFs per region + global merged (aer_area_300s_vDATE_v05r01.tif)"
   - "blob:raster/imerg/daily/{late|early}/v7/raw/  — raw NC4 files"
@@ -103,6 +105,10 @@ All four pipelines run as Databricks jobs in the `adb-6009046713167663` workspac
 | Run SEAS5 | 710204563973283 | `19 30 12 5 * ?` (5th of month at 12:30 UTC) | live / UNPAUSED |
 | Run IMERG | 666239885322861 | `56 40 14 * * ?` (daily at 14:40 UTC) | live / UNPAUSED |
 | Run FloodScan | 792911256578092 | `36 0 20 * * ?` (daily at 20:00 UTC) | live / UNPAUSED |
+| SEAS5 Precipitation Members MARS Backfill | 105453268623944 | none — manually triggered | manual (prod data-mode, single-node job compute) |
+
+**SEAS5 Precipitation Members MARS Backfill** (new prod job, first seen by the infra-drift check 2026-12-08) is a manually triggered job, not a schedule. The [pipeline registry](../infrastructure/pipeline-registry.md) records it writing `raster/seas5-members/monthly/seas5_members.zarr`, which is a per-ensemble-member SEAS5 precipitation store, separate from the ensemble-mean COGs under `seas5/monthly/processed/`. A personal dev copy (`dbx:255146666122011`, `[dev adm_zarno1] …`) also exists.
+<!-- TODO: document the members store (member count, years covered, zarr layout, which code path/branch the job runs, downstream consumers) from ds-raster-pipelines once the job's source is read. -->
 
 Note: `ds-imerg` also has a separate GHA-triggered ingest that shares the same blob paths (see downstream). The GHA `run_tests.yml` is CI-only (push/PR to `main`), not a scheduled pipeline.
 
