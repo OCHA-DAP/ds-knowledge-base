@@ -204,7 +204,7 @@
       "state": "Running"
     }
   },
-  "generated": "2026-12-07 12:45 UTC",
+  "generated": "2026-12-08 12:45 UTC",
   "pipelines": {
     "dbx:1002058609590918": {
       "category": "prod",
@@ -241,6 +241,15 @@
       "name": "[dev adm_hker1] US Award Quarterly Brief",
       "paused": false,
       "repo": "OCHA-DAP/ds-ait-reporting"
+    },
+    "dbx:105453268623944": {
+      "category": "trigger/manual",
+      "compute": "job-compute-single-node",
+      "cron": null,
+      "data_mode": "prod",
+      "name": "SEAS5 Precipitation Members MARS Backfill",
+      "paused": false,
+      "repo": "OCHA-DAP/ds-raster-pipelines"
     },
     "dbx:1083687571772166": {
       "category": "dev",
