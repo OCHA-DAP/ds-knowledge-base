@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-08 06:56 UTC",
+  "generated": "2026-12-09 07:00 UTC",
   "sites": [
     {
       "repo": "ds-aa-bfa-drought",
@@ -1796,6 +1796,7 @@
     },
     {
       "url": "https://ocha-dap.github.io/ds-aa-eth-drought/",
+      "raw": "https://ocha-dap.github.io/ds-aa-eth-drought/",
       "declared_by": "frameworks/eth-drought/2026-06-09.md",
       "kind": null,
       "title": "Ethiopia drought anticipatory action: analyses — OCHA Centre for Humanitarian Data",
@@ -1812,6 +1813,7 @@
     },
     {
       "url": "https://ocha-dap.github.io/ds-aa-eth-drought/jjas-2026/",
+      "raw": "https://ocha-dap.github.io/ds-aa-eth-drought/jjas-2026/",
       "declared_by": "frameworks/eth-drought/2026-06-09.md",
       "kind": null,
       "title": "Ethiopia: JJAS 2026 rainfall and vegetation check",
@@ -1828,6 +1830,7 @@
     },
     {
       "url": "https://ocha-dap.github.io/ds-aa-eth-drought/mam-2026/",
+      "raw": "https://ocha-dap.github.io/ds-aa-eth-drought/mam-2026/",
       "declared_by": "frameworks/eth-drought/2026-06-09.md",
       "kind": null,
       "title": "Ethiopia: MAM 2026 rainfall and vegetation check",
@@ -1844,6 +1847,7 @@
     },
     {
       "url": "https://ocha-dap.github.io/ds-aa-eth-drought/ond-2026/",
+      "raw": "https://ocha-dap.github.io/ds-aa-eth-drought/ond-2026/",
       "declared_by": "frameworks/eth-drought/2026-06-09.md",
       "kind": null,
       "title": "Ethiopia: OND 2026 rainfall and vegetation check",
