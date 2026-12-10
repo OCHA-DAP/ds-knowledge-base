@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-09 07:00 UTC",
+  "generated": "2026-12-10 07:01 UTC",
   "sites": [
     {
       "repo": "ds-aa-bfa-drought",
@@ -1150,8 +1150,8 @@
       "origin": "team",
       "discovered": false,
       "repo": null,
-      "http": 200,
-      "live_title": "seasonal bulletin",
+      "http": null,
+      "live_title": "",
       "probed": true
     },
     {
@@ -1230,8 +1230,8 @@
       "origin": "team",
       "discovered": false,
       "repo": null,
-      "http": 200,
-      "live_title": "Tropical Cyclones Return Period",
+      "http": null,
+      "live_title": "",
       "probed": true
     },
     {
