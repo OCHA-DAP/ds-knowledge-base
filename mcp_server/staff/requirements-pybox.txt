@@ -1,0 +1,5 @@
+# Extra libraries for the staff Python box only (added to the deploy's requirements by
+# mcp_server/deploy/redeploy_staff_py.sh). The model's analysis code imports these.
+matplotlib>=3.8
+scipy>=1.11
+openpyxl>=3.1
