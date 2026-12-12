@@ -125,7 +125,7 @@
 },
 "aa.assistant_question": {
 "rows": -1,
-"bytes": 32768,
+"bytes": 65536,
 "columns": [
 "id",
 "asked_at",
@@ -900,8 +900,8 @@
 ]
 },
 "aa.page_count": {
-"rows": 733,
-"bytes": 188416,
+"rows": 782,
+"bytes": 196608,
 "columns": [
 "day",
 "page",
@@ -2267,7 +2267,7 @@
 },
 "cbpf.mirror_run": {
 "rows": 1240,
-"bytes": 532480,
+"bytes": 540672,
 "columns": [
 "run_id",
 "table_name",
@@ -3211,8 +3211,8 @@
 ]
 },
 "fewsnet.classification": {
-"rows": 1365017,
-"bytes": 1165213696,
+"rows": 1365202,
+"bytes": 1167212544,
 "columns": [
 "iso3",
 "iso2",
@@ -3267,7 +3267,7 @@
 },
 "hpc.monitoring_admin": {
 "rows": 3707788,
-"bytes": 1089372160,
+"bytes": 1099243520,
 "columns": [
 "snapshot_date",
 "plan_id",
@@ -3292,7 +3292,7 @@
 },
 "hpc.monitoring_national": {
 "rows": 34397,
-"bytes": 8757248,
+"bytes": 8839168,
 "columns": [
 "snapshot_date",
 "plan_id",
@@ -3310,7 +3310,7 @@
 ]
 },
 "hpc.monitoring_periods": {
-"rows": 3578,
+"rows": 3948,
 "bytes": 434176,
 "columns": [
 "snapshot_date",
@@ -3322,7 +3322,7 @@
 ]
 },
 "hpc.needs_admin": {
-"rows": 1241380,
+"rows": 1250283,
 "bytes": 554975232,
 "columns": [
 "location_code",
@@ -3367,7 +3367,7 @@
 ]
 },
 "hpc.plan_caseloads": {
-"rows": 3485,
+"rows": 3468,
 "bytes": 671744,
 "columns": [
 "plan_id",
@@ -3468,7 +3468,7 @@
 },
 "ipc.population_admin": {
 "rows": 372994,
-"bytes": 140369920,
+"bytes": 140754944,
 "columns": [
 "location_code",
 "location_name",
@@ -3488,8 +3488,8 @@
 ]
 },
 "kb_usage.events": {
-"rows": 2144,
-"bytes": 589824,
+"rows": 2409,
+"bytes": 606208,
 "columns": [
 "id",
 "ts",
