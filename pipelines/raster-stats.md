@@ -130,7 +130,7 @@ The `--update-metadata` path additionally pulls `https://data.fieldmaps.io/cod.c
 
 1. **Parse CLI** (`src/utils/inputs.py`) — positional dataset (`seas5|era5|imerg|floodscan` — note: **not** `chirps`, see discrepancies), `--mode {local,dev,prod}`, `--test`, `--update-stats`, `--backfill`, `--update-metadata`, `--chunksize`.
 2. **`--update-metadata` short-circuit** — rebuild `public.iso3` (`create_iso3_df`) and `public.polygon` (`process_polygon_metadata`), then `sys.exit(0)`. (Needs local CSVs — effectively manual.)
-3. **Create tables** — `create_qa_table` + `create_dataset_table` (idempotent `MetaData.create_all`; forecast datasets get `issued_date`/`leadtime`, extra_dims add columns; check constraints enforce min≤max, mean/median∈[min,max], leadtime∈0..6, etc.).
+3. **Create tables** — `create_qa_table` + `create_dataset_table` (idempotent `MetaData.create_all`, run as `dbwriter`, which creates a new dataset's table in `public` thanks to the `CREATE` grant on dev and prod — see [Adding a table for a new dataset](../infrastructure/database.md#adding-a-table-for-a-new-dataset); forecast datasets get `issued_date`/`leadtime`, extra_dims add columns; check constraints enforce min≤max, mean/median∈[min,max], leadtime∈0..6, etc.).
 4. **Resolve dates** (`config_pipeline`) — default = config `start_date` → yesterday; `--update-stats` = single most-recent COG date; `--backfill` = expected-vs-existing date diff (`get_missing_dates`). Dates are chunked (100/chunk).
 5. **Load country list** — `get_iso3_data` queries `public.iso3` (or the `--test` 3-country subset).
 6. **Process chunks in parallel** (`multiprocessing.Pool`, 2 workers; `process_chunk`):

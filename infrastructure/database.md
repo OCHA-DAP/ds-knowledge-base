@@ -17,6 +17,20 @@ engine = stratus.get_engine()
 - **No `PGSSLMODE` needed.** Connections through `ocha-stratus` negotiate SSL on their own; they were verified with `PGSSLMODE` unset on dev and prod, including through the SSH tunnel (2026-09-30).
 - **Explicit commit.** SQLAlchemy 2.0 does not autocommit. After any write with `engine.connect()`, call `conn.commit()` or the write is silently rolled back.
 
+## Adding a table for a new dataset
+
+Agreed on [#906](https://github.com/OCHA-DAP/ds-knowledge-base/issues/906) (2026-12-08). This is for raster stats datasets ([raster-stats](../pipelines/raster-stats.md)) written to `public`.
+
+- **New raster stats tables go in `public`, and the pipeline creates them itself as `dbwriter`.** Its `create_all` creates the table on its first run, and the new table is owned by `dbwriter`. This works because an Entra admin of each server ran `GRANT CREATE ON SCHEMA public TO dbwriter;`: on **dev** in force as of 2026-12-08, on **prod** applied 2026-12-09. `has_schema_privilege('dbwriter', 'public', 'CREATE')` returned true on both servers after the prod grant. The first table created this way was `seas5_t2m` ([ds-raster-stats#52](https://github.com/OCHA-DAP/ds-raster-stats/pull/52)).
+- **Readers need no extra grant.** `dbreader` and the personal logins have `pg_read_all_data`, so they can read new tables straight away.
+- **The existing tables stay where they are**, still owned by `chdadmin`. Many apps and pipelines read `public.era5`, `public.seas5`, `public.floodscan` and the others directly, so moving them would mean changing or checking every reader. Because of that ownership, **changing the columns of an existing table still needs an admin.** If that becomes a problem, someone with a working `chdadmin` login can hand a table over with `ALTER TABLE … OWNER TO dbwriter`.
+- **`dbwriter` is deliberately not the owner of `public`.** A schema owner can drop any table in the schema, which is more than the shared write login needs.
+- **Keep the SQL in the repo.** One `.sql` file per table, plus a test that the file matches the table the code defines (as in `helpers/seas5_t2m.sql` in ds-raster-stats). `create_all` creates the table; the SQL file is the record of it.
+- **Dev differs from prod in one more grant.** On dev only, `dbwriter` also has `CREATE` on the `postgres` database (`GRANT CREATE ON DATABASE postgres TO dbwriter;`), so it can create its own schemas there. This was not part of the practice agreed above and is **not** granted on prod. <!-- TODO: record whether the dev database-level CREATE grant is kept, removed, or extended to prod (open on #906) -->
+- **Who can act as admin:** for now only an Entra admin of each server. The stored `chdadmin` passwords fail on both servers. The plan is to ask OICT to add a team Entra group as admin on both servers, so this doesn't depend on two people; not done yet. Names belong in the internal KB, not here. <!-- TODO: record when the team Entra admin group exists -->
+
+For contrast, the newer pipelines keep their tables in a schema the write role owns and apply their own SQL through `ocha-stratus` with no admin involved: `storms` (ds-storms-pipeline), `aa` (ds-aa-tracking), `app` (floodexposure-monitoring).
+
 ## What's in the DB
 
 - **Raster stats** (per administrative division) for ERA5 (precip), SEAS5 (precip), IMERG, Floodscan — load these from the DB, not by recomputing from rasters.
