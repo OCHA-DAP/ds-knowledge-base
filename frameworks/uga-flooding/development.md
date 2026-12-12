@@ -109,6 +109,7 @@ surfaces:
   - {url: "https://ocha-dap.github.io/ds-aa-uga-flooding/results/", kind: report, title: "Results so far — Uganda flood AA (GloFAS coverage, FloodScan and exposure vs impact, rainfall chain, backstop options, impact maps)"}
   - {url: "https://ocha-dap.github.io/ds-aa-uga-flooding/triggers/", kind: report, title: "Uganda flood AA — draft triggers (restricted: one per zone, year-by-year backtests; team review password)", access: password}
   - {url: "https://ocha-dap.github.io/ds-aa-uga-flooding/partner/", kind: report, title: "Uganda flood AA — partner drafts (restricted: unpublished partner material)", access: password}
+  - {url: "https://ocha-dap.github.io/ds-aa-uga-flooding/monitoring/", title: "Uganda flood AA: season monitoring", auto: true, first_seen: 2026-12-12}
 depends_on:
   - floodscan-ingest   # team FloodScan rasters: the backtests and Teso's proposed observed-flood fallback
   - imerg              # team IMERG rasters: antecedent-rain analyses; observed rain if the Elgon partner trigger needs it

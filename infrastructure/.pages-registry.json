@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-11 07:01 UTC",
+  "generated": "2026-12-12 06:57 UTC",
   "sites": [
     {
       "repo": "ds-aa-bfa-drought",
@@ -369,7 +369,8 @@
         "https://ocha-dap.github.io/ds-aa-uga-flooding/coverage/",
         "https://ocha-dap.github.io/ds-aa-uga-flooding/results/",
         "https://ocha-dap.github.io/ds-aa-uga-flooding/triggers/",
-        "https://ocha-dap.github.io/ds-aa-uga-flooding/partner/"
+        "https://ocha-dap.github.io/ds-aa-uga-flooding/partner/",
+        "https://ocha-dap.github.io/ds-aa-uga-flooding/monitoring/"
       ],
       "ignored": null
     },
@@ -1086,7 +1087,7 @@
       "origin": "team",
       "discovered": false,
       "repo": null,
-      "http": null,
+      "http": 503,
       "live_title": "",
       "probed": true
     },
@@ -1150,8 +1151,8 @@
       "origin": "team",
       "discovered": false,
       "repo": null,
-      "http": 200,
-      "live_title": "seasonal bulletin",
+      "http": null,
+      "live_title": "",
       "probed": true
     },
     {
@@ -2784,6 +2785,22 @@
       "site": "https://ocha-dap.github.io/ds-aa-uga-flooding/",
       "http": 200,
       "live_title": "Trigger zones and existing coverage — Uganda flood AA",
+      "probed": true
+    },
+    {
+      "url": "https://ocha-dap.github.io/ds-aa-uga-flooding/monitoring/",
+      "declared_by": "frameworks/uga-flooding/development.md",
+      "kind": null,
+      "title": "Uganda flood AA: season monitoring",
+      "auto": true,
+      "access": "public",
+      "status": "live",
+      "origin": "team",
+      "discovered": true,
+      "repo": "ds-aa-uga-flooding",
+      "site": "https://ocha-dap.github.io/ds-aa-uga-flooding/",
+      "http": 200,
+      "live_title": "Uganda flood AA: season monitoring",
       "probed": true
     },
     {
