@@ -75,7 +75,7 @@
 },
 "app.floodscan_exposure": {
 "rows": 22902510,
-"bytes": 2417352704,
+"bytes": 2417491968,
 "columns": [
 "iso3",
 "adm_level",
@@ -85,7 +85,7 @@
 ]
 },
 "app.floodscan_exposure_regions": {
-"rows": 31674,
+"rows": 31677,
 "bytes": 6922240,
 "columns": [
 "iso3",
@@ -184,7 +184,7 @@
 },
 "public.floodscan": {
 "rows": 151302432,
-"bytes": 22385500160,
+"bytes": 22386147328,
 "columns": [
 "iso3",
 "pcode",
@@ -202,7 +202,7 @@
 },
 "public.imerg": {
 "rows": 76862448,
-"bytes": 11874533376,
+"bytes": 11875483648,
 "columns": [
 "iso3",
 "pcode",
@@ -459,8 +459,8 @@
 ]
 },
 "storms.fms_tracks_fcast_buffers": {
-"rows": 240,
-"bytes": 6807552,
+"rows": 309,
+"bytes": 7069696,
 "columns": [
 "disturbance_id",
 "issued_time",
@@ -482,8 +482,8 @@
 ]
 },
 "storms.fms_tracks_fcastonly_buffers": {
-"rows": 240,
-"bytes": 6709248,
+"rows": 309,
+"bytes": 6971392,
 "columns": [
 "disturbance_id",
 "issued_time",
@@ -506,7 +506,7 @@
 },
 "storms.fms_tracks_geo": {
 "rows": 1931,
-"bytes": 1015808,
+"bytes": 1064960,
 "columns": [
 "disturbance_id",
 "provider",
@@ -538,8 +538,8 @@
 ]
 },
 "storms.fms_tracks_obsv_buffers": {
-"rows": 240,
-"bytes": 4038656,
+"rows": 309,
+"bytes": 4104192,
 "columns": [
 "disturbance_id",
 "valid_time",
@@ -562,7 +562,7 @@
 },
 "storms.fms_tracks_scenario_envelope": {
 "rows": 243,
-"bytes": 22052864,
+"bytes": 23658496,
 "columns": [
 "disturbance_id",
 "issued_time",
@@ -572,8 +572,8 @@
 ]
 },
 "storms.fms_tracks_scenario_exposure": {
-"rows": 6991,
-"bytes": 1253376,
+"rows": 7156,
+"bytes": 1277952,
 "columns": [
 "disturbance_id",
 "issued_time",
@@ -700,7 +700,7 @@
 ]
 },
 "storms.mfr_files": {
-"rows": 6724,
+"rows": 6732,
 "bytes": 6823936,
 "columns": [
 "source",
@@ -721,7 +721,7 @@
 },
 "storms.mfr_forecasts": {
 "rows": 3772,
-"bytes": 4947968,
+"bytes": 4980736,
 "columns": [
 "disturbance_id",
 "issued_time",
@@ -768,7 +768,7 @@
 },
 "storms.mfr_tracks_fcast_buffers": {
 "rows": 165,
-"bytes": 6602752,
+"bytes": 7323648,
 "columns": [
 "disturbance_id",
 "issued_time",
@@ -791,7 +791,7 @@
 },
 "storms.mfr_tracks_fcastonly_buffers": {
 "rows": 165,
-"bytes": 6553600,
+"bytes": 7282688,
 "columns": [
 "disturbance_id",
 "issued_time",
@@ -813,8 +813,8 @@
 ]
 },
 "storms.mfr_tracks_geo": {
-"rows": 56551,
-"bytes": 35577856,
+"rows": 60791,
+"bytes": 35725312,
 "columns": [
 "disturbance_id",
 "provider",
@@ -850,7 +850,7 @@
 },
 "storms.mfr_tracks_obsv_buffers": {
 "rows": 165,
-"bytes": 8519680,
+"bytes": 9854976,
 "columns": [
 "disturbance_id",
 "valid_time",
@@ -873,7 +873,7 @@
 },
 "storms.mfr_tracks_scenario_envelope": {
 "rows": 165,
-"bytes": 17506304,
+"bytes": 20725760,
 "columns": [
 "disturbance_id",
 "issued_time",
@@ -1103,7 +1103,7 @@
 },
 "storms.swio_hist_wind_buffers": {
 "rows": 1263,
-"bytes": 76709888,
+"bytes": 76718080,
 "columns": [
 "disturbance_id",
 "storm_id",
