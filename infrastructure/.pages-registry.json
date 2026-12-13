@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-12 06:57 UTC",
+  "generated": "2026-12-13 06:58 UTC",
   "sites": [
     {
       "repo": "ds-aa-bfa-drought",
@@ -1087,7 +1087,7 @@
       "origin": "team",
       "discovered": false,
       "repo": null,
-      "http": 503,
+      "http": null,
       "live_title": "",
       "probed": true
     },
@@ -1151,8 +1151,8 @@
       "origin": "team",
       "discovered": false,
       "repo": null,
-      "http": null,
-      "live_title": "",
+      "http": 200,
+      "live_title": "seasonal bulletin",
       "probed": true
     },
     {
@@ -2789,6 +2789,7 @@
     },
     {
       "url": "https://ocha-dap.github.io/ds-aa-uga-flooding/monitoring/",
+      "raw": "https://ocha-dap.github.io/ds-aa-uga-flooding/monitoring/",
       "declared_by": "frameworks/uga-flooding/development.md",
       "kind": null,
       "title": "Uganda flood AA: season monitoring",
