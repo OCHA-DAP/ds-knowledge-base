@@ -1,6 +1,6 @@
 # mandates/registry.yml — see _about. Maintained by hand; rendered by scripts/mandates_registry.py.
 _about: Machine-readable index of the primary documents behind mandates/. Rendered into the pages by scripts/mandates_registry.py (tables between <!-- registry:NAME --> markers); `--check` verifies every
-  extract exists under raw/mandates/. Dates are adoption dates taken from the plenary line printed at the end of each resolution, never from a header or an index. Edit this file, then run the script.
+  extract exists under raw/mandates/, that every extract a page cites is listed here (in a table or under documents:), and that the tables are current. Dates are adoption dates taken from the plenary line printed at the end of each resolution, never from a header or an index. Edit this file, then run the script.
 series:
   ga-coordination:
     body: General Assembly
@@ -226,7 +226,7 @@ series:
       status: not adopted — draft A/80/L.25 withdrawn by its sponsor at the 60th plenary meeting on 2025-12-10 after five amendments were tabled — four by the United States (A/80/L.30–L.33, on the sexual and reproductive health and climate-change language) and one by the Russian Federation (A/80/L.36, on unilateral coercive measures)
       draft: A/80/L.25
       extract: A_80_L25.txt
-      source: press_GA_12742_2025-12-10.txt (UN Meetings Coverage GA/12742); the verbatim record A/80/PV.60 was not yet in ODS on 2026-10-09
+      source: press_GA_12742_2025-12-10.txt (UN Meetings Coverage GA/12742) and the amendments A_80_L30.txt–A_80_L33.txt, A_80_L36.txt; the verbatim record A/80/PV.60 was still not in ODS on 2026-12-07
       note: First year since 1991 without this resolution.
   ga-natural-disasters:
     body: General Assembly
@@ -422,7 +422,7 @@ series:
       adopted: '2002-07-26'
       meeting: 41st plenary meeting
       extract: E_RES_2002_32.txt
-      note: First resolution under this title adopted at the humanitarian affairs segment (1998–2001 outputs were agreed conclusions/decisions).
+      note: First resolution under this title adopted at the humanitarian affairs segment; its preamble recalls the segment's agreed conclusions 1998/1 and 1999/1.
     - session: 2003
       symbol: E/RES/2003/5
       adopted: '2003-07-15'
@@ -666,8 +666,8 @@ security-council:
     adopted: '2024-12-06'
     meeting: 9802nd meeting
     subject: Extension of the 2664 carve-out for the ISIL (Da'esh)/Al-Qaida regime
-    paragraph: preamble
-    what: Recalls the regular briefings received from the ERC under 2664 OP5; continues the carve-out
+    paragraph: OP3
+    what: Affirms the importance of the Council's consideration of information on implementation of the sanctions measures, taking into account the ERC's regular briefings under 2664 OP5; continues the carve-out (OP1)
     extract: S_RES_2761.txt
 general-assembly-addressed:
   about: GA resolutions outside the two annual series whose operative text tasks or names the ERC/OCHA (UNxml corpus, sessions 74–80). Only those with an extract are paragraph-cited.
@@ -873,3 +873,61 @@ reference-guides:
   scope: General Assembly and ECOSOC
   extract: OCHA_Reference_Guide_2015_3rd_ed.txt
   url: https://reliefweb.int/report/world/reference-guide-normative-developments-coordination-humanitarian-assistance-general-1
+documents:
+# Documents the pages cite outside the tables above. Each needs an extract; --check fails
+# if a page cites an extract under raw/mandates/ that is in neither the tables nor this list.
+- symbol: A/51/950
+  title: 'Renewing the United Nations: a programme for reform (report of the Secretary-General)'
+  date: '1997-07-14'
+  level: SG report
+  extract: A_51_950.txt
+- symbol: ST/SGB/1999/8
+  title: Organization of the Office for the Coordination of Humanitarian Affairs
+  date: '1999-06-22'
+  level: SG bulletin
+  extract: ST_SGB_1999_8.txt
+- symbol: ST/SGB/2006/10
+  title: Establishment and operation of the Central Emergency Response Fund
+  date: '2006-10-10'
+  level: SG bulletin
+  extract: ST_SGB_2006_10.txt
+- symbol: ST/SGB/2010/5
+  title: Establishment and operation of the Central Emergency Response Fund
+  date: '2010-04-23'
+  level: SG bulletin
+  extract: ST_SGB_2010_5.txt
+- symbol: ST/SGB/2020/5
+  title: Establishment and operation of the Central Emergency Response Fund
+  date: '2020-01-01'
+  level: SG bulletin
+  extract: ST_SGB_2020_5.txt
+- symbol: GA/12742
+  title: UN Meetings Coverage of the General Assembly's 60th plenary meeting (80th session)
+  date: '2025-12-10'
+  level: press release
+  extract: press_GA_12742_2025-12-10.txt
+- symbol: A/80/L.30
+  title: 'United States of America: amendment to draft resolution A/80/L.25'
+  date: '2025-12-08'
+  level: GA draft
+  extract: A_80_L30.txt
+- symbol: A/80/L.31
+  title: 'United States of America: amendment to draft resolution A/80/L.25'
+  date: '2025-12-08'
+  level: GA draft
+  extract: A_80_L31.txt
+- symbol: A/80/L.32
+  title: 'United States of America: amendment to draft resolution A/80/L.25'
+  date: '2025-12-08'
+  level: GA draft
+  extract: A_80_L32.txt
+- symbol: A/80/L.33
+  title: 'United States of America: amendment to draft resolution A/80/L.25'
+  date: '2025-12-08'
+  level: GA draft
+  extract: A_80_L33.txt
+- symbol: A/80/L.36
+  title: 'Russian Federation: amendment to draft resolution A/80/L.25'
+  date: '2025-12-08'
+  level: GA draft
+  extract: A_80_L36.txt

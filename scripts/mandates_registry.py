@@ -2,7 +2,8 @@
 """Render mandates/registry.yml into the mandates/ pages and check it.
 
     python scripts/mandates_registry.py            # rewrite the tables between markers
-    python scripts/mandates_registry.py --check    # only verify (extracts exist, markers resolve); exit 1 on problems
+    python scripts/mandates_registry.py --check    # only verify (extracts exist, every cited extract is registered,
+                                                   # markers resolve, tables current); exit 1 on problems
 
 Each page may contain blocks of the form
 
@@ -12,7 +13,8 @@ Each page may contain blocks of the form
 
 The block name is a series key under `series:`, or one of `security-council`,
 `general-assembly-addressed`, `budget-annual`, `budget-biennial`, `reference-guides`.
-Everything outside the markers is hand-written and left alone (D121).
+Everything outside the markers is hand-written and left alone (D121). Documents the pages cite
+outside the tables are listed under `documents:` so that every cited extract is registered.
 """
 from __future__ import annotations
 
@@ -29,6 +31,12 @@ ROOT = Path(__file__).resolve().parents[1]
 REG = ROOT / "mandates" / "registry.yml"
 RAW = ROOT / "raw" / "mandates"
 PAGES = sorted((ROOT / "mandates").glob("*.md"))
+# A page cites an extract by path (raw/mandates/X.txt) or by bare file name (`X.txt`, frontmatter
+# lists). Every path must be registered; a bare name counts only when that file exists in raw/mandates/,
+# so other .txt names (llms.txt, requirements.txt) are not mistaken for extracts.
+CITED_PATH = re.compile(r"raw/mandates/([\w.\-]+\.txt)")
+CITED_BARE = re.compile(r"(?<![\w/.\-])([A-Za-z][\w.\-]*\.txt)")
+TXT = re.compile(r"[A-Za-z][\w.\-]*\.txt")
 MARK = re.compile(r"(<!-- registry:([a-z-]+) -->\n)(.*?)(<!-- /registry -->)", re.S)
 
 
@@ -120,6 +128,13 @@ def all_extracts(reg: dict):
         yield it.get("extract"), it["fascicle"]
     for it in reg["reference-guides"]:
         yield it.get("extract"), it["edition"]
+    for it in reg.get("documents", []):
+        yield it.get("extract"), it["symbol"]
+    # file names inside a series item's free-text `source:` (rendered bare into the Note column)
+    for blk in reg["series"].values():
+        for it in blk["items"]:
+            for name in TXT.findall(it.get("source") or ""):
+                yield name, f"source of {it.get('symbol') or it.get('draft')}"
 
 
 def main(check_only: bool) -> int:
@@ -128,9 +143,14 @@ def main(check_only: bool) -> int:
     for name, who in all_extracts(reg):
         if name and not (RAW / name).exists():
             problems.append(f"missing extract {name} ({who})")
+    registered = {n for n, _ in all_extracts(reg) if n}
+    on_disk = {f.name for f in RAW.glob("*.txt")}
     seen = set()
     for page in PAGES:
         text = page.read_text()
+        cited = set(CITED_PATH.findall(text)) | {n for n in CITED_BARE.findall(text) if n in on_disk}
+        for name in sorted(cited - registered):
+            problems.append(f"{page.name}: cites {name}, which registry.yml does not list (add it under documents:)")
         def sub(m: re.Match) -> str:
             seen.add(m.group(2))
             try:
@@ -146,6 +166,7 @@ def main(check_only: bool) -> int:
             else:
                 page.write_text(new)
                 print(f"updated {page.relative_to(ROOT)}")
+    problems = list(dict.fromkeys(problems))
     for p in problems:
         print("PROBLEM:", p)
     if not problems:
