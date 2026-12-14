@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-07 07:32 UTC",
+  "generated": "2026-12-14 07:42 UTC",
   "repos": {
     "3w-combine": {
       "archived": false,
@@ -2113,6 +2113,12 @@
       "desc": "",
       "visibility": "PUBLIC"
     },
+    "hdx-scraper-warwatch": {
+      "archived": false,
+      "created": "2026-11-04",
+      "desc": "",
+      "visibility": "PUBLIC"
+    },
     "hdx-scraper-wfp-adam": {
       "archived": false,
       "created": "2023-05-02",
@@ -3218,7 +3224,7 @@
       "visibility": "PUBLIC"
     },
     "viz-signals": {
-      "archived": false,
+      "archived": true,
       "created": "2024-06-04",
       "desc": "",
       "visibility": "PUBLIC"
