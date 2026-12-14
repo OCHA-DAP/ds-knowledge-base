@@ -241,7 +241,7 @@
 },
 "aa.cbpf_project": {
 "rows": 17011,
-"bytes": 7446528,
+"bytes": 7438336,
 "columns": [
 "chf_project_code",
 "pooled_fund_id",
@@ -268,7 +268,7 @@
 },
 "aa.cbpf_project_cluster": {
 "rows": 25175,
-"bytes": 5996544,
+"bytes": 6045696,
 "columns": [
 "chf_project_code",
 "cluster",
@@ -288,7 +288,7 @@
 },
 "aa.cerf_allocation": {
 "rows": 1656,
-"bytes": 5062656,
+"bytes": 5079040,
 "columns": [
 "application_code",
 "application_id",
@@ -1377,7 +1377,7 @@
 ]
 },
 "cbpf.allocation_flow_nsft": {
-"rows": 451,
+"rows": 452,
 "bytes": 90112,
 "columns": [
 "source",
@@ -1413,7 +1413,7 @@
 ]
 },
 "cbpf.allocation_total_v3": {
-"rows": 39246,
+"rows": 39252,
 "bytes": 6144000,
 "columns": [
 "fetched_at",
@@ -1488,7 +1488,7 @@
 ]
 },
 "cbpf.apidat_cva": {
-"rows": 4275,
+"rows": 4276,
 "bytes": 704512,
 "columns": [
 "pooled_fund_id",
@@ -1891,8 +1891,8 @@
 ]
 },
 "cbpf.cbpf_global_proj_summary_agg_v4": {
-"rows": 28976,
-"bytes": 23429120,
+"rows": 28980,
+"bytes": 23437312,
 "columns": [
 "pf_id",
 "prj_code",
@@ -1992,7 +1992,7 @@
 ]
 },
 "cbpf.comm_clst_mst": {
-"rows": 24,
+"rows": -1,
 "bytes": 16384,
 "columns": [
 "id",
@@ -2075,7 +2075,7 @@
 ]
 },
 "cbpf.emerg_grp_mst": {
-"rows": 6,
+"rows": -1,
 "bytes": 16384,
 "columns": [
 "emergency_group_id",
@@ -2084,7 +2084,7 @@
 ]
 },
 "cbpf.emerg_type_mst": {
-"rows": 29,
+"rows": -1,
 "bytes": 16384,
 "columns": [
 "emergency_type_id",
@@ -2242,8 +2242,8 @@
 ]
 },
 "cbpf.logical_framework_indicator_v1": {
-"rows": 224348,
-"bytes": 71000064,
+"rows": 224357,
+"bytes": 71008256,
 "columns": [
 "pooled_fund_name",
 "pooled_fund_id",
@@ -2267,7 +2267,7 @@
 },
 "cbpf.mirror_run": {
 "rows": 1348,
-"bytes": 565248,
+"bytes": 598016,
 "columns": [
 "run_id",
 "table_name",
@@ -2296,7 +2296,7 @@
 ]
 },
 "cbpf.mst_clusters": {
-"rows": 17,
+"rows": -1,
 "bytes": 16384,
 "columns": [
 "clust_id",
@@ -2339,7 +2339,7 @@
 ]
 },
 "cbpf.mst_pooled_fund": {
-"rows": 49,
+"rows": -1,
 "bytes": 16384,
 "columns": [
 "pf_id",
@@ -2356,7 +2356,7 @@
 ]
 },
 "cbpf.narrative_report_beneficiary_v1": {
-"rows": 62493,
+"rows": 62505,
 "bytes": 12517376,
 "columns": [
 "pooledfund_id",
@@ -2385,8 +2385,8 @@
 ]
 },
 "cbpf.narrative_report_logical_framework": {
-"rows": 445006,
-"bytes": 600678400,
+"rows": 445070,
+"bytes": 601497600,
 "columns": [
 "pooledfund_id",
 "pooled_fund_name",
@@ -2417,7 +2417,7 @@
 ]
 },
 "cbpf.pf_glb_indic": {
-"rows": 23801,
+"rows": 23800,
 "bytes": 4096000,
 "columns": [
 "fund_type_id",
@@ -2443,7 +2443,7 @@
 ]
 },
 "cbpf.pf_glb_status": {
-"rows": 2897,
+"rows": 2896,
 "bytes": 385024,
 "columns": [
 "global_instance_status_id",
@@ -2671,7 +2671,7 @@
 },
 "cbpf.pf_rpt_clst_benef": {
 "rows": 25247,
-"bytes": 5586944,
+"bytes": 5562368,
 "columns": [
 "pooled_fund_name",
 "pooled_fund_id",
@@ -2696,7 +2696,7 @@
 ]
 },
 "cbpf.pipeline_project_cluster_v1": {
-"rows": 2035,
+"rows": 2038,
 "bytes": 335872,
 "columns": [
 "pooled_fund_name",
@@ -2713,7 +2713,7 @@
 ]
 },
 "cbpf.pipeline_project_summary": {
-"rows": 449,
+"rows": 452,
 "bytes": 237568,
 "columns": [
 "pooled_fund_name",
@@ -2747,7 +2747,7 @@
 ]
 },
 "cbpf.pipeline_project_summary_v1": {
-"rows": 642,
+"rows": 645,
 "bytes": 278528,
 "columns": [
 "pooled_fund_name",
@@ -2797,7 +2797,7 @@
 ]
 },
 "cbpf.poolfund": {
-"rows": 49,
+"rows": -1,
 "bytes": 16384,
 "columns": [
 "id",
@@ -2868,8 +2868,8 @@
 ]
 },
 "cbpf.project_summary": {
-"rows": 139149,
-"bytes": 104161280,
+"rows": 139161,
+"bytes": 104120320,
 "columns": [
 "pooled_fund_id",
 "pooled_fund_name",
@@ -3002,7 +3002,7 @@
 },
 "cbpf.project_summary_v1": {
 "rows": 17725,
-"bytes": 264724480,
+"bytes": 264732672,
 "columns": [
 "pooled_fund_name",
 "pooled_fund_id",
@@ -3091,8 +3091,8 @@
 ]
 },
 "cbpf.project_summary_with_location_and_cluster_v1": {
-"rows": 144692,
-"bytes": 88858624,
+"rows": 144704,
+"bytes": 88866816,
 "columns": [
 "pooled_fund_id",
 "pooled_fund_name",
@@ -3167,7 +3167,7 @@
 ]
 },
 "cbpf.sub_ip_type": {
-"rows": 6,
+"rows": -1,
 "bytes": 16384,
 "columns": [
 "id",
@@ -3211,8 +3211,8 @@
 ]
 },
 "fewsnet.classification": {
-"rows": 1370755,
-"bytes": 1167867904,
+"rows": 1357609,
+"bytes": 1167990784,
 "columns": [
 "iso3",
 "iso2",
@@ -3267,7 +3267,7 @@
 },
 "hpc.monitoring_admin": {
 "rows": 4031365,
-"bytes": 1109016576,
+"bytes": 1118986240,
 "columns": [
 "snapshot_date",
 "plan_id",
@@ -3292,7 +3292,7 @@
 },
 "hpc.monitoring_national": {
 "rows": 34397,
-"bytes": 8904704,
+"bytes": 8953856,
 "columns": [
 "snapshot_date",
 "plan_id",
@@ -3322,8 +3322,8 @@
 ]
 },
 "hpc.needs_admin": {
-"rows": 1235841,
-"bytes": 545218560,
+"rows": 1243556,
+"bytes": 550027264,
 "columns": [
 "location_code",
 "location_name",
@@ -3368,7 +3368,7 @@
 },
 "hpc.plan_caseloads": {
 "rows": 3468,
-"bytes": 737280,
+"bytes": 679936,
 "columns": [
 "plan_id",
 "entity_id",
@@ -3489,7 +3489,7 @@
 },
 "kb_usage.events": {
 "rows": 2409,
-"bytes": 606208,
+"bytes": 614400,
 "columns": [
 "id",
 "ts",
