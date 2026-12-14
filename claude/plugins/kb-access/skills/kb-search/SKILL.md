@@ -1,13 +1,13 @@
 ---
 name: kb-search
-description: Search the OCHA CHD Data Science team knowledge base (the local ds-knowledge-base clone) before answering questions about the TEAM'S OWN work — our AA frameworks and triggers, pipelines, apps, infrastructure, blob/DB layout, methods, libraries, past decisions. NOT for general programming/geospatial/statistics questions or projects outside the OCHA-DAP portfolio; generic words like "pipeline" or "trigger" in an unrelated repo are not a reason to search. Also covers how to update the KB after real work and how to report gaps. If a .kb-sync-stuck file exists at the clone root, tell the user their KB auto-sync is failing (this skill has the fix steps). If no clone exists yet, help the user choose where it goes (this skill has the steps) — it is never cloned to an unchosen location.
+description: Search the OCHA CHD Data Science team knowledge base (the local ds-knowledge-base clone) before answering questions about the TEAM'S OWN work — our AA frameworks and triggers, pipelines, apps, infrastructure, blob/DB layout, methods, libraries, past decisions, and OCHA's and CERF's mandates (the UN resolutions behind them). NOT for general programming/geospatial/statistics questions or projects outside the OCHA-DAP portfolio; generic words like "pipeline" or "trigger" in an unrelated repo are not a reason to search. Also covers how to update the KB after real work and how to report gaps. If a .kb-sync-stuck file exists at the clone root, tell the user their KB auto-sync is failing (this skill has the fix steps). If no clone exists yet, help the user choose where it goes (this skill has the steps) — it is never cloned to an unchosen location.
 ---
 
 # Team knowledge base
 
 The team KB (hub) is a local clone of `OCHA-DAP/ds-knowledge-base`, organized as
-`frameworks/`, `pipelines/`, `apps/`, `analysis/`, `methods/`, `infrastructure/`,
-`assets/`. This plugin's SessionStart hook keeps it (and the internal companion
+`frameworks/`, `pipelines/`, `apps/`, `analysis/`, `methods/`, `mandates/`,
+`infrastructure/`, `assets/`. This plugin's SessionStart hook keeps it (and the internal companion
 `ds-knowledge-base-internal`, for users with access) cloned and on current main.
 
 **Where it is** — first match wins: `$KB_REPOS_DIR` → the path in
@@ -23,14 +23,15 @@ there, or clone immediately yourself:
 ## Using it
 
 - **Scope check first.** The KB covers the CHD DS team's own portfolio and
-  infrastructure. If the task merely shares vocabulary with it (a generic
+  infrastructure, plus OCHA's and CERF's mandates (`mandates/`: the UN resolutions
+  and bulletins behind them, and who can receive a CERF grant). If the task merely shares vocabulary with it (a generic
   "pipeline" or "trigger" in an unrelated project), don't search — answer normally.
 - **Announce before searching** (D112): tell the user in one line what you're
   looking for and why the KB should have it — *"Searching team KB for `<what>`
   because `<why>`"*. That line is their interception point, and articulating the
   retrieval goal keeps the search targeted.
 - **Search the KB first** for team questions (frameworks/triggers, what feeds a
-  pipeline, blob/DB conventions, past decisions) — read the clone rather than
+  pipeline, blob/DB conventions, past decisions, OCHA's or CERF's mandate) — read the clone rather than
   answering from memory, using the **Read / Grep / Glob tools, not Bash** (`cat`,
   `grep -r`, `sed`): only those reach the activity log and rollup, so a Bash search
   looks to the user like you announced a search and then read nothing. Start from
