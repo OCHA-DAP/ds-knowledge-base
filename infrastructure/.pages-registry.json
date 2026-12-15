@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-14 07:11 UTC",
+  "generated": "2026-12-15 07:01 UTC",
   "sites": [
     {
       "repo": "ds-aa-bfa-drought",
@@ -275,6 +275,25 @@
       "branch": "gh-pages",
       "path": "/",
       "children": [],
+      "ignored": null
+    },
+    {
+      "repo": "ds-aa-som-drought",
+      "name": "ds-aa-som-drought",
+      "visibility": "public",
+      "public": true,
+      "archived": false,
+      "url": "https://ocha-dap.github.io/ds-aa-som-drought/",
+      "final_url": "https://ocha-dap.github.io/ds-aa-som-drought/",
+      "http": 200,
+      "probed": true,
+      "title": "Somalia drought anticipatory action",
+      "build": "workflow",
+      "branch": "main",
+      "path": "/",
+      "children": [
+        "https://ocha-dap.github.io/ds-aa-som-drought/drought-history/"
+      ],
       "ignored": null
     },
     {
@@ -2343,6 +2362,38 @@
       "site": "https://ocha-dap.github.io/ds-aa-npl-flooding/",
       "http": 200,
       "live_title": "GEOGloWS Evaluation for Nepal Flood AA Framework",
+      "probed": true
+    },
+    {
+      "url": "https://ocha-dap.github.io/ds-aa-som-drought/",
+      "declared_by": null,
+      "kind": null,
+      "title": "Somalia drought anticipatory action",
+      "auto": false,
+      "access": "public",
+      "status": "live",
+      "origin": "team",
+      "discovered": true,
+      "repo": "ds-aa-som-drought",
+      "site": "https://ocha-dap.github.io/ds-aa-som-drought/",
+      "http": 200,
+      "live_title": "Somalia drought anticipatory action",
+      "probed": true
+    },
+    {
+      "url": "https://ocha-dap.github.io/ds-aa-som-drought/drought-history/",
+      "declared_by": null,
+      "kind": null,
+      "title": "Somalia: rainfall seasons, driest seasons and food insecurity",
+      "auto": false,
+      "access": "public",
+      "status": "live",
+      "origin": "team",
+      "discovered": true,
+      "repo": "ds-aa-som-drought",
+      "site": "https://ocha-dap.github.io/ds-aa-som-drought/",
+      "http": 200,
+      "live_title": "Somalia: rainfall seasons, driest seasons and food insecurity",
       "probed": true
     },
     {
