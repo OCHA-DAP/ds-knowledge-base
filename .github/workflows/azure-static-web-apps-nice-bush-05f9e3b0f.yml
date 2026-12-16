@@ -136,6 +136,7 @@ jobs:
           <!doctype html>
           <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
           <meta name="robots" content="noindex">
+          <!--deploy-id-->
           <title>AIT viewers test site</title>
           <style>
             body { font-family: Roboto, Arial, sans-serif; color: #1f1f1f; margin: 0; }
@@ -259,6 +260,9 @@ jobs:
           };
           module.exports.rolesFor = rolesFor;
           EOF_ROLES
+          # this deploy's mark on the no-access page: the check below waits until it is served
+          sed -i "s#<!--deploy-id-->#<meta name=\"deploy-id\" content=\"$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\">#" site/denied.html
+          grep -q "content=\"$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\"" site/denied.html
 
       # The portal's template sends a GitHub ID token with the deploy key; kept as it was.
       - name: Get an ID token
@@ -279,27 +283,31 @@ jobs:
           output_location: ""
           skip_app_build: true
 
-      # Nothing may open without signing in: a page, the roles function and a missing address, on the
-      # custom domain and on the app's own address. Waits until the new rules are live.
+      # Nothing may open without signing in: pages, a missing address and (POST) the roles function, on
+      # the custom domain and on the app's own address. Waits until this deploy is served (its mark).
       - name: Check that nothing opens without signing in
         run: |
-          bad=0
+          id="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"; bad=0; tmp=$(mktemp)
+          probe() {
+            local out code where
+            out=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 "$@") || true
+            code=${out%% *}; where=${out#* }; [ -n "$code" ] || code=000
+            case "$code" in
+              302) case "$where" in *"/.auth/login/aad"*) echo "refused: ${*: -1} (302 to sign-in)" ;;
+                     *) echo "::error::${*: -1}: 302 to '$where', not to sign-in"; bad=1 ;; esac ;;
+              401|403|404|405) echo "refused: ${*: -1} ($code)" ;;
+              *) echo "::error::${*: -1} answered $code without sign-in"; bad=1 ;;
+            esac
+          }
           for site in https://ait-viewers-test.datascience.unocha.org https://nice-bush-05f9e3b0f.8.azurestaticapps.net; do
+            live=0
             for i in $(seq 1 18); do
-              [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$site/denied.html")" = 200 ] && break
-              [ "$i" = 18 ] && { echo "::error::$site/denied.html is not served: the deploy is not live"; exit 1; }
+              code=$(curl -s -o "$tmp" -w '%{http_code}' --max-time 20 "$site/denied.html") || code=000
+              if [ "$code" = 200 ] && grep -q "name=\"deploy-id\" content=\"$id\"" "$tmp"; then live=1; break; fi
               sleep 10
             done
-            for path in / /index.html /no-such-page.html /api/GetRoles; do
-              out=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 "$site$path")
-              code=${out%% *}; where=${out#* }
-              case "$code" in
-                302) case "$where" in *"/.auth/login/aad"*) echo "refused: $site$path (302 to sign-in)" ;;
-                       *) echo "::error::$site$path: 302 to $where, not to sign-in"; bad=1 ;; esac ;;
-                401|403|404|405) echo "refused: $site$path ($code)" ;;
-                *) echo "::error::$site$path answered $code without sign-in"; bad=1 ;;
-              esac
-            done
+            [ "$live" = 1 ] || { echo "::error::$site does not serve this deploy ($id): checking what it serves"; bad=1; }
+            for path in / /index.html /no-such-page.html; do probe "$site$path"; done
+            probe -X POST -H 'Content-Type: application/json' --data '{}' "$site/api/GetRoles"
           done
           exit $bad
-
