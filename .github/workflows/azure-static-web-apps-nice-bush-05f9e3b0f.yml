@@ -74,7 +74,10 @@ jobs:
                 "allowedRoles": [
                   "admin",
                   "member"
-                ]
+                ],
+                "headers": {
+                  "Cache-Control": "no-store"
+                }
               }
             ],
             "responseOverrides": {
@@ -275,3 +278,28 @@ jobs:
           api_location: api
           output_location: ""
           skip_app_build: true
+
+      # Nothing may open without signing in: a page, the roles function and a missing address, on the
+      # custom domain and on the app's own address. Waits until the new rules are live.
+      - name: Check that nothing opens without signing in
+        run: |
+          bad=0
+          for site in https://ait-viewers-test.datascience.unocha.org https://nice-bush-05f9e3b0f.8.azurestaticapps.net; do
+            for i in $(seq 1 18); do
+              [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$site/denied.html")" = 200 ] && break
+              [ "$i" = 18 ] && { echo "::error::$site/denied.html is not served: the deploy is not live"; exit 1; }
+              sleep 10
+            done
+            for path in / /index.html /no-such-page.html /api/GetRoles; do
+              out=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 "$site$path")
+              code=${out%% *}; where=${out#* }
+              case "$code" in
+                302) case "$where" in *"/.auth/login/aad"*) echo "refused: $site$path (302 to sign-in)" ;;
+                       *) echo "::error::$site$path: 302 to $where, not to sign-in"; bad=1 ;; esac ;;
+                401|403|404|405) echo "refused: $site$path ($code)" ;;
+                *) echo "::error::$site$path answered $code without sign-in"; bad=1 ;;
+              esac
+            done
+          done
+          exit $bad
+
