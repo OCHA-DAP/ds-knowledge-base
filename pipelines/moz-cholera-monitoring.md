@@ -71,6 +71,17 @@ In practice the weekly run is done locally with `run_monitoring.py`; the workflo
 
 ## Weekly run
 
+This is the full weekly routine, written so that anyone on the team can cover it.
+
+**What a stand-in needs before the first run**
+
+- To be on the WHO email that carries the file. <!-- TODO: name the WHO sender and who to ask to be added to the distribution -->
+- A clone of `ocha-dap/ds-aa-moz-cholera-monitoring` with a virtual environment: Python 3.12 (as in the workflow), `pip install -r requirements.txt`.
+- The five variables in `.env.example` set in the shell: `DSCI_AZ_BLOB_DEV_SAS`, `DSCI_AZ_BLOB_DEV_SAS_WRITE` (the upload and the state file need write access), `DSCI_LISTMONK_BASE_URL`, `DSCI_LISTMONK_API_USERNAME`, `DSCI_LISTMONK_API_KEY`.
+- Claude Code can do steps 3 to 7 when asked. Step 2 has to be done by the person: Claude will not remove a sender's rights protection.
+
+**Steps**
+
 WHO sends the Excel by email each week. The file carries rights protection (IRM / sensitivity label), and the pipeline cannot read a protected file: pandas fails with `Can't find workbook in OLE2 compound document`.
 
 1. **Save the attachment** from the WHO email.
@@ -86,7 +97,8 @@ WHO sends the Excel by email each week. The file carries rights protection (IRM 
    ```bash
    python run_monitoring.py --filename "Mozambique Cholera Data_2026_W50.xlsx" --force
    ```
-   This sends to list 102. `--force` is needed because the test run already saved `last_week_analyzed`; without it the script prints "No new weeks to process" and sends nothing. `--force` re-checks every populated week of the year, in order, with the saved cooldowns applied.
+   This sends to list 102. `--force` is needed because the test run already saved `last_week_analyzed`; without it the script prints "No new weeks to process" and sends nothing. `--force` re-checks every populated week of the year, in order, with the saved cooldowns applied, so its status line should match the test run's. A difference means a re-checked earlier week crossed a threshold, and that email has already gone to list 102.
+7. **Confirm delivery** in Listmonk: the campaign (named `moz-cholera-semana-<NN>-<timestamp>`, ID printed by the script) should show `finished` with `sent` equal to `to_send`. The shared Listmonk instance has marked campaigns `finished` with `sent = 0` before; if that happens, run step 6 again (it creates a new campaign).
 
 Passing `--filename` avoids picking up any other file in the folder that starts with `Mozambique Cholera Data` and sorts later (for example a `_W34_outdated.xlsx` copy).
 
