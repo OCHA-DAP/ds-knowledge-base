@@ -98,6 +98,7 @@ WHO sends the Excel by email each week. The file carries rights protection (IRM 
    python run_monitoring.py --filename "Mozambique Cholera Data_2026_W50.xlsx" --force
    ```
    This sends to list 102. `--force` is needed because the test run already saved `last_week_analyzed`; without it the script prints "No new weeks to process" and sends nothing. `--force` re-checks every populated week of the year, in order, with the saved cooldowns applied, so its status line should match the test run's. A difference means a re-checked earlier week crossed a threshold, and that email has already gone to list 102.
+   A run can take up to about 15 minutes: the email map downloads the Mozambique admin boundaries from FieldMaps on every run, and that download has been slow (the W50 real run took 13 minutes). The script prints nothing while it waits.
 7. **Confirm delivery** in Listmonk: the campaign (named `moz-cholera-semana-<NN>-<timestamp>`, ID printed by the script) should show `finished` with `sent` equal to `to_send`. The shared Listmonk instance has marked campaigns `finished` with `sent = 0` before; if that happens, run step 6 again (it creates a new campaign).
 
 Passing `--filename` avoids picking up any other file in the folder that starts with `Mozambique Cholera Data` and sorts later (for example a `_W34_outdated.xlsx` copy).
