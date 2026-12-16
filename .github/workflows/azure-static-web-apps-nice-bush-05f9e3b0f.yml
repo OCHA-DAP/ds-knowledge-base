@@ -1,9 +1,16 @@
-name: chd-ds-web-ait-viewers-test placeholder
+name: chd-ds-web-ait-viewers-test sign-in test
 
-# Temporary. Deploys a placeholder to the chd-ds-web-ait-viewers-test Static Web App
-# (the AIT viewers site's test copy): every address gets a temporary (302) redirect to
-# www.unocha.org until the test copy is built.
-# Same placeholder as chd-ds-web-main, which deploys from OCHA-DAP/ds-web-main.
+# Temporary. Deploys a sign-in test site to the chd-ds-web-ait-viewers-test Static Web App
+# (the AIT viewers site's test copy, https://ait-viewers-test.datascience.unocha.org/):
+# Entra ID sign-in on every address, through the registration OCHA-OCHADS-AITVIEWERS-TEST, and one
+# page that names the signed-in account and its access level. No AIT content yet.
+#
+# Who gets in (the roles function below reads the group IDs in the sign-in token; the app settings
+# ENTRA_ADMIN_GROUP_ID and ENTRA_MEMBER_GROUP_ID hold them, comma-separated):
+#   admin  - OCHA-OCHADS-AITVIEWERS-TEST-ADMINS-ASGM
+#   member - OCHA-OCHADS-AITVIEWERS-TEST-MEMBERS-ASGM and AIT Support (AITsupport@un.org)
+# Anyone else signed in gets a no-access page. The roles function is the one of the AA tracker's
+# test copy (OCHA-DAP/ds-aa-tracking, swa_test/api/GetRoles), copied from the CDA submission app.
 #
 # TO MOVE: this runs from the KB only because the app's deploy key is here: the Azure portal
 # put it in this repo's secrets when TSS created the app on 2026-11-24, and the test copy has no repo
@@ -30,29 +37,232 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Write the placeholder
+      - name: Write the site and its roles function
         run: |
-          mkdir -p placeholder
-          cat > placeholder/staticwebapp.config.json <<'EOF'
+          mkdir -p site api/GetRoles
+          cat > site/staticwebapp.config.json <<'EOF_CONFIG'
           {
+            "auth": {
+              "rolesSource": "/api/GetRoles",
+              "identityProviders": {
+                "azureActiveDirectory": {
+                  "registration": {
+                    "openIdIssuer": "https://login.microsoftonline.com/0f9e35db-544f-4f60-bdcc-5ea416e6dc70/v2.0",
+                    "clientIdSettingName": "ENTRA_CLIENT_ID",
+                    "clientSecretSettingName": "ENTRA_CLIENT_SECRET"
+                  }
+                }
+              }
+            },
             "routes": [
-              { "route": "/.auth/login/github", "statusCode": 404 },
-              { "route": "/.auth/login/aad", "statusCode": 404 },
-              { "route": "/*", "redirect": "https://www.unocha.org/", "statusCode": 302, "headers": { "Cache-Control": "no-store" } }
-            ]
+              {
+                "route": "/.auth/login/github",
+                "statusCode": 404
+              },
+              {
+                "route": "/.auth/login/twitter",
+                "statusCode": 404
+              },
+              {
+                "route": "/denied.html",
+                "headers": {
+                  "Cache-Control": "no-store"
+                }
+              },
+              {
+                "route": "/*",
+                "allowedRoles": [
+                  "admin",
+                  "member"
+                ],
+                "headers": {
+                  "Cache-Control": "no-store"
+                }
+              }
+            ],
+            "responseOverrides": {
+              "401": {
+                "redirect": "/.auth/login/aad?post_login_redirect_uri=.referrer",
+                "statusCode": 302
+              },
+              "403": {
+                "rewrite": "/denied.html"
+              }
+            },
+            "platform": {
+              "apiRuntime": "node:20"
+            },
+            "globalHeaders": {
+              "X-Robots-Tag": "noindex, nofollow",
+              "X-Content-Type-Options": "nosniff",
+              "Referrer-Policy": "strict-origin-when-cross-origin"
+            }
           }
-          EOF
-          cat > placeholder/index.html <<'EOF'
+          EOF_CONFIG
+          cat > site/index.html <<'EOF_INDEX'
           <!doctype html>
-          <html lang="en">
-          <head>
-          <meta charset="utf-8">
-          <meta http-equiv="refresh" content="0; url=https://www.unocha.org/">
-          <title>OCHA</title>
-          </head>
-          <body><p><a href="https://www.unocha.org/">www.unocha.org</a></p></body>
-          </html>
-          EOF
+          <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+          <meta name="robots" content="noindex">
+          <title>AIT viewers test site</title>
+          <style>
+            body { font-family: Roboto, Arial, sans-serif; color: #1f1f1f; margin: 0; }
+            .wrap { max-width: 40rem; margin: 4rem auto; padding: 0 1.25rem; }
+            h1 { font-size: 1.5rem; margin: 0 0 1rem; }
+            p { line-height: 1.5; }
+            .muted { color: #595959; font-size: .9rem; }
+            a { color: #0074b8; }
+          </style>
+          </head><body><div class="wrap">
+          <h1>AIT viewers test site</h1>
+          <p id="who">Checking your sign-in …</p>
+          <p><a href="/.auth/logout?post_logout_redirect_uri=/denied.html">Sign out</a></p>
+          <p class="muted">This test site has no content yet. It checks that Entra ID sign-in works for the
+          AIT viewers: the ADMINS and MEMBERS test groups and the AIT Support group.</p>
+          </div>
+          <script>
+          // Only an account with the admin or member role reaches this page (staticwebapp.config.json).
+          (async () => {
+            const el = document.getElementById("who");
+            try {
+              const p = (await (await fetch("/.auth/me", { cache: "no-store" })).json()).clientPrincipal;
+              const level = p.userRoles.includes("admin") ? "admin" : p.userRoles.includes("member") ? "member" : "none";
+              el.textContent = `You are signed in as ${p.userDetails}. Your access level: ${level}.`;
+            } catch (e) { el.textContent = "Your sign-in could not be read."; }
+          })();
+          </script>
+          </body></html>
+          EOF_INDEX
+          cat > site/denied.html <<'EOF_DENIED'
+          <!doctype html>
+          <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+          <meta name="robots" content="noindex">
+          <!--deploy-id-->
+          <title>AIT viewers test site</title>
+          <style>
+            body { font-family: Roboto, Arial, sans-serif; color: #1f1f1f; margin: 0; }
+            .wrap { max-width: 40rem; margin: 4rem auto; padding: 0 1.25rem; }
+            h1 { font-size: 1.5rem; margin: 0 0 1rem; }
+            p { line-height: 1.5; }
+            .muted { color: #595959; font-size: .9rem; }
+            a { color: #0074b8; }
+          </style>
+          </head><body><div class="wrap">
+          <h1 id="title">AIT viewers test site</h1>
+          <p id="text">Checking your sign-in …</p>
+          <p id="links"></p>
+          <p class="muted">This test site is open to the AIT viewers test groups in Entra ID and to
+          the AIT Support group. Ask the Centre's data science team to be added.</p>
+          </div>
+          <script>
+          // Static Web Apps shows this page in place of any page the signed-in account may not open (403),
+          // and after sign-out. /.auth/me tells which: an account without a role, or no account.
+          (async () => {
+            const title = document.getElementById("title");
+            const text = document.getElementById("text");
+            const links = document.getElementById("links");
+            let who = null;
+            try { who = (await (await fetch("/.auth/me", { cache: "no-store" })).json()).clientPrincipal; } catch (e) {}
+            const a = (href, label) => { const el = document.createElement("a"); el.href = href; el.textContent = label; return el; };
+            if (who) {
+              title.textContent = "No access";
+              text.textContent = `You are signed in as ${who.userDetails || "an account"}, which is not in the AIT viewers test groups or AIT Support.`;
+              links.append(a("/.auth/logout?post_logout_redirect_uri=/denied.html", "Sign out"), " to use another account.");
+            } else {
+              title.textContent = "Signed out";
+              text.textContent = "You are not signed in.";
+              links.append(a("/.auth/login/aad?post_login_redirect_uri=/", "Sign in with your UN account"));
+            }
+          })();
+          </script>
+          </body></html>
+          EOF_DENIED
+          cat > api/host.json <<'EOF_HOST'
+          {
+            "version": "2.0",
+            "extensionBundle": { "id": "Microsoft.Azure.Functions.ExtensionBundle", "version": "[4.*, 5.0.0)" }
+          }
+          EOF_HOST
+          cat > api/package.json <<'EOF_PACKAGE'
+          { "name": "ait-viewers-test-api", "private": true, "version": "0.0.0", "description": "Roles function of the AIT viewers test site. No dependencies." }
+          EOF_PACKAGE
+          cat > api/GetRoles/function.json <<'EOF_FUNCTION'
+          { "bindings": [ { "authLevel": "anonymous", "type": "httpTrigger", "direction": "in", "name": "req", "methods": [ "post" ], "route": "GetRoles" }, { "type": "http", "direction": "out", "name": "res" } ] }
+          EOF_FUNCTION
+          cat > api/GetRoles/index.js <<'EOF_ROLES'
+          // Roles function for Entra ID sign-in (auth.rolesSource in the site's staticwebapp.config.json).
+          // Static Web Apps calls it once after each Entra sign-in, with the claims from the ID token, and
+          // gives the user the roles it returns. It cannot be called from outside once rolesSource is set.
+          // Copied from the CDA submission app (OCHA-DAP/ds-geospatial-impact-estimates, api-spike/GetRoles),
+          // with one change: a setting may hold several group IDs, separated by commas.
+          //
+          // A role is given only when the user's group claim contains a group ID held in an application
+          // setting (ENTRA_ADMIN_GROUP_ID → admin, ENTRA_MEMBER_GROUP_ID → member). Anything else (no
+          // setting, no group claim, too many groups) gives no access role.
+          // The diag_* roles carry no access; they show up in userRoles at /.auth/me, so a failed test can
+          // be read there without logs.
+          const GROUP_CLAIMS = new Set(["groups", "http://schemas.microsoft.com/ws/2008/06/identity/claims/groups"]);
+
+          const asText = (v) => (typeof v === "string" ? v : JSON.stringify(v ?? ""));
+          const norm = (s) => String(s).trim().toLowerCase();
+
+          // Group IDs from the claims. One claim per group is expected; a claim holding a JSON array is
+          // also read. Empty values are dropped.
+          function groupIds(claims) {
+            const out = new Set();
+            for (const c of Array.isArray(claims) ? claims : []) {
+              if (!c || !GROUP_CLAIMS.has(c.typ)) continue;
+              let vals = [c.val];
+              if (Array.isArray(c.val)) vals = c.val;
+              else if (typeof c.val === "string" && c.val.trim().startsWith("[")) {
+                try { vals = JSON.parse(c.val); } catch (e) { vals = [c.val]; }
+              }
+              for (const v of Array.isArray(vals) ? vals : [vals]) {
+                if (typeof v === "string" && norm(v)) out.add(norm(v));
+              }
+            }
+            return out;
+          }
+
+          // Entra leaves out the group list when a user is in too many groups ("overage"): the token then
+          // has _claim_names pointing at groups, or hasgroups=true.
+          function hasOverage(claims) {
+            return (Array.isArray(claims) ? claims : []).some((c) => c && (
+              (c.typ === "_claim_names" && asText(c.val).includes("groups")) ||
+              c.typ === "hasgroups" || String(c.typ).endsWith("/claims/hasgroups")));
+          }
+
+          function rolesFor(principal, env) {
+            const claims = principal && principal.claims;
+            const groups = groupIds(claims);
+            const mapping = [["admin", env.ENTRA_ADMIN_GROUP_ID], ["member", env.ENTRA_MEMBER_GROUP_ID]]
+              .map(([role, ids]) => [role, String(ids || "").split(",").map(norm).filter(Boolean)])
+              .filter(([, ids]) => ids.length);
+            const access = mapping.filter(([, ids]) => ids.some((id) => groups.has(id))).map(([role]) => role);
+            const diag = [];
+            if (mapping.length === 0) diag.push("diag_no_config");
+            if (groups.size === 0) diag.push(hasOverage(claims) ? "diag_overage" : "diag_no_groups");
+            else if (access.length === 0) diag.push(`diag_groups_${groups.size}`); // groups came, none matched
+            return [...access, ...diag];
+          }
+
+          function bodyOf(req) {
+            let b = req && req.body;
+            if (Buffer.isBuffer(b)) b = b.toString("utf8");
+            if (typeof b === "string") { try { b = JSON.parse(b); } catch (e) { b = {}; } }
+            return b && typeof b === "object" ? b : {};
+          }
+
+          module.exports = async function (context, req) {
+            let roles;
+            try { roles = rolesFor(bodyOf(req), process.env); }
+            catch (e) { context.log.error(e); roles = ["diag_error"]; }
+            context.res = { status: 200, headers: { "Content-Type": "application/json" }, body: { roles } };
+          };
+          module.exports.rolesFor = rolesFor;
+          EOF_ROLES
+          # this deploy's mark on the no-access page: the check below waits until it is served
+          sed -i "s#<!--deploy-id-->#<meta name=\"deploy-id\" content=\"$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\">#" site/denied.html
+          grep -q "content=\"$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\"" site/denied.html
 
       # The portal's template sends a GitHub ID token with the deploy key; kept as it was.
       - name: Get an ID token
@@ -68,6 +278,36 @@ jobs:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_NICE_BUSH_05F9E3B0F }}
           github_id_token: ${{ steps.idtoken.outputs.result }}
           action: upload
-          app_location: placeholder
+          app_location: site
+          api_location: api
+          output_location: ""
           skip_app_build: true
-          skip_api_build: true
+
+      # Nothing may open without signing in: pages, a missing address and (POST) the roles function, on
+      # the custom domain and on the app's own address. Waits until this deploy is served (its mark).
+      - name: Check that nothing opens without signing in
+        run: |
+          id="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"; bad=0; tmp=$(mktemp)
+          probe() {
+            local out code where
+            out=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 "$@") || true
+            code=${out%% *}; where=${out#* }; [ -n "$code" ] || code=000
+            case "$code" in
+              302) case "$where" in *"/.auth/login/aad"*) echo "refused: ${*: -1} (302 to sign-in)" ;;
+                     *) echo "::error::${*: -1}: 302 to '$where', not to sign-in"; bad=1 ;; esac ;;
+              401|403|404|405) echo "refused: ${*: -1} ($code)" ;;
+              *) echo "::error::${*: -1} answered $code without sign-in"; bad=1 ;;
+            esac
+          }
+          for site in https://ait-viewers-test.datascience.unocha.org https://nice-bush-05f9e3b0f.8.azurestaticapps.net; do
+            live=0
+            for i in $(seq 1 18); do
+              code=$(curl -s -o "$tmp" -w '%{http_code}' --max-time 20 "$site/denied.html") || code=000
+              if [ "$code" = 200 ] && grep -q "name=\"deploy-id\" content=\"$id\"" "$tmp"; then live=1; break; fi
+              sleep 10
+            done
+            [ "$live" = 1 ] || { echo "::error::$site does not serve this deploy ($id): checking what it serves"; bad=1; }
+            for path in / /index.html /no-such-page.html; do probe "$site$path"; done
+            probe -X POST -H 'Content-Type: application/json' --data '{}' "$site/api/GetRoles"
+          done
+          exit $bad
