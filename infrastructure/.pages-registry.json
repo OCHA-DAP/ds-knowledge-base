@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-15 07:01 UTC",
+  "generated": "2026-12-16 06:56 UTC",
   "sites": [
     {
       "repo": "ds-aa-bfa-drought",
@@ -306,7 +306,7 @@
       "final_url": "https://ocha-dap.github.io/ds-aa-som-floods/",
       "http": 200,
       "probed": true,
-      "title": "Somalia Riverine Flood Trigger — OCHA Centre for Humanitarian Data",
+      "title": "Somalia Riverine Flood Trigger | OCHA Centre for Humanitarian Data",
       "build": "workflow",
       "branch": "main",
       "path": "/",
@@ -2410,7 +2410,7 @@
       "repo": "ds-aa-som-floods",
       "site": "https://ocha-dap.github.io/ds-aa-som-floods/",
       "http": 200,
-      "live_title": "Somalia Riverine Flood Trigger — OCHA Centre for Humanitarian Data",
+      "live_title": "Somalia Riverine Flood Trigger | OCHA Centre for Humanitarian Data",
       "probed": true
     },
     {
@@ -2597,7 +2597,7 @@
       "repo": "ds-aa-som-floods",
       "site": "https://ocha-dap.github.io/ds-aa-som-floods/",
       "http": 200,
-      "live_title": "Monitoring replay: Deyr 2023 · Somalia Riverine Flood Trigger",
+      "live_title": "Monitoring replay · Somalia Riverine Flood Trigger",
       "probed": true
     },
     {
@@ -2631,7 +2631,7 @@
       "repo": "ds-aa-som-floods",
       "site": "https://ocha-dap.github.io/ds-aa-som-floods/",
       "http": 200,
-      "live_title": "Somalia floods: data-source review — Somalia Riverine Flood Trigger",
+      "live_title": "Somalia floods: data-source review | Somalia Riverine Flood Trigger",
       "probed": true
     },
     {
@@ -2648,7 +2648,7 @@
       "repo": "ds-aa-som-floods",
       "site": "https://ocha-dap.github.io/ds-aa-som-floods/",
       "http": 200,
-      "live_title": "Trigger mechanism: one model per window — Somalia Riverine Flood Trigger",
+      "live_title": "Trigger mechanism: one model per window | Somalia Riverine Flood Trigger",
       "probed": true
     },
     {
