@@ -1,6 +1,6 @@
 ---
 name: pages-site
-description: Use when creating or publishing a GitHub Pages site for a team repo ("make me a GitHub page", "publish this as a site"), adding a product — app, book, slides, analysis — to a repo that already serves one, or writing/restructuring a Pages deploy workflow. Advisory — the repo's own setup wins.
+description: Use when creating or publishing a GitHub Pages site for a team repo ("make me a GitHub page", "publish this as a site"), adding a product — app, book, slides, analysis — to a repo that already serves one, or writing/restructuring a Pages deploy workflow, or getting colleagues to comment on a published site. Advisory — the repo's own setup wins.
 ---
 
 # GitHub Pages sites — the decisions, in order
@@ -57,3 +57,10 @@ so the `title` + `kind` you declare, and the page's `purpose`/`summary`, are wha
 Before the first deploy, read `methods/static-data-apps.md` § "GitHub Pages gotchas"
 (workflow-mode switch, environment branch policy, secrets shadowing) — each one has
 burned a real deploy.
+
+## Comments from colleagues — a review copy, never a rewrite
+
+When someone wants colleagues to comment on a published site in place, follow
+`methods/static-data-apps.md` § "Comment rounds: a review copy on Claude artifacts": publish the
+Pages deploy's own files as a Claude artifact, never edit it, and replace it once per round of
+comments. Don't retype the site into a Doc or a hand-written page; that is how the copy drifts.
