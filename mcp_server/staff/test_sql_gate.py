@@ -198,3 +198,17 @@ def test_too_long():
 def test_deep_nesting_is_refused_not_crashing(sql):
     with pytest.raises(GateError):
         check_query(sql, ALLOWED)
+
+
+def test_non_public_data_is_not_in_the_catalogue():
+    """Owner ruling of 2026-12-17: the assistant holds public data only, so FloodScan and the Fiji
+    Met Service and Météo-France tracks, with everything built from them, are not readable."""
+    from mcp_server.staff.catalog import Catalog
+
+    cat = Catalog.load()
+    out = ("public.floodscan", "app.", "storms.fms_", "storms.mfr_", "storms.swio_")
+    assert [t for stage in cat.allowed for t in cat.allowed[stage] if t.startswith(out)] == []
+    for table in ("public.floodscan", "app.floodscan_exposure", "storms.fms_tracks_geo",
+                  "storms.mfr_tracks_geo", "storms.swio_hist_wind_exposure"):
+        with pytest.raises(GateError):
+            check_query(f"select * from {table}", cat.allowed_for("prod"))
