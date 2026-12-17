@@ -7,7 +7,7 @@ deployment:
   platform: github-actions
   resource_group: null
   jobs:
-    - { name: "Cholera Monitoring", ref: ".github/workflows/monitor.yml", schedule: "0 8 * * 2", status: live }
+    - { name: "Cholera Monitoring", ref: ".github/workflows/monitor.yml", schedule: "workflow_dispatch only (Tuesday cron removed 2026-10-12, PR #2); run locally each week", status: live }
 inputs:
   - "blob: projects/ds-aa-moz-cholera-monitoring/monitoring/Mozambique Cholera Data*.xlsx (WHO weekly Excel, manually uploaded)"
   - "blob: projects/ds-aa-moz-cholera-monitoring/monitoring/adm2_population_totals.csv (district populations)"
@@ -44,7 +44,7 @@ code_ref:
   - .github/workflows/monitor.yml
 extra:
   blob_stage: dev
-  who_upload_note: "WHO Excel must be manually renamed to start with 'Mozambique Cholera Data' and uploaded to the blob folder before the pipeline runs"
+  who_upload_note: "WHO Excel arrives by email with rights protection; remove it in Excel, rename to 'Mozambique Cholera Data_<YEAR>_W<NN>.xlsx', upload to the blob folder, then run (see Weekly run)"
   exit_codes: "0=OK/no trigger, 2=trigger activated, 3=no new file (check-new mode), 1=error"
   not_in_deployments_md: true
 visibility: internal
@@ -57,17 +57,51 @@ last_synced: "2026-06-17"
 
 ## One-liner
 
-Weekly (Tuesday 08:00 UTC): ingest manually uploaded WHO cholera Excel from blob → validate → parse new weeks → check per-province AA thresholds → email summary campaign via Listmonk.
+Weekly, run by hand when the WHO file arrives: ingest manually uploaded WHO cholera Excel from blob → validate → parse new weeks → check per-province AA thresholds → email summary campaign via Listmonk.
 
 ## Jobs & schedule
 
-A single GitHub Actions workflow covers both the automated schedule and manual dispatch.
+There is no schedule. The Tuesday 08:00 UTC cron was removed on 2026-10-12 (PR #2) so that a test email can be checked before the real one goes out. Each week's file is processed by hand as soon as it arrives (see [Weekly run](#weekly-run)).
 
 | job | ref | schedule | status |
 |---|---|---|---|
-| Cholera Monitoring | `.github/workflows/monitor.yml` | `0 8 * * 2` (Tuesday 08:00 UTC) + `workflow_dispatch` | live |
+| Cholera Monitoring | `.github/workflows/monitor.yml` | `workflow_dispatch` only | live |
 
-This pipeline is **not** in the Databricks jobs registry and has no Azure web app. It runs purely on GitHub Actions.
+In practice the weekly run is done locally with `run_monitoring.py`; the workflow has had no manual runs since the cron was removed. This pipeline is **not** in the Databricks jobs registry and has no Azure web app.
+
+## Weekly run
+
+This is the full weekly routine, written so that anyone on the team can cover it.
+
+**What a stand-in needs before the first run**
+
+- To be on the WHO email that carries the file. <!-- TODO: name the WHO sender and who to ask to be added to the distribution -->
+- A clone of `ocha-dap/ds-aa-moz-cholera-monitoring` with a virtual environment: Python 3.12 (as in the workflow), `pip install -r requirements.txt`.
+- The five variables in `.env.example` set in the shell: `DSCI_AZ_BLOB_DEV_SAS`, `DSCI_AZ_BLOB_DEV_SAS_WRITE` (the upload and the state file need write access), `DSCI_LISTMONK_BASE_URL`, `DSCI_LISTMONK_API_USERNAME`, `DSCI_LISTMONK_API_KEY`.
+- Claude Code can do steps 3 to 7 when asked. Step 2 has to be done by the person: Claude will not remove a sender's rights protection.
+
+**Steps**
+
+WHO sends the Excel by email each week. The file carries rights protection (IRM / sensitivity label), and the pipeline cannot read a protected file: pandas fails with `Can't find workbook in OLE2 compound document`.
+
+1. **Save the attachment** from the WHO email.
+2. **Remove the protection**: open it in Excel, File → Info → Protect Workbook → No Restriction, then save. This needs the recipient's own Microsoft sign-in, so it is done by hand.
+3. **Rename** to `Mozambique Cholera Data_<YEAR>_W<NN>.xlsx`, where `<NN>` is the latest populated `Semana` column in the `<YEAR> - Diarrhoea Cases` sheet. Use two digits (`W01` to `W09`): the pipeline takes the last file in alphabetical order, and `W9` sorts after `W10`.
+4. **Upload** to the dev blob, container `projects`, folder `ds-aa-moz-cholera-monitoring/monitoring/`. Upload only the renamed file: a file left as `Mozambique Cholera Data Template.xlsx` is never picked as the latest (it sorts before the `_<YEAR>` files) and would overwrite the template already there.
+5. **Test run** from the repo, with the `DSCI_*` variables from `.env.example` set:
+   ```bash
+   python run_monitoring.py --filename "Mozambique Cholera Data_2026_W50.xlsx" --test
+   ```
+   This sends a `[TEST]` email to Listmonk list 103. Check it.
+6. **Real run**, same file, with `--force`:
+   ```bash
+   python run_monitoring.py --filename "Mozambique Cholera Data_2026_W50.xlsx" --force
+   ```
+   This sends to list 102. `--force` is needed because the test run already saved `last_week_analyzed`; without it the script prints "No new weeks to process" and sends nothing. `--force` re-checks every populated week of the year, in order, with the saved cooldowns applied, so its status line should match the test run's. A difference means a re-checked earlier week crossed a threshold, and that email has already gone to list 102.
+   A run can take up to about 15 minutes: the email map downloads the Mozambique admin boundaries from FieldMaps on every run, and that download has been slow (the W50 real run took 13 minutes). The script prints nothing while it waits.
+7. **Confirm delivery** in Listmonk: the campaign (named `moz-cholera-semana-<NN>-<timestamp>`, ID printed by the script) should show `finished` with `sent` equal to `to_send`. The shared Listmonk instance has marked campaigns `finished` with `sent = 0` before; if that happens, run step 6 again (it creates a new campaign).
+
+Passing `--filename` avoids picking up any other file in the folder that starts with `Mozambique Cholera Data` and sorts later (for example a `_W34_outdated.xlsx` copy).
 
 ## Inputs
 
@@ -130,7 +164,9 @@ Sheet named `{YEAR} - Casos` (e.g. `2026 - Casos`), columns: `província`, `dist
 
 ## Failure modes & debugging
 
-**Most common failure — no new file processed silently:** On scheduled runs, the pipeline exits 0 if no new file is found. Check the GitHub Actions log for "No new file detected." If the WHO file has arrived but not been uploaded (or uploaded with the wrong filename prefix), the run skips processing entirely. The filename must start with `Mozambique Cholera Data`.
+**Protected file:** if the rights protection was not removed before upload, the file cannot be opened (`Can't find workbook in OLE2 compound document`). Remove the protection in Excel, save, and upload again under the same name.
+
+**No new weeks:** the script exits 0 with "No new weeks to process" when the file holds no week after `last_week_analyzed`. This is expected for the real run after a test run unless `--force` is passed (see [Weekly run](#weekly-run)). The filename must start with `Mozambique Cholera Data`.
 
 **Validation failure (exit 1):** Check Actions logs for "VALIDATION FAILED" lines. Common causes: wrong sheet name (must match `{YEAR} - Casos`), missing required columns, or malformed pcodes (must be `MZxxxx`).
 
@@ -157,6 +193,6 @@ Alert emails go to humanitarian partners and Mozambique AA response teams subscr
 
 ## Discrepancies
 
-- `[gap]` **Not in the deployments registry.** This GitHub Actions pipeline is not listed in `infrastructure/deployments.md` (GHA table only covers floodexposure-monitoring, nhc-forecast, imerg, hurricanes-monitoring). The deployment here is verified directly against `.github/workflows/monitor.yml` (single `monitor` job, cron `0 8 * * 2` + `workflow_dispatch`, active/unpaused). The registry should grow to include it. Flagged via `extra.not_in_deployments_md`.
-- `[stale]` **Dev blob in production.** `STAGE = "dev"` is hardcoded in `src/constants.py`; the pipeline reads/writes the **dev** blob (`projects` container) even on scheduled production GHA runs. Intentional for this repo (no prod/dev blob split), but it means prod state and reference files live under the dev SAS — note when auditing dev-stage storage. Captured in `extra.blob_stage: dev`.
-- `[gap]` **Manual upstream step.** The WHO Excel is **not** ingested automatically — it must be manually renamed to begin `Mozambique Cholera Data` and uploaded to the blob before the scheduled Tuesday run; otherwise the scheduled run exits 0 ("No new file detected") and silently does nothing. Captured in `extra.who_upload_note`.
+- `[gap]` **Not in the deployments registry.** This GitHub Actions pipeline is not listed in `infrastructure/deployments.md` (GHA table only covers floodexposure-monitoring, nhc-forecast, imerg, hurricanes-monitoring). The deployment here is verified directly against `.github/workflows/monitor.yml` (single `monitor` job, `workflow_dispatch` only since 2026-10-12). The registry should grow to include it. Flagged via `extra.not_in_deployments_md`.
+- `[stale]` **Dev blob in production.** `STAGE = "dev"` is hardcoded in `src/constants.py`; the pipeline reads/writes the **dev** blob (`projects` container) even on production runs. Intentional for this repo (no prod/dev blob split), but it means prod state and reference files live under the dev SAS — note when auditing dev-stage storage. Captured in `extra.blob_stage: dev`.
+- `[gap]` **Manual upstream step.** The WHO Excel is **not** ingested automatically — it arrives by email with rights protection, which has to be removed in Excel before the file is renamed and uploaded (see [Weekly run](#weekly-run)). Captured in `extra.who_upload_note`.
