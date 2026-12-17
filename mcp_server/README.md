@@ -38,7 +38,7 @@ and neither serves the internal KB or Drive.
 |---|---|---|
 | What | `data_catalog`, `describe_table`, `query` at `/staff/mcp`; an API at `/staff/api/{query,catalog}` for the Python box | `run_python` with `from ocha_data import query`; files saved in `out/` kept 24 h at `/files/<name>` |
 | Reads | live, read-only: **only** the tables in [`staff/catalog.yml`](staff/catalog.yml) (prod + dev) | the data endpoint's API, nothing else of ours |
-| Auth | own bearers: `KB_MCP_STAFF_TOKEN` (MCP), `KB_MCP_STAFF_API_TOKEN` (API) — whatever `KB_MCP_AUTH` is | `KB_MCP_AUTH=token` (`KB_MCP_STATIC_TOKEN`, held by the chatbot) |
+| Auth | own bearers: `KB_MCP_STAFF_TOKEN` (MCP, the chatbot), optional `KB_MCP_STAFF_PARTNER_TOKEN` (MCP, an outside partner: same tools and tables, removable on its own with [`deploy/partner_token.sh`](deploy/partner_token.sh)), `KB_MCP_STAFF_API_TOKEN` (API) — whatever `KB_MCP_AUTH` is | `KB_MCP_AUTH=token` (`KB_MCP_STATIC_TOKEN`, held by the chatbot) |
 | Credentials on box | the DB **read** logins (`DSCI_AZ_DB_*`), on a box that reaches the private endpoints | **none**: refuses to start with `DSCI_AZ_*`, `AZURE_*` or usage creds |
 | Host | `chd-ds-kb-mcp-internal` (on the private network; mounted at `/staff` beside the internal tier, [`deploy/redeploy_internal.sh`](deploy/redeploy_internal.sh)) | slot `staff-py` on `chd-ds-demos` ([`deploy/redeploy_staff_py.sh`](deploy/redeploy_staff_py.sh)) |
 

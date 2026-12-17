@@ -233,3 +233,41 @@ def test_build_refuses_weak_or_shared_tokens(monkeypatch):
     monkeypatch.setenv("KB_MCP_STATIC_TOKEN", t)
     with pytest.raises(SystemExit):
         service.build_server()
+
+
+def _status(app, path, bearer):
+    from starlette.testclient import TestClient
+
+    init = {"jsonrpc": "2.0", "id": 1, "method": "initialize",
+            "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "0"}}}
+    with TestClient(app) as c:
+        return c.post(path, json=init, headers={"Accept": "application/json, text/event-stream",
+                                                "Authorization": f"Bearer {bearer}"}).status_code
+
+
+def test_partner_key_is_separate_and_removable(monkeypatch):
+    tok, api, partner = (secrets.token_urlsafe(32) for _ in range(3))
+    monkeypatch.setenv("KB_MCP_STAFF_TOKEN", tok)
+    monkeypatch.setenv("KB_MCP_STAFF_API_TOKEN", api)
+
+    def status(path, bearer):
+        return _status(service.build_server().http_app(path="/mcp"), path, bearer)
+
+    assert status("/mcp", partner) == 401                      # not set: no access
+    monkeypatch.setenv("KB_MCP_STAFF_PARTNER_TOKEN", partner)
+    assert status("/mcp", partner) == 200 and status("/mcp", tok) == 200
+    assert status("/api/query", partner) == 401                # the Python box's API stays its own
+    monkeypatch.delenv("KB_MCP_STAFF_PARTNER_TOKEN")
+    assert status("/mcp", partner) == 401 and status("/mcp", tok) == 200
+
+
+def test_bad_partner_key_is_ignored_and_the_chatbot_keeps_working(monkeypatch):
+    tok, api = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
+    monkeypatch.setenv("KB_MCP_STAFF_TOKEN", tok)
+    monkeypatch.setenv("KB_MCP_STAFF_API_TOKEN", api)
+    for bad in ("short", api):
+        monkeypatch.setenv("KB_MCP_STAFF_PARTNER_TOKEN", bad)
+        app = service.build_server().http_app(path="/mcp")
+        assert _status(app, "/mcp", bad) == 401
+        app = service.build_server().http_app(path="/mcp")
+        assert _status(app, "/mcp", tok) == 200

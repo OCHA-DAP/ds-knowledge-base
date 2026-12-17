@@ -12,7 +12,8 @@
 # Owner review: 2026-11-30, changed 2026-12-17 (Tristan): FloodScan (licensed) and the Fiji Met
 # Service and Météo-France cyclone tracks (shared with OCHA only), with everything built from them,
 # are OUT: the assistant holds public data only. The framework monitoring series stay in while the
-# assistant is OCHA-internal; ask the owner about them before opening it to anyone outside OCHA.
+# assistant is OCHA-internal. One partner has been given access to them by the owner
+# (2026-12-17); ask the owner before anyone else outside OCHA is.
 
 version: 1
 

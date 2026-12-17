@@ -33,6 +33,7 @@ import io
 import json
 import math
 import os
+import sys
 import threading
 import time
 from pathlib import Path
@@ -407,7 +408,8 @@ def register(srv) -> None:
 
 
 def build_server():
-    """The staff FastMCP app, with its own bearer (KB_MCP_STAFF_TOKEN)."""
+    """The staff FastMCP app, with its own bearers: KB_MCP_STAFF_TOKEN (the chatbot) and, if set,
+    KB_MCP_STAFF_PARTNER_TOKEN (an outside partner: same tools and tables, removable on its own)."""
     from fastmcp import FastMCP
     from fastmcp.server.auth import StaticTokenVerifier
 
@@ -421,8 +423,17 @@ def build_server():
         o = os.environ.get(other, "").strip()
         if o and (hmac.compare_digest(o, token) or hmac.compare_digest(o, api)):
             raise SystemExit(f"the staff tokens must differ from {other}.")
+    tokens = {token: {"client_id": "kb-staff", "scopes": ["staff"]}}
+    partner = os.environ.get("KB_MCP_STAFF_PARTNER_TOKEN", "").strip()
+    if partner:
+        others = (token, api, os.environ.get("KB_MCP_STATIC_TOKEN", "").strip())
+        if len(partner) < 32 or any(o and hmac.compare_digest(partner, o) for o in others):
+            # a bad partner key must not take the chatbot's endpoint down: leave the partner out
+            print("staff: KB_MCP_STAFF_PARTNER_TOKEN ignored (under 32 chars, or the same as another token)", file=sys.stderr)
+        else:
+            tokens[partner] = {"client_id": "kb-staff-partner", "scopes": ["staff"]}
     Catalog.load()   # fail at start, not on the first question, if the catalogue is malformed
     srv = FastMCP("OCHA CHD data (staff)", instructions=INSTRUCTIONS,
-                  auth=StaticTokenVerifier(tokens={token: {"client_id": "kb-staff", "scopes": ["staff"]}}))
+                  auth=StaticTokenVerifier(tokens=tokens))
     register(srv)
     return srv
