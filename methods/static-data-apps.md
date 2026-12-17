@@ -464,3 +464,63 @@ products found under each landing page vs declared). Netlify / Quarto Pub sites 
 Every surface the registry knows is then a card on the **[team hub](https://ocha-dap.github.io/ds-knowledge-base/)** (D103) — the landing page above all the
 per-repo landing pages, served at the KB's own Pages root with weekly thumbnails. Its cards are generated from the
 declaring page's `surfaces[].title`/`kind` and `purpose`/`summary`, so that is where a mislabelled card gets fixed.
+
+## Comment rounds: a review copy on Claude artifacts
+
+When colleagues need to comment on a published site in place (select a sentence, leave a note),
+give them a **review copy** as a Claude artifact. The Pages site stays the record; the copy is a
+place to comment, made from the same deploy, and replaced after each round of comments (D129).
+First used on the Google flood benchmark site (`ds-google-ai-climate-benchmarking`), December 2026.
+Reviewers need a Claude login in the same claude.ai organisation; for anyone else, use PDF
+annotations or a GitHub issue.
+
+**Rules, which keep the copy from drifting from the site:**
+
+1. **The copy is the deploy, byte for byte.** Publish the files the Pages deploy served for the live
+   commit. Not a local build: one built before its commit carries the previous commit's stamp. And
+   never a page Claude writes or retypes.
+2. **Nobody edits the copy.** Comments become changes in the repo, the site redeploys, and the copy
+   is replaced. No `edit_version`, and no fixes accepted in a comment thread (see the limits below).
+3. **One copy per site, replaced whole.** Republish to the same artifact with `mode: "replace"`,
+   labelled with the short commit. Record the artifact's slug where later sessions will find it (the
+   repo's `CLAUDE.md` or a memory note), so nobody makes a second copy.
+4. **Check it, don't trust it.** `list_files` returns each served file's sha256: compare them with
+   the deploy files, and those with the live site.
+5. **One round per commit.** Share one commit, work through its comments, then replace the copy once.
+
+**Steps, in a Claude Code session with the claude-artifacts connector:**
+
+```bash
+# the push run that deployed the live commit, and its Pages files
+gh run list --workflow "<pages workflow>" --event push --limit 3
+gh run download <run-id> -n github-pages -D review-dl
+mkdir review-copy && tar -xf review-dl/artifact.tar -C review-copy
+# the deploy is what the site serves: the two hashes match
+curl -s "https://ocha-dap.github.io/<repo>/<page>/?cb=$(date +%s)" | shasum -a 256
+shasum -a 256 review-copy/<page>/index.html
+```
+
+Then Claude publishes every file except `.nojekyll` with `publish_files`: `as` is the path under
+the site root, `index.html` first, the title is the landing page's own `<title>` (so the server has no
+reason to touch it), and the label is the short commit. The artifact starts private. Claude runs
+`list_files` and compares hashes, and the owner shares it from claude.ai as a **commenter**, since an
+editor can change the copy. To collect feedback, ask Claude to run `read_comments` on the slug: each
+comment comes back with its file (`benchmark/index.html`), a CSS path to the paragraph, and the
+words selected. Copy what changed, and why, into the PR, because the comments stay on claude.ai and
+not in git.
+
+**Limits, from the first use:**
+
+- **Links between pages work; downloads do not.** Relative links (`benchmark/`, `../data/`) open
+  inside the copy, and links to other sites open outside it. A link to a CSV or another file the
+  browser would download does nothing, because the artifact's frame blocks downloads. Send
+  reviewers to the live site for data files, or link tables to their GitHub file at the build commit.
+- **A comment sent to Claude is answered by a Claude on claude.ai, not by the session that holds the
+  repo.** It can read the page but not the repo. In the first test it replied within seconds and
+  offered to fix a "typo" that was a half-selected word. Fine for "what does this mean", never for
+  fixes.
+- **Not automatic.** Only Claude can publish to an artifact, so CI cannot update the copy. And a copy
+  that shows the live site is not possible, because artifacts block fetches and iframes to other sites.
+- **Untested so far:** whether a viewer stays on the version first shared with them until the owner
+  moves the share forward (the artifact docs suggest so), and whether comments stay attached when
+  the copy is replaced. Both are reasons to replace it once per round.
