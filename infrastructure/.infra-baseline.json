@@ -204,7 +204,7 @@
       "state": "Running"
     }
   },
-  "generated": "2026-12-16 12:45 UTC",
+  "generated": "2026-12-17 12:45 UTC",
   "pipelines": {
     "dbx:1002058609590918": {
       "category": "prod",
@@ -862,6 +862,15 @@
       "name": "[dev adm_tdowning] Download GloFAS Reforecast Box (SOM, leads 8-12)",
       "paused": false,
       "repo": "OCHA-DAP/ds-aa-som-floods"
+    },
+    "dbx:951754225361120": {
+      "category": "prod",
+      "compute": "job-compute-single-node",
+      "cron": "0 10 5 * * ?",
+      "data_mode": null,
+      "name": "CERF Food Security (IPC snapshot)",
+      "paused": false,
+      "repo": "OCHA-DAP/ds-cerf-food-security"
     },
     "dbx:954457722530604": {
       "category": "prod",
