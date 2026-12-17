@@ -141,7 +141,15 @@ Standalone. It is CERF allocation support, not anticipatory action.
 Repo `ocha-dap/ds-cerf-food-security` (**private**). Data: the [IPC mirror](../pipelines/ipc-mirror.md)
 (`ipc.population` national rows and `ipc.analyses`), read as a snapshot through the DB
 tunnel. Site built locally by `scripts/build_site.py` and published encrypted (staticrypt)
-by `scripts/publish.sh`; there is no scheduled job yet.
+by `scripts/publish.sh`.
+
+**Scheduled job (since December 2026):** Databricks job *CERF Food Security (IPC snapshot)*
+(`dbx:951754225361120`, prod, daily — Quartz cron `0 10 5 * * ?`, single-node job compute)
+writes the IPC snapshot to `projects/ds-cerf-food-security/snapshot`. Health is on the
+[pipeline registry](../infrastructure/pipeline-registry.md).
+<!-- TODO: confirm from the repo whether the site build/publish now runs from this snapshot
+on a schedule, or is still run locally. -->
+
 
 Status (October 2026): first look, not yet discussed with the CERF Secretariat. The choices
 in the run (which periods count, minimum coverage, how exceptions are recorded, which
