@@ -154,8 +154,12 @@ Both surfaces are internal (OCHA staff).
 
 - **`/enso/` country slides** (surface above): two slides per monitored country — the pixel-wise
   ERA5 teleconnection with other modes held constant, and what the current issuance predicts
-  with skill shading; EN/FR, PDF. Refreshed with each issuance; the NOAA index cache refreshes
-  weekly (now on PSL's ERSST v6 series — see the vintage note in
+  with skill shading; EN/FR, PDF. The slides (~730 MB) are not in the Pages site: the page
+  reads them from the dev blob (`ds-seas5-skill/processed/enso_slides/`, one `<version>/`
+  folder per upload, `current.json` names the live one) with a read-only token from the
+  [token issuer](../infrastructure/token-issuer.md) (`app=seas5-skill`), so
+  `pipeline/sync_enso_slides.py upload` is live when it ends, with no deploy. Refreshed
+  with each issuance; the NOAA index cache refreshes weekly (now on PSL's ERSST v6 series — see the vintage note in
   [methods/enso-country-deep-dive.md](../methods/enso-country-deep-dive.md)).
 - **Country deep dives** — curated, question-led reviews (Eritrea, Malawi, Zimbabwe) in
   [ds-teleconnections](../pipelines/teleconnections.md) that read this app's skill cube for
