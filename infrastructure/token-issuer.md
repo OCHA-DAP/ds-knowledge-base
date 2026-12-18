@@ -104,7 +104,7 @@ registering it — or isolate that data in a storage account the issuer's MI has
 
 | Flood labels viewer (CEMS + UNOSAT) — GitHub Pages `pages/flood-labels/` in `ds-geospatial-impact-estimates` | `?app=flood-labels&tier=platinum` → read-only on `global/flood_labels/platinum` (the combined Portolan catalog); page reads PMTiles + index client-side; registered 2026-09-25 |
 | CEMS flood labels viewer (the earlier, CEMS-only page) — GitHub Pages in `ds-geospatial-impact-estimates` | `?app=cems-flood-labels&tier=platinum` → read-only on `global/copernicus_ems/flood/platinum`; kept until the combined page is confirmed |
-| SEAS5 ENSO slides — GitHub Pages `ds-seas5-skill` `/enso/` | `?app=seas5-skill&tier=enso-slides` → read-only on `projects/ds-seas5-skill/processed/enso_slides`. **Registered in the allow-list but not deployed as of 2026-12-17**: the live service answers 400 for it until the next deploy |
+| SEAS5 ENSO slides — GitHub Pages `ds-seas5-skill` `/enso/` | `?app=seas5-skill&tier=enso-slides` → read-only on `projects/ds-seas5-skill/processed/enso_slides`. Answering since the deploy of 2026-12-18. The page that uses it is `ds-seas5-skill` PR 129, still open on that date |
 
 (Add a row when you register an app. The live list of app and tier names is the allow-list in
 the issuer's repo.) See [apps/chd-ds-geospatial-impact-viewer.md](../apps/chd-ds-geospatial-impact-viewer.md)
