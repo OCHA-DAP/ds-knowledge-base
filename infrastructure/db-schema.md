@@ -4,7 +4,7 @@
 
 Read-only snapshot of the Postgres **prod** database (via `ocha-stratus`), refreshed daily by `.github/workflows/db-schema.yml`. The team's data-asset map; row counts are planner estimates (`reltuples`), sizes include indexes + TOAST. These tables are nodes in `dependency-graph.md` (pipelines write them, apps read them).
 
-**4 schemas · 78 tables · 51.0 GB total.**
+**4 schemas · 78 tables · 53.9 GB total.**
 
 ## `app` — 8 tables · 2.3 GB
 
@@ -26,15 +26,15 @@ Read-only snapshot of the Postgres **prod** database (via `ocha-stratus`), refre
 | `job` | ? | 24.0 KB | <details><summary>9 cols</summary>jobid `bigint`, schedule `text`, command `text`, nodename `text`, nodeport `integer`, database `text`, username `text`, active `boolean`, jobname `text`</details> |
 | `job_run_details` | ? | 16.0 KB | <details><summary>10 cols</summary>jobid `bigint`, **runid** `bigint`, job_pid `integer`, database `text`, username `text`, command `text`, status `text`, return_message `text`, start_time `timestamp with time zone`, end_time `timestamp with time zone`</details> |
 
-## `public` — 11 tables · 39.7 GB
+## `public` — 11 tables · 42.7 GB
 
 | table | rows (est) | size | columns |
 |---|--:|--:|---|
 | `floodscan` | 151.3M | 20.9 GB | <details><summary>12 cols</summary>iso3 `character`, pcode `character varying`, valid_date `date`, adm_level `integer`, band `character varying`, mean `real`, median `real`, min `real`, max `real`, count `integer`, sum `real`, std `real`</details> |
 | `imerg` | 76.9M | 11.1 GB | <details><summary>11 cols</summary>iso3 `character`, pcode `character varying`, valid_date `date`, adm_level `integer`, mean `real`, median `real`, min `real`, max `real`, count `integer`, sum `real`, std `real`</details> |
 | `seas5` | 27.2M | 4.8 GB | <details><summary>13 cols</summary>iso3 `character`, pcode `character varying`, valid_date `date`, issued_date `date`, leadtime `integer`, adm_level `integer`, mean `real`, median `real`, min `real`, max `real`, count `integer`, sum `real`, std `real`</details> |
+| `seas5_t2m` | 29.9M | 4.0 GB | <details><summary>13 cols</summary>iso3 `character`, pcode `character varying`, valid_date `date`, issued_date `date`, leadtime `integer`, adm_level `integer`, mean `real`, median `real`, min `real`, max `real`, count `integer`, sum `real`, std `real`</details> |
 | `qa` | 3.3k | 1.4 GB | <details><summary>6 cols</summary>date `character varying`, iso3 `character`, adm_level `integer`, dataset `character varying`, error `character varying`, stack_trace `character varying`</details> |
-| `seas5_t2m` | 7.4M | 1016.7 MB | <details><summary>13 cols</summary>iso3 `character`, pcode `character varying`, valid_date `date`, issued_date `date`, leadtime `integer`, adm_level `integer`, mean `real`, median `real`, min `real`, max `real`, count `integer`, sum `real`, std `real`</details> |
 | `era5` | 4.1M | 574.8 MB | <details><summary>11 cols</summary>iso3 `character`, pcode `character varying`, valid_date `date`, adm_level `integer`, mean `real`, median `real`, min `real`, max `real`, count `integer`, sum `real`, std `real`</details> |
 | `era5_temp` | 60.5k | 7.5 MB | <details><summary>11 cols</summary>iso3 `character`, pcode `character varying`, valid_date `date`, adm_level `integer`, mean `real`, median `real`, min `real`, max `real`, count `integer`, sum `real`, std `real`</details> |
 | `spatial_ref_sys` | 8.5k | 7.0 MB | <details><summary>5 cols</summary>srid `integer`, auth_name `character varying`, auth_srid `integer`, srtext `character varying`, proj4text `character varying`</details> |
@@ -59,7 +59,7 @@ Read-only snapshot of the Postgres **prod** database (via `ocha-stratus`), refre
 | `nhc_wsp_fcastonly_exposure` | 594.4k | 111.9 MB | <details><summary>8 cols</summary>issued_time `timestamp without time zone`, wind_threshold_kt `smallint`, percentage `smallint`, atcf_id `character varying`, admin_level `smallint`, iso3 `character varying`, pcode `character varying`, pop_exposed `integer`</details> |
 | `nhc_wsp_exposure` | 613.8k | 107.8 MB | <details><summary>8 cols</summary>issued_time `timestamp without time zone`, wind_threshold_kt `smallint`, percentage `smallint`, atcf_id `character varying`, admin_level `smallint`, iso3 `character varying`, pcode `character varying`, pop_exposed `integer`</details> |
 | `nhc_tracks_geo` | 212.8k | 97.2 MB | <details><summary>20 cols</summary>atcf_id `character varying`, provider `character varying`, basin `character varying`, issued_time `timestamp without time zone`, valid_time `timestamp without time zone`, leadtime `integer`, wind_speed `real`, pressure `real`, max_wind_radius `integer`, last_closed_isobar_radius `integer`, last_closed_isobar_pressure `integer`, gust_speed `integer`, nature `character varying`, quadrant_radius_34 `text`, quadrant_radius_50 `text`, quadrant_radius_64 `text`, number `character varying`, storm_id `character varying`, point_id `character varying`, geometry `USER-DEFINED`</details> |
-| `swio_hist_wind_buffers` | 1.3k | 73.2 MB | <details><summary>8 cols</summary>disturbance_id `character varying`, storm_id `character varying`, season `smallint`, track_source `character varying`, wind_speed_kt `smallint`, n_points `smallint`, n_modelled `smallint`, geometry `USER-DEFINED`</details> |
+| `swio_hist_wind_buffers` | 1.3k | 71.6 MB | <details><summary>8 cols</summary>disturbance_id `character varying`, storm_id `character varying`, season `smallint`, track_source `character varying`, wind_speed_kt `smallint`, n_points `smallint`, n_modelled `smallint`, geometry `USER-DEFINED`</details> |
 | `mfr_tracks_geo` | 60.8k | 34.7 MB | <details><summary>30 cols</summary>disturbance_id `character varying`, provider `character varying`, basin `character varying`, issued_time `timestamp without time zone`, kind `character varying`, data_type `character varying`, valid_time `timestamp without time zone`, leadtime `integer`, development `character varying`, wind_speed `double precision`, gust_speed `double precision`, pressure `double precision`, max_wind_radius `double precision`, last_closed_isobar_pressure `double precision`, last_closed_isobar_radius `double precision`, position_accuracy `double precision`, motion_speed `double precision`, motion_direction `double precision`, dvorak_final_t `double precision`, dvorak_ci `double precision`, quadrant_radius_27 `text`, quadrant_radius_28 `text`, quadrant_radius_34 `text`, quadrant_radius_48 `text`, quadrant_radius_50 `text`, quadrant_radius_64 `text`, raw_fields `jsonb`, storm_id `character varying`, point_id `character varying`, geometry `USER-DEFINED`</details> |
 | `nhc_tracks_obsv_exposure` | 137.2k | 27.0 MB | <details><summary>7 cols</summary>atcf_id `character varying`, valid_time `timestamp without time zone`, wind_speed_kt `smallint`, admin_level `smallint`, iso3 `character varying`, pcode `character varying`, pop_exposed `integer`</details> |
 | `mfr_tracks_scenario_envelope` | 234 | 23.9 MB | <details><summary>5 cols</summary>disturbance_id `character varying`, issued_time `timestamp without time zone`, wind_speed_kt `smallint`, n_scenarios `smallint`, geometry `USER-DEFINED`</details> |
