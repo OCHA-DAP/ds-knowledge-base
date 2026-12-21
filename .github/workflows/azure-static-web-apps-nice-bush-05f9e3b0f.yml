@@ -1,73 +1,46 @@
-name: chd-ds-web-ait-viewers-test placeholder
+name: Azure Static Web Apps CI/CD
 
-# Temporary. Deploys a placeholder to the chd-ds-web-ait-viewers-test Static Web App
-# (the AIT viewers site's test copy): every address gets a temporary (302) redirect to
-# www.unocha.org until the test copy is built.
-# Same placeholder as chd-ds-web-main, which deploys from OCHA-DAP/ds-web-main.
-#
-# TO MOVE: this runs from the KB only because the app's deploy key is here: the Azure portal
-# put it in this repo's secrets when TSS created the app on 2026-11-24, and the test copy has no repo
-# of its own yet. Once it has, the test copy deploys from there with a reset key, and
-# this file and the secret AZURE_STATIC_WEB_APPS_API_TOKEN_NICE_BUSH_05F9E3B0F are deleted.
-#
-# It runs only when this file changes on main, or by hand.
 on:
-  workflow_dispatch: {}
   push:
-    branches: [main]
-    paths:
-      - .github/workflows/azure-static-web-apps-nice-bush-05f9e3b0f.yml
-
-permissions:
-  contents: read
-  id-token: write
-
-concurrency:
-  group: chd-ds-web-ait-viewers-test
-  cancel-in-progress: false
+    branches:
+      - main
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+    branches:
+      - main
 
 jobs:
-  deploy:
+  build_and_deploy_job:
+    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
     runs-on: ubuntu-latest
+    name: Build and Deploy Job
     steps:
-      - name: Write the placeholder
-        run: |
-          mkdir -p placeholder
-          cat > placeholder/staticwebapp.config.json <<'EOF'
-          {
-            "routes": [
-              { "route": "/.auth/login/github", "statusCode": 404 },
-              { "route": "/.auth/login/aad", "statusCode": 404 },
-              { "route": "/*", "redirect": "https://www.unocha.org/", "statusCode": 302, "headers": { "Cache-Control": "no-store" } }
-            ]
-          }
-          EOF
-          cat > placeholder/index.html <<'EOF'
-          <!doctype html>
-          <html lang="en">
-          <head>
-          <meta charset="utf-8">
-          <meta http-equiv="refresh" content="0; url=https://www.unocha.org/">
-          <title>OCHA</title>
-          </head>
-          <body><p><a href="https://www.unocha.org/">www.unocha.org</a></p></body>
-          </html>
-          EOF
-
-      # The portal's template sends a GitHub ID token with the deploy key; kept as it was.
-      - name: Get an ID token
-        id: idtoken
-        uses: actions/github-script@v8
+      - uses: actions/checkout@v3
         with:
-          result-encoding: string
-          script: return await core.getIDToken()
-
-      - name: Deploy
+          submodules: true
+          lfs: false
+      - name: Build And Deploy
+        id: builddeploy
         uses: Azure/static-web-apps-deploy@v1
         with:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_NICE_BUSH_05F9E3B0F }}
-          github_id_token: ${{ steps.idtoken.outputs.result }}
-          action: upload
-          app_location: placeholder
-          skip_app_build: true
-          skip_api_build: true
+          repo_token: ${{ secrets.GITHUB_TOKEN }} # Used for Github integrations (i.e. PR comments)
+          action: "upload"
+          ###### Repository/Build Configurations - These values can be configured to match your app requirements. ######
+          # For more information regarding Static Web App workflow configurations, please visit: https://aka.ms/swaworkflowconfig
+          app_location: "/" # App source code path
+          api_location: "" # Api source code path - optional
+          output_location: "" # Built app content directory - optional
+          ###### End of Repository/Build Configurations ######
+
+  close_pull_request_job:
+    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    name: Close Pull Request Job
+    steps:
+      - name: Close Pull Request
+        id: closepullrequest
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_NICE_BUSH_05F9E3B0F }}
+          action: "close"
