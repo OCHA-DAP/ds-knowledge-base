@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-20 06:56 UTC",
+  "generated": "2026-12-21 06:57 UTC",
   "sites": [
     {
       "repo": "ds-aa-bfa-drought",
@@ -1442,8 +1442,8 @@
       "origin": "team",
       "discovered": false,
       "repo": null,
-      "http": 500,
-      "live_title": "",
+      "http": 200,
+      "live_title": "Global Flood Monitoring",
       "probed": true
     },
     {
@@ -1654,8 +1654,8 @@
       "discovered": true,
       "repo": "ds-aa-bfa-drought",
       "site": "https://ocha-dap.github.io/ds-aa-bfa-drought/",
-      "http": 503,
-      "live_title": "",
+      "http": 200,
+      "live_title": "Burkina Faso drought — national bulletins vs the ASAP trigger, September 2026",
       "probed": true
     },
     {
