@@ -110,7 +110,6 @@ a PR or a tracking issue; the rest just commit generated output or run checks.
 | **`kb-automerge.yml`** | merge the steward's **deterministic re-syncs** (one page, body byte-identical, only `source_sha`/`code_ref`/sync-stamp keys moved, CI green, 3 quiet days since the last push or comment) — D119; the run log lists every open `kb-ingest` draft with its decision | daily 08:33 |
 | **`ingest-app.yml`** | draft an app page → PR | dispatch only |
 | **`kb-steward.yml`** | the front door: any issue → fix/ask → PR; **PR comments revise the PR branch** incl. conflict resolution (our bots' drafts auto; **all** human PRs need `@kb-steward`) | issue open/comment · PR comment · daily 05:00 sweep · manual |
-| `azure-static-web-apps-proud-plant-0387b1c0f.yml`, `azure-static-web-apps-nice-bush-05f9e3b0f.yml`, `azure-static-web-apps-witty-pond-0f3e2c70f.yml` | **temporary**: the same placeholder (302 redirect to www.unocha.org) on the three test copies, `chd-ds-web-aa-tracker-test`, `chd-ds-web-ait-viewers-test` and `chd-ds-web-cda-submission-test`, until they are built. Here only because the Azure portal put each app's deploy key in this repo's secrets when TSS created it; each moves to the repo its test copy deploys from, and then the file and its `AZURE_STATIC_WEB_APPS_API_TOKEN_*` secret are deleted | dispatch only, and pushes to `main` that change the file |
 
 ## The four axes
 
