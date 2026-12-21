@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-14 07:42 UTC",
+  "generated": "2026-12-21 07:30 UTC",
   "repos": {
     "3w-combine": {
       "archived": false,
@@ -487,6 +487,12 @@
       "desc": "Regional anticipatory action framework for drought in the Sahel",
       "visibility": "PUBLIC"
     },
+    "ds-aa-som-drought": {
+      "archived": false,
+      "created": "2026-12-14",
+      "desc": "",
+      "visibility": "PUBLIC"
+    },
     "ds-aa-som-floods": {
       "archived": false,
       "created": "2026-07-17",
@@ -953,6 +959,12 @@
       "archived": false,
       "created": "2026-06-02",
       "desc": "",
+      "visibility": "PUBLIC"
+    },
+    "ds-token-issuer": {
+      "archived": false,
+      "created": "2026-12-17",
+      "desc": "Shared keyless SAS token issuer: short-lived, read-only passes to public data folders for the CHD data science team's web pages",
       "visibility": "PUBLIC"
     },
     "ds-toolkit": {
@@ -2132,7 +2144,7 @@
       "visibility": "PUBLIC"
     },
     "hdx-scraper-wfp-foodsecurity": {
-      "archived": true,
+      "archived": false,
       "created": "2018-06-25",
       "desc": "",
       "visibility": "PUBLIC"
