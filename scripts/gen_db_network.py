@@ -347,10 +347,10 @@ def build() -> dict:
         reads_g, writes_g, tables_txt = set(), set(), []
         for m in members:
             mrepo = m["fm"].get("source_repo") or repo
-            for t, st in sorted(m["writes"]):
+            for t, st in sorted(m["writes"], key=lambda ts: (ts[0], ts[1] or "")):
                 stage = resolve_stage(t, st, mrepo, True)
                 writes_g.add(group_for(t, stage)); tables_txt.append(f"writes {t} ({stage})")
-            for t, st in sorted(m["reads"]):
+            for t, st in sorted(m["reads"], key=lambda ts: (ts[0], ts[1] or "")):
                 stage = resolve_stage(t, st, mrepo, False)
                 reads_g.add(group_for(t, stage)); tables_txt.append(f"reads {t} ({stage})")
         reads_g.update(o.get("reads") or [])
