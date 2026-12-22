@@ -4,15 +4,20 @@ process that reads or writes the team's Azure PostgreSQL databases (prod / dev),
 they touch, and the CERF frameworks whose live triggers sit downstream. Built for the question
 "what breaks if a database loses its network path?": click any item and its whole chain lights up.
 
-Inputs (all committed — no network, no secrets; safe to run at Pages deploy time):
+Inputs (committed, plus one public read of the AA tracker; no secrets; safe to run at Pages deploy time):
   pipelines/*.md apps/*.md          frontmatter: `inputs` / `outputs` (DB table mentions → read/write
                                     edges), `deployment` (platform, job refs → runtime + links),
                                     `type`, `source_repo`, `surfaces`, `purpose`
-  frameworks/<id>/*.md              `depends_on` (which monitor implements the framework),
-                                    `prearranged_funding_usd`, `status` → the framework ledger
+  frameworks/<id>/*.md              `depends_on` (which monitor implements the framework) and
+                                    `country_iso3` + `hazard` (the key into the tracker) only
+  AA tracker aa-frameworks.json     each framework's `lifecycle` and pre-arranged funding now (D125:
+                                    the tracker is the AA record; the frozen pages' status and
+                                    envelopes are not read). Unreachable → the ledger says so.
   infrastructure/.db-tables.json    prod table list (gen_db_schema.py, daily)
   infrastructure/.db-tables-dev.json  dev table list
-  infrastructure/.pipeline-registry.json  job health + Databricks job URLs (gen_pipeline_registry.py, daily)
+  infrastructure/.pipeline-registry.json  job health, Databricks job URLs and job tags (`kb`, `type`,
+                                    `output_schema`; gen_pipeline_registry.py, daily). A job's `kb` tag
+                                    ties its health to that page; tag/page disagreements are listed.
   infrastructure/db-network.yml     the CURATED overlay: table groups, impact statements, role /
                                     framework overrides, nodes without a KB page, notes text
 
@@ -24,8 +29,9 @@ listed under "Unreviewed" in the page's Notes, so the gap is visible rather than
 table groups that have readers but no writer on the map are flagged the same way — after the
 2026-09-22 dev cutover that usually means a page still declares a dev-stage read.
 
-Usage:  python scripts/gen_db_network.py [--check]
+Usage:  python scripts/gen_db_network.py [--check] [--tracker FILE]
         --check   exit 2 if db_network.html on disk differs from what would be generated
+        --tracker read aa-frameworks.json from FILE instead of the tracker site
 Exit:   0 ok · 1 an input is missing/unparseable (nothing written) · 2 (--check) stale
 Needs:  pyyaml.
 """
@@ -34,8 +40,10 @@ import argparse
 import fnmatch
 import html as _html
 import json
+import os
 import re
 import sys
+import urllib.request
 from collections import defaultdict
 from pathlib import Path
 
@@ -45,13 +53,11 @@ except ImportError:
     sys.exit("Needs pyyaml:  uv pip install pyyaml")
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
-try:
-    from gen_catalog import display_status          # the catalog's computed lifecycle (endorsed / recently-triggered / expired / …)
-except Exception:                                   # pragma: no cover — keep generating with the stored status
-    def display_status(stored, activations, version=None, valid_until=None):
-        return stored or "—"
-ACTIVE_STATES = {"endorsed", "recently-triggered"}
+# Same base and override as mcp_server/aa_tools.py, so the map and the MCP read one tracker.
+TRACKER_BASE = os.environ.get("KB_AA_TRACKER_BASE", "https://ocha-dap.github.io/ds-aa-tracking/").rstrip("/") + "/"
+TRACKER_MAP = "https://datascience.unocha.org/aa-tracker/"
+TRACKER_HAZARD = {"tropical-cyclone": "storm", "flooding": "flood"}   # KB page vocabulary → tracker's
+LIFECYCLE_ORDER = ["active", "updating", "development", "pipeline", "retired"]
 OVERLAY = ROOT / "infrastructure" / "db-network.yml"
 TABLES_PROD = ROOT / "infrastructure" / ".db-tables.json"
 TABLES_DEV = ROOT / "infrastructure" / ".db-tables-dev.json"
@@ -61,10 +67,6 @@ GH = "https://github.com/OCHA-DAP"
 KB_BLOB = f"{GH}/ds-knowledge-base/blob/main"
 DBX_JOB = "https://adb-6009046713167663.3.azuredatabricks.net/?o=6009046713167663#job/"
 
-ISO3 = {"AFG": "Afghanistan", "BFA": "Burkina Faso", "BGD": "Bangladesh", "COD": "DR Congo", "CUB": "Cuba", "ETH": "Ethiopia",
-        "FJI": "Fiji", "HTI": "Haiti", "KEN": "Kenya", "MDG": "Madagascar", "MMR": "Myanmar", "MOZ": "Mozambique", "MRT": "Mauritania",
-        "MWI": "Malawi", "NER": "Niger", "NGA": "Nigeria", "NIC": "Nicaragua", "NPL": "Nepal", "PHL": "Philippines", "SOM": "Somalia",
-        "SSD": "South Sudan", "TCD": "Chad", "UGA": "Uganda", "VUT": "Vanuatu", "YEM": "Yemen", "LAC": "Latin America & Caribbean"}
 PLATFORM_RT = {"databricks-job": "dbx", "github-actions": "gha", "gh-pages": "gha", "azure-webapp": "web", "manual": "man"}
 STATUS_RANK = {"DOWN": 3, "WARN": 2, "UNKNOWN": 1, "OK": 0}
 
@@ -91,6 +93,21 @@ def load_json(path: Path):
         return json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as e:
         sys.exit(f"ERROR: unparseable {path.relative_to(ROOT)}: {e}")
+
+
+def load_tracker(path: str | None) -> tuple[dict, str | None, str | None]:
+    """The tracker's frameworks keyed by (iso3, hazard), its snapshot time, and an error if unreadable."""
+    try:
+        if path:
+            doc = json.loads(Path(path).read_text(encoding="utf-8"))
+        else:
+            req = urllib.request.Request(TRACKER_BASE + "aa-frameworks.json", headers={"User-Agent": "ds-knowledge-base gen_db_network"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                doc = json.loads(r.read().decode("utf-8"))
+        rows = {(r["country_iso3"], r["hazard"]): r for r in doc["rows"] if r.get("country_iso3") and r.get("hazard")}
+        return rows, doc.get("snapshot_at") or doc.get("generated"), None
+    except Exception as e:      # the map still renders; the ledger says the tracker was unreachable
+        return {}, None, f"{type(e).__name__}: {e}"
 
 
 def as_items(v) -> list[str]:
@@ -139,7 +156,8 @@ def expand_group_match(patterns, tables: set[str]) -> set[str]:
 
 # ----------------------------------------------------------------------------- build
 
-def build() -> dict:
+def build(tracker_path: str | None = None) -> dict:
+    tracker, tracker_snapshot, tracker_error = load_tracker(tracker_path)
     ov = yaml.safe_load(OVERLAY.read_text(encoding="utf-8")) or {}
     prod = set(load_json(TABLES_PROD))
     dev = set(load_json(TABLES_DEV))
@@ -172,11 +190,14 @@ def build() -> dict:
         groups[gid]["tables"].add(table)
         return gid
 
-    # --- registry lookup by repo
+    # --- registry lookup by repo, and by the job's `kb` tag (the job-tag convention, infrastructure/databricks.md)
     by_repo: dict[str, list] = defaultdict(list)
+    by_kb: dict[str, list] = defaultdict(list)
     for e in reg_entries:
         if e.get("repo"):
             by_repo[e["repo"].lower()].append(e)
+        if e.get("kb"):
+            by_kb[e["kb"]].append(e)
 
     def writer_mode(repo: str, table: str) -> str | None:
         entries = [e for e in by_repo.get((repo or "").lower(), []) if e.get("category") == "prod"]
@@ -186,7 +207,8 @@ def build() -> dict:
         modes = {e.get("data_mode") for e in entries if e.get("data_mode") in ("prod", "dev")}
         return modes.pop() if len(modes) == 1 else None
 
-    # --- frameworks: folder -> monitor stems (from depends_on), envelope, versions
+    gaps: list[str] = []
+    # --- frameworks: folder -> monitor stems (from depends_on); status and money from the AA tracker (D125)
     fw_by_monitor: dict[str, str] = {}
     fw_meta: dict[str, dict] = {}
     for folder in sorted((ROOT / "frameworks").iterdir()):
@@ -200,45 +222,36 @@ def build() -> dict:
             for d in as_items(fm.get("depends_on")):
                 fw_by_monitor.setdefault(d, folder.name)
         latest_p, latest = fms[-1]
-        usd, usd_from, usd_status, retired_note = None, None, None, None
-        for p, fm in reversed(fms):
-            v = fm.get("prearranged_funding_usd")
-            if not (isinstance(v, (int, float)) and v > 0):
-                continue
-            if str(fm.get("status") or "").startswith("retired"):
-                retired_note = retired_note or f"The retired {p.stem} version carried ${float(v)/1e6:.1f}M."
-                continue
-            usd, usd_from, usd_status = float(v), p.stem, fm.get("status")
-            break
-        title = None
-        readme = folder / "README.md"
-        if readme.exists():
-            m = re.search(r"^#\s+(.+)$", readme.read_text(encoding="utf-8"), re.M)
-            if m:
-                title = re.sub(r"\s*[—–-]\s*`?[a-z0-9-]+`?\s*$", "", m.group(1).strip())
-        if not title or title.lower().replace(" ", "-") == folder.name:
-            iso, _, hz = folder.name.partition("-")
-            title = f"{iso.upper()} {hz.replace('-', ' ')}"
-        m = re.match(r"([A-Z]{3})\b(.*)", title)
-        if m and m.group(1) in ISO3:
-            title = ISO3[m.group(1)] + m.group(2)
-        # a version's status can carry an inline comment; keep the first word, then apply the catalog's lifecycle rule
-        stored = str(latest.get("status") or "").split()[0] if latest.get("status") else ""
-        lstat = display_status(stored, latest.get("activations"), latest.get("version"), latest.get("valid_until")) or "—"
-        note = []
-        if usd is not None:
-            note.append(f"${usd/1e6:.1f}M pre-arranged on version {usd_from} ({str(usd_status).split()[0] if usd_status else '—'}).")
-            if usd_from != latest_p.stem:
-                note.append(f"Latest version {latest_p.stem} ({lstat}) records no envelope.")
+        isos = [str(x).upper() for x in as_items(latest.get("country_iso3"))]
+        hz = str(latest.get("hazard") or "")
+        hz = TRACKER_HAZARD.get(hz, hz)
+        rows = [tracker[(i, hz)] for i in isos if (i, hz) in tracker]
+        design = {"label": f"KB · design write-up ({latest_p.stem}, frozen)", "url": f"{KB_BLOB}/frameworks/{folder.name}/{latest_p.name}"}
+        if rows:
+            name = ", ".join(r["country_name"] for r in rows) + f" {rows[0]['hazard'].replace('_', ' ')}"
+            lifecycles = [r.get("lifecycle") or "—" for r in rows]
+            status = min(lifecycles, key=lambda x: LIFECYCLE_ORDER.index(x) if x in LIFECYCLE_ORDER else 99)
+            amounts = [r.get("prearranged_usd") for r in rows if isinstance(r.get("prearranged_usd"), (int, float))]
+            usd = float(sum(amounts)) if amounts else None
+            note = []
+            for r in rows:
+                pre, cerf = r.get("prearranged_usd"), r.get("prearranged_cerf_usd")
+                money = (f"${pre/1e6:.1f}M pre-arranged now (all OCHA-managed funds"
+                         + (f"; CERF ${cerf/1e6:.1f}M" if isinstance(cerf, (int, float)) else "")
+                         + f"), version {r.get('prearranged_version') or '—'}") if isinstance(pre, (int, float)) else "no pre-arranged funding now"
+                note.append(f"{r['country_name']}: {r.get('lifecycle') or '—'}, latest version {r.get('latest_version') or '—'}; {money}.")
+            fw_meta[folder.name] = {"id": f"f_{folder.name}", "name": name, "usd": usd, "usdNote": " ".join(note),
+                                    "links": [{"label": "AA tracker", "url": TRACKER_MAP}, design],
+                                    "latest": rows[0].get("latest_version") or "—", "status": status, "active": "active" in lifecycles,
+                                    "pairs": [[r["country_iso3"], r["hazard"]] for r in rows]}
         else:
-            note.append(f"No pre-arranged envelope recorded on a current version; latest is {latest_p.stem} ({lstat}).")
-            if retired_note:
-                note.append(retired_note)
-        links = [{"label": f"KB · {latest_p.stem} ({lstat})", "url": f"{KB_BLOB}/frameworks/{folder.name}/{latest_p.name}"}]
-        if usd_from and usd_from != latest_p.stem:
-            links.insert(0, {"label": f"KB · {usd_from} (${usd/1e6:.1f}M)", "url": f"{KB_BLOB}/frameworks/{folder.name}/{usd_from}.md"})
-        fw_meta[folder.name] = {"id": f"f_{folder.name}", "name": title, "usd": usd, "usdNote": " ".join(note), "links": links,
-                                "latest": latest_p.stem, "status": lstat, "active": lstat in ACTIVE_STATES}
+            reason = f"AA tracker unreachable at build ({tracker_error})" if tracker_error else \
+                     f"not in the AA tracker as {'/'.join(isos) or '?'} {hz or '?'}"
+            if not tracker_error:
+                gaps.append(f"frameworks/{folder.name} — {reason}")
+            title = f"{'/'.join(isos) or folder.name} {hz.replace('_', ' ')}".strip()
+            fw_meta[folder.name] = {"id": f"f_{folder.name}", "name": title, "usd": None, "usdNote": reason.capitalize() + ".",
+                                    "links": [design], "latest": latest_p.stem, "status": "unknown", "active": False, "pairs": []}
 
     # --- pages
     ov_nodes = ov.get("nodes") or {}
@@ -320,20 +333,21 @@ def build() -> dict:
         L.append({"label": "KB page", "url": f"{KB_BLOB}/{folder}/{stem}.md"})
         return L
 
-    def health_of(repos: list[str]) -> tuple[str, list[dict]]:
+    def health_of(repos: list[str], stems: list[str] | None = None) -> tuple[str, list[dict]]:
+        """Worst prod-job status: the jobs whose `kb` tag names one of these pages, else every job in the repos."""
+        tagged = [e for s in (stems or []) for e in by_kb.get(s, [])]
+        entries = tagged or [e for r in repos for e in by_repo.get(r.lower(), []) if not e.get("kb")]
         jobs = []
-        for r in repos:
-            for e in by_repo.get(r.lower(), []):
-                if e.get("category") != "prod":
-                    continue
-                jobs.append({"name": e.get("name"), "status": e.get("_status") or "—", "flags": ", ".join(e.get("_flags") or []),
-                             "cadence": e.get("cadence") or "", "age_h": e.get("success_age_h"),
-                             "url": e.get("url") or (DBX_JOB + e["job_id"] if e.get("job_id") else None)})
+        for e in entries:
+            if e.get("category") != "prod":
+                continue
+            jobs.append({"name": e.get("name"), "status": e.get("_status") or "—", "flags": ", ".join(e.get("_flags") or []),
+                         "cadence": e.get("cadence") or "", "age_h": e.get("success_age_h"),
+                         "url": e.get("url") or (DBX_JOB + e["job_id"] if e.get("job_id") else None)})
         worst = max(jobs, key=lambda j: STATUS_RANK.get(j["status"], -1), default=None)
         return (worst["status"] if worst else "—"), jobs
 
     nodes: list[dict] = []
-    gaps: list[str] = []
     for stem, pg in pages.items():
         if stem in ignore or stem in merged_into:
             continue
@@ -372,7 +386,7 @@ def build() -> dict:
         if framework and framework in fw_meta:
             links += fw_meta[framework]["links"]
         repos = sorted({m["fm"].get("source_repo") for m in members if m["fm"].get("source_repo")})
-        status, jobs = health_of(repos)
+        status, jobs = health_of(repos, [m["stem"] for m in members])
         impact = o.get("impact")
         if not impact:
             gaps.append(f"{stem} — no impact statement in db-network.yml")
@@ -436,7 +450,7 @@ def build() -> dict:
             role = o.get("role") or ("monitor" if str(fm.get("type") or "") == "monitoring" else "other")
             framework = o.get("framework") or (fw_by_monitor.get(stem) if role == "monitor" else None)
             repo = fm.get("source_repo") or ""
-            st, jb = health_of([repo] if repo else [])
+            st, jb = health_of([repo] if repo else [], [stem])
             impact = o.get("impact")
             if not impact:
                 gaps.append(f"{stem} — depends on {svc['label']} but has no impact statement in db-network.yml")
@@ -463,6 +477,40 @@ def build() -> dict:
                   for k in sorted(fw_meta) if fw_meta[k]["id"] in used_fw]
     for f in frameworks:
         f["unverified"] = bool(f["unverified"]) and not any(n["fwRef"] == f["id"] and n["role"] == "monitor" and not n["unverified"] for n in nodes)
+    frameworks.sort(key=lambda f: (not f["active"], -(f["usd"] or 0), f["name"]))
+
+    # current tracker frameworks with no database path on this map
+    on_map = {tuple(p) for f in frameworks for p in f["pairs"]}
+    off_map = sorted((r for k, r in tracker.items() if k not in on_map and r.get("lifecycle") in ("active", "updating", "development")),
+                     key=lambda r: (LIFECYCLE_ORDER.index(r["lifecycle"]), r["country_name"], r["hazard"]))
+    off_map = [f"{r['country_name']} {r['hazard'].replace('_', ' ')} ({r['lifecycle']})" for r in off_map]
+
+    # job tags (infrastructure/databricks.md → Job tags) checked against the pages the map is drawn from
+    tag_issues: list[str] = []
+    if any("kb" in e for e in reg_entries):
+        kb_stems = {p.stem for d in ("pipelines", "apps", "analysis", "infrastructure") for p in (ROOT / d).glob("*.md")}
+        for e in reg_entries:
+            if e.get("kind") != "databricks" or e.get("category") not in ("prod", "trigger/manual") or not e.get("in_status_dashboard") \
+               or str(e.get("name") or "").startswith("[dev "):
+                continue
+            kb = e.get("kb")
+            if not kb:
+                tag_issues.append(f"{e['name']} — no `kb` tag")
+                continue
+            if kb not in kb_stems:
+                tag_issues.append(f"{e['name']} — `kb` tag '{kb}' names no KB page")
+                continue
+            page = pages.get(kb)
+            if not page:
+                continue
+            target = merged_into.get(kb, kb)       # pages merged into one node declare outputs together
+            group = [target] + list((ov_nodes.get(target) or {}).get("merge") or [])
+            declared = {t for st in group if st in pages for t, _ in pages[st]["writes"]}
+            for t in [x.strip() for x in (e.get("output_schema") or "").split(",") if x.strip()]:
+                if t in all_tables and t not in declared:
+                    tag_issues.append(f"{e['name']} — tag `output_schema` has {t}, which {kb}'s `outputs` do not list")
+            if e.get("type") and page["fm"].get("type") and e["type"] != page["fm"]["type"]:
+                tag_issues.append(f"{e['name']} — tag `type` {e['type']}, page {kb} says {page['fm']['type']}")
 
     # table groups actually used, in overlay order then auto groups
     used = {g for n in nodes for g in n["reads"] + n["writes"]} | {gid for gid, _ in fw_direct}
@@ -645,6 +693,7 @@ def build() -> dict:
     return {"tables": tables, "pipes": nodes, "frameworks": frameworks, "direct": direct, "prune": prune, "listmonk": listmonk_meta,
             "migrate": {"databricks": migrate_dbx, "prod": migrate_prod},
             "meta": {"registry_snapshot": registry.get("generated") or "?", "gaps": gaps, "notes": notes,
+                     "tracker_snapshot": tracker_snapshot, "tracker_error": tracker_error, "off_map": off_map, "tag_issues": tag_issues,
                      "ignored": [f"{k} — {v}" for k, v in ignore.items()]}}
 
 
@@ -684,12 +733,22 @@ def render(data: dict) -> str:
     listmonk_html = ("Email lists are shown by Listmonk id and tag only. Subscriber counts are not copied into the knowledge base "
                      "(a snapshot goes stale and misleads, D120): open Listmonk, or ask it through the API, for who is on a list right now "
                      "— see <a href=\"https://github.com/OCHA-DAP/ds-knowledge-base/blob/main/infrastructure/comms-listmonk.md\">comms-listmonk.md</a>.")
+    m = data["meta"]
+    tracker_txt = f"unreachable at build: {m['tracker_error']}" if m["tracker_error"] else f"snapshot {m['tracker_snapshot']} UTC"
+    off_map_html = (f"<p>Current CERF frameworks in the <a href=\"{TRACKER_MAP}\">AA tracker</a> with no database path on this map: "
+                    f"{_html.escape(', '.join(m['off_map']))}.</p>") if m["off_map"] else ""
+    tags_html = (f"<h3>Job tags that disagree with the KB</h3><p class=\"meta\">Each scheduled Databricks job's tags "
+                 f"(infrastructure/databricks.md → Job tags) checked against the KB page they name. Fix the tag in the job's "
+                 f"databricks.yml or the page's frontmatter, whichever is wrong.</p><ul>{li(m['tag_issues'])}</ul>") if m["tag_issues"] else ""
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return TEMPLATE.replace("__DATA__", payload) \
         .replace("__SNAPSHOT__", _html.escape(str(data["meta"]["registry_snapshot"]))) \
         .replace("__CONTEXT__", context_html) \
         .replace("__MONEY__", _html.escape(notes.get("money", ""))) \
         .replace("__NOT_AFFECTED__", _html.escape(notes.get("not_affected", ""))) \
+        .replace("__OFF_MAP__", off_map_html) \
+        .replace("__TAGS__", tags_html) \
+        .replace("__TRACKER__", _html.escape(tracker_txt)) \
         .replace("__MITIGATIONS__", li(mitig)) \
         .replace("__GAPS__", gaps_html) \
         .replace("__IGNORED__", ignored_html) \
@@ -784,6 +843,8 @@ TEMPLATE = r"""<!DOCTYPE html>
   .node.fw.inactive .n, .node.fw.inactive .usd { font-weight:500; }
   .node.fw .st { font:10px/1.3 ui-monospace,Menlo,monospace; color:var(--muted); margin-left:4px; }
   .node.fw.inactive.sel, .node.fw.inactive.hov { opacity:.85; }
+  .node.fw .st.on { color:#1a7f37; font-weight:600; }
+  .fwhead { font-size:11px; color:var(--muted); padding:0 4px 4px; }
 
   .side { flex:1 1 auto; min-height:0; background:var(--tint); border:1px solid var(--ring); border-radius:8px; padding:12px 14px; overflow-y:auto; overflow-x:hidden; font-size:12px; line-height:1.4; overflow-wrap:anywhere; word-break:break-word; min-width:0; }
   .side * { max-width:100%; min-width:0; }
@@ -888,7 +949,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     <div>Backend jobs (write)</div>
     <div>Database tables <span class="legend" id="legend" hidden><span><svg viewBox="0 0 26 6"><line x1="0" y1="3" x2="26" y2="3"/></svg>write</span><span><svg viewBox="0 0 26 6"><line class="r" x1="0" y1="3" x2="26" y2="3"/></svg>read</span></span></div>
     <div>Monitors, alerts, apps (read)</div>
-    <div>CERF frameworks · last envelope</div>
+    <div>CERF frameworks · pre-arranged now</div>
   </div>
   <div class="cols" id="cols">
     <svg class="edges" id="edges" aria-hidden="true"></svg>
@@ -908,17 +969,19 @@ TEMPLATE = r"""<!DOCTYPE html>
 
 <dialog id="dlg">
   <h3>How to read the map</h3>
-  <p>Three kinds of thing are drawn. <strong>Cards</strong> are scheduled jobs, web apps or manual work; the stripe colour is where they run. <strong>Rows inside the two boxes</strong> are groups of database tables, in the prod or dev database. <strong>Ledger rows</strong> on the right are CERF frameworks with their last recorded pre-arranged envelope; a greyed row's latest version is not currently active (in development, superseded, retired or expired, using the catalog's lifecycle rule), though its monitor may still run. Data flows left to right: jobs on the left write the tables, consumers on the right read them, dotted lines link a monitor to the framework it triggers. When an item is selected its connections are highlighted in blue: solid for writes, dashed for reads. A consumer that also writes carries an "also writes" tag and a line back into the database. ▲ marks a job the pipeline registry showed failing or overdue at its last snapshot. Click the item again, an empty area, or the clear button to deselect.</p>
+  <p>Three kinds of thing are drawn. <strong>Cards</strong> are scheduled jobs, web apps or manual work; the stripe colour is where they run. <strong>Rows inside the two boxes</strong> are groups of database tables, in the prod or dev database. <strong>Ledger rows</strong> on the right are the CERF frameworks a database job feeds, with their lifecycle and the pre-arranged funding in place now, both read from the AA tracker at build time. Active frameworks come first; a greyed row is not active (updating, in development, pipeline or retired, the tracker's lifecycle rule), though its monitor may still run. Data flows left to right: jobs on the left write the tables, consumers on the right read them, dotted lines link a monitor to the framework it triggers. When an item is selected its connections are highlighted in blue: solid for writes, dashed for reads. A consumer that also writes carries an "also writes" tag and a line back into the database. ▲ marks a job the pipeline registry showed failing or overdue at its last snapshot. Click the item again, an empty area, or the clear button to deselect.</p>
   <p class="meta">__LISTMONK__</p>
-  <p class="meta">Generated by <code>scripts/gen_db_network.py</code> from page frontmatter, the DB table snapshots and the pipeline registry (snapshot __SNAPSHOT__); curated text lives in <code>infrastructure/db-network.yml</code>.</p>
+  <p class="meta">Generated by <code>scripts/gen_db_network.py</code> from page frontmatter, the DB table snapshots, the pipeline registry (snapshot __SNAPSHOT__) and the AA tracker (__TRACKER__); curated text lives in <code>infrastructure/db-network.yml</code>.</p>
   __CONTEXT__
   <h3>Read the money carefully</h3>
   <p>__MONEY__</p>
   <h3>Not affected</h3>
+  __OFF_MAP__
   <p>__NOT_AFFECTED__</p>
   <h3>Mitigations recorded in the knowledge base</h3>
   <ul>__MITIGATIONS__</ul>
   __GAPS__
+  __TAGS__
   __IGNORED__
   <form method="dialog" style="text-align:right;margin-top:12px"><button class="btn">Close</button></form>
 </dialog>
@@ -994,13 +1057,19 @@ function render(){
     el.innerHTML = `<div class="t">${esc(t.label)}</div>`;
     document.getElementById("g_"+t.db).appendChild(el);
   }
+  const fwl = document.getElementById("fwlist");
+  const head = document.createElement("div");
+  head.className = "fwhead";
+  head.textContent = DATA.meta.tracker_error ? "AA tracker unreachable at build: status unknown"
+    : `${FRAMEWORKS.filter(f=>f.active).length} of ${FRAMEWORKS.length} active · AA tracker ${DATA.meta.tracker_snapshot} UTC`;
+  fwl.appendChild(head);
   for (const f of FRAMEWORKS){
     const el = mkNode(f.id, "fw");
-    const sub = f.unverified ? "database dependency unverified" : f.usd==null ? "no envelope on current version" : "";
+    const sub = f.unverified ? "database dependency unverified" : f.usd==null ? "no pre-arranged funding now" : "";
     if (!f.active) el.classList.add("inactive");
-    el.title = [f.active ? "" : `latest version is ${f.status}`, sub].filter(Boolean).join(" · ");
-    el.innerHTML = `<span class="n">${esc(f.name)}${f.active?"":` <span class="st">${esc(f.status)}</span>`}</span><span class="usd">${usdFmt(f.usd)}${f.unverified?"?":""}</span>`;
-    document.getElementById("fwlist").appendChild(el);
+    el.title = [f.status, sub].filter(Boolean).join(" · ");
+    el.innerHTML = `<span class="n">${esc(f.name)} <span class="st ${f.active?"on":""}">${esc(f.status)}</span></span><span class="usd">${usdFmt(f.usd)}${f.unverified?"?":""}</span>`;
+    fwl.appendChild(el);
   }
   document.getElementById("g_dev").hidden = !TABLES.some(t=>t.db==="dev");
   fitToViewport();
@@ -1108,7 +1177,7 @@ function renderSide(){
     const m = PIPES.filter(p=>p.fwRef===id);
     const viaGroups = EDGES.filter(e=>e.to===id && tblById[e.from]).map(e=>tblById[e.from].label);
     html += `<h2>${esc(f.name)} · ${usdFmt(f.usd)}${f.unverified?"?":""}</h2><div class="tags"><span class="tag">CERF framework</span> <span class="tag">${esc(f.latest)} · ${esc(f.status)}</span></div>
-      <dl class="kv"><dt>Envelope</dt><dd>${esc(f.usdNote)}</dd><dt>Live monitor</dt><dd>${esc(m.map(x=>x.name).join(", "))||"—"}</dd>${viaGroups.length?`<dt>Depends on</dt><dd>${esc(viaGroups.join(", "))}</dd>`:""}<dt>Runs on</dt><dd>${m.map(rtTags).join(" ")}</dd><dt>Database</dt><dd>${[...new Set(m.flatMap(x=>x.db))].map(dbTag).join(" ")}</dd></dl>
+      <dl class="kv"><dt>AA tracker</dt><dd>${esc(f.usdNote)}</dd><dt>Live monitor</dt><dd>${esc(m.map(x=>x.name).join(", "))||"—"}</dd>${viaGroups.length?`<dt>Depends on</dt><dd>${esc(viaGroups.join(", "))}</dd>`:""}<dt>Runs on</dt><dd>${m.map(rtTags).join(" ")}</dd><dt>Database</dt><dd>${[...new Set(m.flatMap(x=>x.db))].map(dbTag).join(" ")}</dd></dl>
       ${m.some(x=>x.recipients!=null)?`<p><strong>Recipients:</strong> ${m.filter(x=>x.recipients!=null).map(x=>`${x.recipients} via ${esc(x.name)}`).join(", ")}</p>`:""}
       <p><strong>If cut:</strong> ${esc(m.map(x=>x.impact).join(" "))}</p>`;
     links = f.links || [];
@@ -1181,14 +1250,19 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true", help="exit 2 if db_network.html on disk is stale")
     ap.add_argument("--dump", action="store_true", help="print the node/edge data as JSON instead of writing the page")
+    ap.add_argument("--tracker", metavar="FILE", help="read aa-frameworks.json from FILE instead of the tracker site")
     args = ap.parse_args()
-    data = build()
+    data = build(args.tracker)
     if args.dump:
         print(json.dumps(data, indent=1, ensure_ascii=False))
         return 0
     out = render(data)
     for g in data["meta"]["gaps"]:
         print(f"::warning title=db-network gap::{g}", file=sys.stderr)
+    for t in data["meta"]["tag_issues"]:
+        print(f"::warning title=db-network job tag::{t}", file=sys.stderr)
+    if data["meta"]["tracker_error"]:
+        print(f"::warning title=db-network AA tracker unreachable::{data['meta']['tracker_error']}", file=sys.stderr)
     if args.check:
         if OUT.exists() and OUT.read_text(encoding="utf-8") == out:
             print("db_network.html is current")
