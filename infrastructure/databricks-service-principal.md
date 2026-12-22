@@ -3,76 +3,161 @@ content_type: infrastructure
 last_reviewed: "2026-10-19"   # bump when a human verifies the page is still accurate
 ---
 
-# Proposal: run and deploy prod Databricks jobs as a service principal
+# Proposal: Databricks permissions and the production service principal
 
-> **Status: proposal for team review, written 2026-10-19. Nothing on this page has been set up.** Discuss it on the pull request that adds this page. If the team agrees, this page becomes the how-to, and the `prod` target in the bundle template (`databricks-bundle-template.md`, added by [#710](https://github.com/OCHA-DAP/ds-knowledge-base/pull/710)) changes to match.
+> **Status: proposal for team review. First written 2026-10-19, revised 2026-12-22. Nothing on this page has been set up.** Discuss it on [#790](https://github.com/OCHA-DAP/ds-knowledge-base/pull/790). If the team agrees, this page becomes the how-to, and the `prod` target in [databricks-bundle-template.md](databricks-bundle-template.md) changes to match.
 
-Platform background: [databricks.md](databricks.md). Workspace facts below were read on 2026-10-19.
+Platform background: [databricks.md](databricks.md). Job counts below were read from the workspace on 2026-12-22.
 
-## In 30 seconds
+## Summary
 
-**Problem.** Prod jobs run as, and are owned by, individual people's admin accounts. Whoever deploys a bundle becomes the owner of its jobs, so ownership moves around every time a different person deploys. Worse, if one of those accounts is switched off, every job that runs as it stops.
-
-**Proposal.** One service principal, `dsci-pipelines`, runs every prod job and is the only identity that deploys prod bundles. A GitHub Actions workflow in each repo deploys the bundle when a change to `databricks.yml` is merged to `main`. People keep full control of the jobs (run, pause, edit) through the `dsci` group.
-
-**Cost.** One-off setup by a workspace admin and a GitHub org admin, then a small PR per repo. Pilot on one bundle first.
+- **Pipeline owners** write, test and merge their own pipelines.
+- **The data engineer** approves each release to production and is the team's only workspace admin.
+- **One service principal**, `dsci-pipelines`, deploys, owns and runs every production job.
 
 ## The problem
 
-**Ownership moves with every deploy.** A bundle deploy sets the deploying identity as the job's owner (`IS_OWNER`) and leaves `run_as` as the bundle says. On 2026-10-13 the prod plans showed many jobs owned by `adm.hker1`, the account that had deployed the tag changes. The single-node deploys on 2026-10-19 moved 23 jobs to `adm.tdowning` ([databricks.md → Moving jobs to the single-node policy](databricks.md)). 15 of the 18 prod bundles give the `dsci` group `CAN_MANAGE`, so for most jobs the owner label matters little day to day, but nobody can say who "owns" a pipeline. The other three (`ds-aa-cub-hurricanes`, `ds-aa-hti-hurricanes`, `ds-storms-alerts`) grant nothing, so only the owner and workspace admins can manage those jobs.
+**Production jobs depend on personal accounts.** All 34 active scheduled jobs run as a person. If an account is disabled, or loses a permission its jobs need, those jobs stop. [Databricks recommends](https://learn.microsoft.com/en-us/azure/databricks/jobs/privileges) a service principal for this reason.
 
-**Prod jobs depend on personal accounts.** Of the 29 scheduled (unpaused) jobs on 2026-10-19, 20 run as `adm.tdowning`, 6 as `adm.hker1`, 2 as `adm.itot6` and 1 as `adm.zarno1`. When an admin account is disabled (someone leaves, a contract ends, the admin account is replaced), every job that runs as it fails at its next run. [mdg-monitoring.md](../pipelines/mdg-monitoring.md) already lists this as a gap ("replace with a service principal once one is provisioned").
+**Ownership moves with every deploy.** A bundle deploy makes the deployer the job owner. When someone else deploys, the last step fails with a 403 ([databricks.md → Job tags](databricks.md#job-tags--required-on-every-scheduled-job), gotcha 5).
 
-**Deployment state lives in personal folders.** Every prod target sets `root_path: /Workspace/Users/<person>/.bundle/...`. That folder holds the bundle's deployment state. If it is lost, the next deploy no longer knows the existing jobs and creates a second copy of each, and both copies run on schedule (Databricks allows duplicate job names).
+**Deployment state is in personal folders.** Every prod target sets `root_path: /Workspace/Users/<person>/.bundle/...`. If that folder is lost, the next deploy creates a second copy of each job, and both copies run.
 
-**Deploys are a separate manual step.** Merging a bundle PR changes nothing in the workspace until someone runs `databricks bundle deploy -t prod` from a clean checkout of `main`. It is easy to forget, and different people deploy from different machines.
+## Who can do what
 
-## Proposed setup
+| Action | Pipeline owner | Data engineer | Service principal |
+|---|---|---|---|
+| Write the pipeline and its `databricks.yml` | Yes | For their own pipelines | No |
+| Run a dev copy (`-t dev`) | Yes, as themselves | Yes, as themselves | No |
+| Merge to `main` | Yes | Yes | No |
+| Approve a production release | No | **Yes**, or the backup approver | No |
+| Deploy to production | No | By hand in an emergency only | After approval |
+| Start or cancel a production run, read its logs (the pilot checks the logs) | Yes | Yes | Yes |
+| Edit, pause or delete a production job | Through a release | Through a release, or directly in an emergency | When it deploys |
+| Write production data | Through a released job | Through a released job | Yes |
+| Change secrets, compute policies and groups | No | Yes | No |
 
-1. **One Databricks-managed service principal, `dsci-pipelines`.** The workspace has no Unity Catalog metastore, so this is a plain workspace service principal created by a workspace admin. No Entra ID app registration is needed (the team cannot create Azure resources). The workspace already has one built the same way: `fji-fms-relay`, which the Fiji FMS relay workflow uses to start a job.
-2. **It is the `run_as` of every prod job**, and the only identity that deploys prod. Its jobs are owned by it, permanently.
-3. **Deploy on merge from GitHub Actions.** Each repo with a bundle gets a workflow that runs `bundle validate`, `bundle plan` and `bundle deploy -t prod` as the service principal when `databricks.yml` changes on `main`, plus a manual trigger. Review of the bundle PR becomes the deploy gate, and repo rules such as "storms-pipeline merges need Hannah's review" carry over automatically.
-4. **Shared deployment state.** `root_path` moves to `/Workspace/Shared/.bundle/${bundle.name}/${bundle.target}`.
-5. **People keep control.** Every bundle grants `permissions: dsci CAN_MANAGE` (three need it added), so anyone in the team can run, pause, repair and edit jobs.
-6. **Dev targets do not change.** `mode: development` still deploys `[dev <user>]` copies under each person, with schedules paused.
+**The `dsci` group gets `CAN_MANAGE_RUN` on production jobs, not `CAN_MANAGE`.** A person with `CAN_MANAGE` can edit the job's tasks, and the edited job keeps running as its `run_as` identity ([docs](https://learn.microsoft.com/en-us/azure/databricks/jobs/privileges)). With a service principal as `run_as`, `CAN_MANAGE` would let anyone in the group run any code as the service principal. The October version of this page proposed `CAN_MANAGE`.
+
+`CAN_MANAGE_RUN` also lets a person change parameters for one run. If a parameter sets the database or the email recipients, the code should refuse unexpected values.
+
+**Data engineer permissions:** workspace admin; Service Principal Manager on `dsci-pipelines`; `MANAGE` on the secret scopes; admin on the GitHub pipeline repos. Their own account does not run or own production jobs. An emergency deploy signs in with the service principal's credential, because a deploy from a personal account would make that person the job owner.
+
+**Pipeline owners** have the Maintain role on their GitHub repos, which cannot change the approval settings.
+
+**Backup approver:** one more named person who can approve releases in GitHub. They do not need Databricks admin rights.
+
+## Releasing to production
+
+1. The owner merges to `main`. Production does not change.
+2. The owner starts the release workflow in GitHub Actions.
+3. The data engineer or the backup approves. The workflow links the comparison between the last released commit and the new one.
+4. The workflow deploys as `dsci-pipelines`, with each job fixed to the approved commit (`git_commit` instead of `git_branch`).
+
+The approval checks that a dev run of the same code succeeded, that someone other than the author reviewed the trigger logic, which database and tables the job writes, who receives its emails, its schedule, machine size and timeout, and that failure alerts reach the owner.
+
+To go back, revert on `main` and release again. One-off production work, such as a backfill, is an unscheduled job in the bundle: it is released the same way, and the owner then starts it.
 
 ### Bundle `prod` target
 
 ```yaml
+variables:
+  policy_id:
+    description: Compute policy, set per target.
+  git_commit:
+    description: Commit to release. Set by the release workflow.
+
+resources:
+  jobs:
+    <job_key>:
+      permissions:
+        - group_name: dsci
+          level: CAN_MANAGE_RUN
+        # A deploy sets the full access list. Repeat any existing grant to
+        # another service principal here, or the deploy removes it.
+      job_clusters:
+        - job_cluster_key: main
+          new_cluster:
+            policy_id: ${var.policy_id}
+      # ... the rest of the job, without git_source
+
 targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      profile: DEFAULT
+    variables:
+      policy_id: "0017962FF5D1E3B9"   # Job Compute (single node)
+      git_commit: unused
+    resources:
+      jobs:
+        <job_key>:
+          git_source:
+            git_provider: gitHub
+            git_url: https://github.com/OCHA-DAP/<repo>.git
+            git_branch: main
+
   prod:
     mode: production
     workspace:
-      # host, not profile: CI has no ~/.databrickscfg. Locally pass -p DEFAULT on the command line.
+      # host, not profile: CI has no ~/.databrickscfg.
       host: https://adb-6009046713167663.3.azuredatabricks.net
-      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+      root_path: /Workspace/Users/<dsci-pipelines application id>/.bundle/${bundle.name}/${bundle.target}
     run_as:
       service_principal_name: <dsci-pipelines application id>
-
-permissions:
-  - group_name: dsci
-    level: CAN_MANAGE
+    variables:
+      policy_id: "<production policy id>"
+    resources:
+      jobs:
+        <job_key>:
+          git_source:
+            git_provider: gitHub
+            git_url: https://github.com/OCHA-DAP/<repo>.git
+            git_commit: ${var.git_commit}
 ```
 
-Today every bundle sets `workspace: profile: DEFAULT` in its targets. The CLI then looks for that profile in `~/.databrickscfg` and fails on a GitHub runner, so the prod target names the host instead.
+A production deploy that names no commit stops with an error, and dev copies need no commit. Both were checked with `bundle validate` only (CLI 1.18.0), on a minimal test bundle.
 
-### Deploy workflow (`.github/workflows/deploy-databricks.yml`)
+`root_path` is the service principal's own folder. The October version used `/Workspace/Shared`, which every workspace user can change by default.
+
+### Release workflow (`.github/workflows/release-production.yml`)
 
 ```yaml
-name: Deploy Databricks bundle (prod)
-on:
-  push:
-    branches: [main]
-    paths: [databricks.yml, "resources/**"]
-  workflow_dispatch:
-concurrency: deploy-databricks-prod
+name: Release to production
+on: workflow_dispatch
+permissions:
+  contents: read
+  deployments: read
+concurrency:
+  group: release-production
 jobs:
-  deploy:
+  prepare:                       # no credentials; runs before the approval
     runs-on: ubuntu-latest
+    steps:
+      - name: Link the comparison with the last released commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          LAST=""
+          while read -r ID COMMIT; do
+            STATE=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$ID/statuses" --jq '.[0].state')
+            if [ "$STATE" = success ]; then LAST=$COMMIT; break; fi
+          done < <(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=production&per_page=30" --jq '.[] | "\(.id) \(.sha)"')
+          if [ -n "$LAST" ]; then
+            echo "Changes: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$LAST...$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "First release of $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          fi
+  deploy:
+    needs: prepare
+    runs-on: ubuntu-latest
+    environment: production      # waits here for the approval
     env:
+      BUNDLE_VAR_git_commit: ${{ github.sha }}
       DATABRICKS_HOST: https://adb-6009046713167663.3.azuredatabricks.net
-      DATABRICKS_CLIENT_ID: ${{ secrets.DSCI_DATABRICKS_CLIENT_ID }}
-      DATABRICKS_CLIENT_SECRET: ${{ secrets.DSCI_DATABRICKS_CLIENT_SECRET }}
+      DATABRICKS_CLIENT_ID: ${{ vars.DATABRICKS_CLIENT_ID }}
+      DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
     steps:
       - uses: actions/checkout@v4
       - uses: databricks/setup-cli@v1.18.0
@@ -81,46 +166,58 @@ jobs:
       - run: databricks bundle deploy -t prod
 ```
 
-`DSCI_DATABRICKS_CLIENT_ID` / `_SECRET` are **OCHA-DAP org secrets**, like the `DSCI_AZ_*` ones, with visibility limited to the repos that deploy bundles. GitHub runners reach the Databricks API (the Fiji relay poller already does), even though they cannot reach the databases.
+This workflow has not been run. The pilot tests it. It always releases the commit it was started on, so the approved comparison also covers changes to the workflow file. A request that is waiting for approval probably blocks later ones, so reject requests that are no longer needed.
 
-## One-off setup
+**GitHub `production` environment, in each pipeline repo:** required reviewers are the data engineer and the backup, "prevent self-review" is on, "allow administrators to bypass" is off, and deployment branches are limited to `main`. It holds the variable `DATABRICKS_CLIENT_ID` and the secret `DATABRICKS_CLIENT_SECRET`.
 
-| Step | Who | Notes |
-|---|---|---|
-| Create the service principal: `databricks service-principals create --display-name dsci-pipelines` | workspace admin | Five people are in `admins`, Tristan among them. |
-| Grant it `CAN_USE` on the policy **Job Compute (single node)** `0017962FF5D1E3B9` | workspace admin | Today only `adm.hker1` and `admins` have it. |
-| Check it can read the `dsci` secret scope | pilot | The scope gives the `users` group `MANAGE` and service principals join `users`, so this should already work, both for the policy's `{{secrets/dsci/...}}` values and for `dbutils.secrets.get` in tasks. Confirm on the pilot run. |
-| Create an OAuth secret: `databricks service-principal-secrets-proxy create <id>` and store it as the two org secrets | workspace admin + GitHub org admin | Tristan is not an OCHA-DAP org admin. The secret has a fixed lifetime: record the expiry next to the other token expiries and rotate it. |
-| Git access for **private** repos | to decide | Jobs clone their code through `git_source` as `run_as`. For public repos this should need no Git credential (confirm on the pilot). The private `ds-aa-moz-cyclones-monitoring` needs one, created as the service principal with `databricks git-credentials create`. Whose GitHub token goes in it is open: a personal token brings back the one-person dependency for that repo. |
-| Leave `databricks-service-principal` alone | — | A second service principal already in the workspace, of unknown origin, in a group Databricks created on 2026-08-05. Find out who made it before reusing or deleting it. |
+**Why an environment secret and not an organization secret.** [Anyone with write access to a repo has read access to its secrets](https://docs.github.com/en/actions/reference/security/secure-use), so an organization secret would let a workflow on any branch deploy without approval. An environment secret is given to a job only after the approval.
+
+## Service principal and secrets
+
+- **`dsci-pipelines` is a Databricks-managed service principal.** The workspace has no Unity Catalog metastore, so a workspace admin can create it. No Entra ID app registration is needed. It is not a workspace admin.
+- **Production write credentials have their own secret scope, `dsci-prod`**, which only the service principal and the data engineer can read. Databricks sets access per scope, not per secret. The shared `dsci` scope is read-only for everyone except the data engineer.
+- **A new compute policy for production**, a copy of Job Compute (single node) that reads from `dsci-prod`, usable by the service principal only. Job Compute (single node) is the policy for dev runs, open to the `dsci` group.
+- **Narrow service principals stay as they are.** `fji-fms-relay` and `ds-aa-tracking-publish` are used only to start specific jobs. Keep their grants when moving those jobs.
+
+## Setting it up
+
+| Step | Who |
+|---|---|
+| Create the service principal: `databricks service-principals create --display-name dsci-pipelines` | data engineer |
+| Create the `dsci-prod` scope and the production policy, and give the service principal access to both. During the move it can also use Job Compute (single node). | data engineer |
+| Create its OAuth secret (`databricks service-principal-secrets-proxy create <id>`), store it with the client ID in each repo's `production` environment, and record the expiry date | data engineer, with admin on the repo |
+| Decide the Git credential for private repos (`ds-aa-moz-cyclones-monitoring`, `ds-cerf-food-security`). Jobs clone their code as `run_as`. A personal token would bring back the dependency on one person. | to decide |
+| Find out who made the existing `databricks-service-principal` before reusing or deleting it | data engineer |
 
 ## Moving a bundle
 
-1. **PR in the repo:** the `prod` target above, the `dsci` grant if missing, plus the deploy workflow.
-2. **Bind the existing jobs before the first deploy.** Changing `root_path` starts an empty deployment state. Without a bind, the first deploy **creates a second copy of every job**. For each job, as the service principal: `databricks bundle deployment bind <resource_key> <job_id> -t prod`. Then `bundle plan -t prod` must show only updates, no creates.
-3. **Merge.** The workflow deploys. Start one run by hand and check the cluster starts, the code is cloned, secrets resolve and the output lands.
+1. **PR in the repo:** the targets, policy variable and permissions above, and the release workflow.
+2. **Make the service principal the owner of each existing job.** Only a workspace admin can change a job owner.
+3. **Bind the existing jobs before the first deploy.** A new `root_path` starts with an empty deployment state, and without a bind the first deploy **creates a second copy of every job**. The data engineer signs in as the service principal and runs, for each job, `databricks bundle deployment bind <resource_key> <job_id> -t prod --var git_commit=<commit>`. Then `databricks bundle plan -t prod --var git_commit=<commit>` must show updates only, no creates.
+4. **Release and approve.** Start one run and check that the cluster starts, the approved commit is cloned, secrets resolve and the output lands.
+5. **Delete the old bundle folder** in the previous deployer's workspace folder, so nobody deploys from it.
 
-**Pilot: ds-population-mirror.** A public repo with one Python task, writing the dev database idempotently, so a test run is harmless. Then the other bundles in the order of [databricks.md → Moving jobs to the single-node policy](databricks.md).
+**Pilot: `ds-population-mirror`.** A public repo with one job that writes the dev database, so a test run is harmless. Also check there that a person with `CAN_MANAGE_RUN` can read the full run log and cannot edit the job. Then repeat with one job that writes production data before moving the rest. Personal workspace admin rights are removed last, after every job has moved.
 
 ## Jobs that need extra care
 
-- **Pipeline Status Refresh** (`ds-pipelines-status`) lists every job through the Jobs API as its `run_as`. A service principal sees only the jobs it has permission to view, so the UI-managed raster jobs and any job without a `dsci` grant would silently drop off the dashboard. Options: keep this one job running as a person (recommended for now, written down as the exception); grant the service principal `CAN_VIEW` on each job (drifts); or add it to `admins` (too broad for an identity that already holds every `dsci` secret).
-- **ds-storms-pipeline starts other jobs** (Cuba Hurricane Forecast Monitor, HTI Hurricane Monitoring) through the Jobs API in `databricks/trigger_job.py`. The service principal needs `CAN_MANAGE_RUN` on them. That comes with owning them; grant it explicitly while either is still owned by a person.
-- **The Cuba monitors** run as and are owned by `adm.zarno1`, and Zack deploys them. Move them with him.
-- **UI-managed raster jobs** (`ds-raster-pipelines`: Run ERA5, IMERG, SEAS5, FloodScan and the Raster Stats jobs they trigger) have no bundle. Either set their `run_as` with `databricks jobs update`, or bring them into a bundle first.
+- **Unscheduled jobs in production bundles**, such as the Fiji, Vanuatu and Cuba forecast monitors, move with their bundle.
+- **Pipeline Status Refresh** (`ds-pipelines-status`) and the token behind [pipeline-registry.md](pipeline-registry.md) list every job through the API and see only the jobs their identity can view. Move them last, when the service principal owns all production jobs.
+- **ds-storms-pipeline starts other jobs** (Cuba Hurricane Forecast Monitor, HTI Hurricane Monitoring) through `databricks/trigger_job.py`. The service principal needs `CAN_MANAGE_RUN` on them until it owns them.
+- **Jobs that run from a feature branch** have to be merged first, because releases come from `main` only.
+- **Raster jobs without a bundle** (`ds-raster-pipelines`: Run ERA5, IMERG, SEAS5, FloodScan, and the Raster Stats jobs they start). Bring them into a bundle, or they stay outside the approval step.
 
 ## Decisions for the team
 
-1. **One service principal for all prod jobs**, or one per repo? Recommended: one. Every prod job already gets the same `dsci` secrets through the policy, so separate identities would not narrow what a leaked credential can reach.
-2. **Deploy from GitHub Actions on merge**, or share the service principal's credentials for local deploys? Recommended: Actions. Shared local credentials are harder to rotate and bring back "who deployed from where".
-3. **Hand deploys to prod.** Workspace admins cannot be stopped technically. Proposed rule: never deploy prod by hand; use the workflow's manual trigger.
-4. **Who sets and rotates the org secrets** (needs an OCHA-DAP org admin).
-5. **Git credential for private repos** (see the setup table).
-6. **The Pipeline Status Refresh exception.**
+1. **Approval step.** Recommended: approve each release, as above. Alternatives: the data engineer approves pull requests that touch pipeline files (CODEOWNERS), which adds no step but needs a complete file list in every repo; or approves every pull request to `main`, which also holds up analysis and website changes.
+2. **Backup approver.** One named person. Without one, nothing can be released while the data engineer is away, and nobody can approve the data engineer's own pipelines.
+3. **Who keeps workspace admin rights.** Recommended: the data engineer, plus the TSS administrators.
+4. **One service principal for all production jobs**, or one per repo. Recommended: one. All production jobs need the same credentials, so separate identities would not limit much.
+5. **Git credential for private repos.**
 
 ## Alternatives considered
 
-- **Keep personal accounts, but one person always deploys.** Stops ownership moving, but all prod jobs still depend on that person's account.
-- **Accept the moving owner label.** It is mostly cosmetic with `dsci CAN_MANAGE`, but leaves the `run_as` risk and the personal `root_path` folders as they are.
+- **Keep personal accounts, but one person always deploys.** Stops ownership moving, but all production jobs still depend on that person's account.
+- **Deploy on every merge to `main`** (the October version of this page). Fewer steps, but the only control is the pull request review.
 - **An Entra ID–managed service principal.** Needs an app registration in the UN tenant through OICT. Not needed for anything on this page.
-- **GitHub OIDC federation instead of an OAuth secret.** No stored secret at all, but it needs a federation policy at the Databricks account level (account admin). A possible later improvement.
+- **GitHub OIDC federation instead of an OAuth secret.** No stored secret, but the federation policy has to be created by a Databricks account admin. A possible later improvement.
