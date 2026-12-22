@@ -64,6 +64,9 @@ To go back, revert on `main` and release again. One-off production work, such as
 variables:
   policy_id:
     description: Compute policy, set per target.
+  git_branch:
+    description: Branch a dev copy runs. Override it to test a branch before merging.
+    default: main
   git_commit:
     description: Commit to release. Set by the release workflow.
 
@@ -96,7 +99,7 @@ targets:
           git_source:
             git_provider: gitHub
             git_url: https://github.com/OCHA-DAP/<repo>.git
-            git_branch: main
+            git_branch: ${var.git_branch}
 
   prod:
     mode: production
@@ -166,7 +169,7 @@ jobs:
       - run: databricks bundle deploy -t prod
 ```
 
-This workflow has not been run. The pilot tests it. It always releases the commit it was started on, so the approved comparison also covers changes to the workflow file. A request that is waiting for approval probably blocks later ones, so reject requests that are no longer needed.
+This workflow has not been run. The pilot tests it. It always releases the commit it was started on, so the approved comparison also covers changes to the workflow file. A request that is waiting for approval probably blocks later ones, so reject requests that are no longer needed. The pilot also checks whether someone with write access can add a false deployment record through the GitHub API. If so, the approver compares with the job's current commit in Databricks.
 
 **GitHub `production` environment, in each pipeline repo:** required reviewers are the data engineer and the backup, "prevent self-review" is on, "allow administrators to bypass" is off, and deployment branches are limited to `main`. It holds the variable `DATABRICKS_CLIENT_ID` and the secret `DATABRICKS_CLIENT_SECRET`.
 
@@ -202,7 +205,7 @@ This workflow has not been run. The pilot tests it. It always releases the commi
 ## Jobs that need extra care
 
 - **Unscheduled jobs in production bundles**, such as the Fiji, Vanuatu and Cuba forecast monitors, move with their bundle.
-- **Pipeline Status Refresh** (`ds-pipelines-status`) and the token behind [pipeline-registry.md](pipeline-registry.md) list every job through the API and see only the jobs their identity can view. Move them last, when the service principal owns all production jobs.
+- **Pipeline Status Refresh** (`ds-pipelines-status`) and the token behind [pipeline-registry.md](pipeline-registry.md) list every job through the API and see only the jobs their identity can view. Move them when the service principal owns all production jobs, and before the token owner's admin rights are removed: a person's tokens [stop working](https://learn.microsoft.com/en-us/azure/databricks/security/auth/api-access-permissions) when they lose the right to use tokens.
 - **ds-storms-pipeline starts other jobs** (Cuba Hurricane Forecast Monitor, HTI Hurricane Monitoring) through `databricks/trigger_job.py`. The service principal needs `CAN_MANAGE_RUN` on them until it owns them.
 - **Jobs that run from a feature branch** have to be merged first, because releases come from `main` only.
 - **Raster jobs without a bundle** (`ds-raster-pipelines`: Run ERA5, IMERG, SEAS5, FloodScan, and the Raster Stats jobs they start). Bring them into a bundle, or they stay outside the approval step.
