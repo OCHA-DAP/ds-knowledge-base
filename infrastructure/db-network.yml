@@ -355,7 +355,7 @@ extra_nodes:
 # Text for the Notes dialog.
 notes:
   context: "This map shows who reads and writes each database. The servers' network configuration and the September 2026 incident are documented in the internal KB (ds-knowledge-base-internal: infrastructure/db-network-access.md, incidents/). Pages that still declare dev-stage reads are listed under Unreviewed below until they are re-synced."
-  money: "Each framework row shows the last pre-arranged CERF envelope recorded on a non-retired version of that framework; the row's detail says which version it comes from and whether the latest version records an envelope at all. Several 2026 versions do not yet, so the figures are an order of magnitude, not an audited total."
-  not_affected: "Frameworks whose live monitoring never opens a database connection: Kenya drought, Somalia floods, Fiji storms, Mozambique cholera, Myanmar cyclones, Bangladesh cyclone. Also the Nigeria gauge pilot, AFRO cholera, ROSEA thresholds, ACLED and GFM flood pipelines."
+  money: "Each framework row shows the pre-arranged funding in place now, all OCHA-managed funds, as the AA tracker counts it (its prearranged_usd; the row's detail gives the CERF part and the version it comes from). It is a stock: never add it across years or to money released. The tracker is the authoritative record (D125); the KB's frameworks/ pages are frozen design write-ups and are not read for status or money."
+  not_affected: "Pipelines with no database path: the Nigeria gauge pilot, AFRO cholera, ROSEA thresholds, ACLED and GFM flood pipelines."
   mitigations:
     - "Recorded in the internal KB (ds-knowledge-base-internal: infrastructure/db-network-access.md)."

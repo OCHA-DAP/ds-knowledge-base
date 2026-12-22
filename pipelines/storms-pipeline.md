@@ -21,9 +21,10 @@ inputs:
 outputs:   # Postgres `storms` schema, EPSG:4326 (~25 tables)
   - "storms.ibtracs_storms, storms.ibtracs_tracks_geo, storms.ibtracs_wind_buffers, storms.ibtracs_wind_exposure"
   - "storms.nhc_storms, storms.nhc_tracks_geo"
-  - "storms.nhc_tracks_{fcast,obsv,fcastonly}_buffers + _exposure"
+  - "storms.nhc_tracks_fcast_buffers, storms.nhc_tracks_fcast_exposure, storms.nhc_tracks_obsv_buffers, storms.nhc_tracks_obsv_exposure, storms.nhc_tracks_fcastonly_buffers, storms.nhc_tracks_fcastonly_exposure"
   - "storms.nhc_wsp_polygon_{raw,matched}, storms.nhc_wsp_fcastonly_polygon, storms.nhc_wsp_exposure, storms.nhc_wsp_fcastonly_exposure"
   - "storms.ecmwf_storms, storms.ecmwf_tracks_geo"
+  - "storms.mfr_storms, storms.mfr_forecasts, storms.mfr_tracks_geo, storms.mfr_files, storms.mfr_tracks_*, storms.mfr_processing_completion, storms.swio_hist_wind_* (MFR Ingest job, RSMC La Réunion)"
   - "storms.gdacs_exposure, storms.adam_exposure (+ *_fm_lookup crosswalks)"
   - "storms.storm_id_lookup (cross-source identity: gdacs_eventid <-> atcf_id), storms.admin_population (WorldPop denominator, static)"
   - "storms.fms_storms, storms.fms_forecasts, storms.fms_tracks_geo (RSMC Nadi forecast tracks; written by src/pipelines/fms.py inside the pa-aa-fji-storms job, not by this bundle) + raw CSVs in the storm container, fms/raw/"

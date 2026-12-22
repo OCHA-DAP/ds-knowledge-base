@@ -267,6 +267,9 @@ def collect_databricks(personal_ids: set) -> list[dict]:
             "data_mode": data_mode(s), "compute": compute_of(s, personal_ids),
             "writes": tags.get("output_schema") or tags.get("output_blob"),
             "in_status_dashboard": tags.get("databricks") == "job",
+            # the job-tag convention (infrastructure/databricks.md → Job tags), for joining a job to its KB page
+            "kb": tags.get("kb"), "type": tags.get("type"), "hazard": tags.get("hazard"),
+            "output_schema": tags.get("output_schema"),
             "note": DBX_NOTES.get(str(j["job_id"]), ""),
         }
         e.update(last_run_dbx(j["job_id"]))   # last-run for every job (prod, dev, trigger/manual)
