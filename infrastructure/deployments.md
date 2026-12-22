@@ -162,7 +162,7 @@ Books published from a laptop via `quarto publish` to a **personal Netlify / Qua
 | site | repo | platform | kind | url | KB page |
 |---|---|---|---|---|---|
 | Afghanistan drought analysis book | `ds-aa-afg-drought` | Netlify (+ Quarto Pub mirror) | Quarto book | https://drought-aa-afghanistan.netlify.app | [frameworks/afg-drought/2026-04-04](../frameworks/afg-drought/2026-04-04.md) |
-| Syria drought analysis book | `ds-aa-syr-drought` | Netlify | Quarto book | https://book-aa-syria-drought.netlify.app | [analysis/syr-drought](../analysis/syr-drought.md) |
+| Syria drought analysis book (2025, archived) | `ds-aa-syr-drought` | Netlify | Quarto book | https://book-aa-syria-drought.netlify.app | [analysis/syr-drought](../analysis/syr-drought.md) |
 | Cuba hurricanes analysis book | `ds-aa-cub-hurricanes` | Netlify | Quarto book | https://ds-aa-cuba-hurricanes-analysis.netlify.app | [frameworks/cub-hurricanes/2026-06-17](../frameworks/cub-hurricanes/2026-06-17.md) |
 | Global Flood Monitoring (GFM) book | `ds-flood-gfm` | Netlify | Quarto book | https://ds-global-flood-monitoring.netlify.app | [pipelines/flood-gfm](../pipelines/flood-gfm.md) |
 | Cholera PDF-scraper (LLM extraction) book | `ds-cholera-pdf-scraper` | Netlify | Quarto book | https://llm-data-sraping.netlify.app | [pipelines/cholera-pdf-scraper](../pipelines/cholera-pdf-scraper.md) |
