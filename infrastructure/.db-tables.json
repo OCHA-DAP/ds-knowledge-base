@@ -75,7 +75,7 @@
 },
 "app.floodscan_exposure": {
 "rows": 22902510,
-"bytes": 2418810880,
+"bytes": 2418966528,
 "columns": [
 "iso3",
 "adm_level",
@@ -85,7 +85,7 @@
 ]
 },
 "app.floodscan_exposure_regions": {
-"rows": 31701,
+"rows": 31704,
 "bytes": 6922240,
 "columns": [
 "iso3",
@@ -184,7 +184,7 @@
 },
 "public.floodscan": {
 "rows": 151302432,
-"bytes": 22391029760,
+"bytes": 22391095296,
 "columns": [
 "iso3",
 "pcode",
@@ -202,7 +202,7 @@
 },
 "public.imerg": {
 "rows": 76862448,
-"bytes": 11884208128,
+"bytes": 11885158400,
 "columns": [
 "iso3",
 "pcode",
@@ -460,7 +460,7 @@
 },
 "storms.fms_tracks_fcast_buffers": {
 "rows": 309,
-"bytes": 7299072,
+"bytes": 7380992,
 "columns": [
 "disturbance_id",
 "issued_time",
@@ -483,7 +483,7 @@
 },
 "storms.fms_tracks_fcastonly_buffers": {
 "rows": 309,
-"bytes": 7143424,
+"bytes": 7225344,
 "columns": [
 "disturbance_id",
 "issued_time",
@@ -506,7 +506,7 @@
 },
 "storms.fms_tracks_geo": {
 "rows": 2181,
-"bytes": 1146880,
+"bytes": 1171456,
 "columns": [
 "disturbance_id",
 "provider",
@@ -539,7 +539,7 @@
 },
 "storms.fms_tracks_obsv_buffers": {
 "rows": 309,
-"bytes": 4833280,
+"bytes": 4857856,
 "columns": [
 "disturbance_id",
 "valid_time",
@@ -562,7 +562,7 @@
 },
 "storms.fms_tracks_scenario_envelope": {
 "rows": 318,
-"bytes": 24535040,
+"bytes": 24887296,
 "columns": [
 "disturbance_id",
 "issued_time",
@@ -573,7 +573,7 @@
 },
 "storms.fms_tracks_scenario_exposure": {
 "rows": 7156,
-"bytes": 1302528,
+"bytes": 1310720,
 "columns": [
 "disturbance_id",
 "issued_time",
@@ -700,7 +700,7 @@
 ]
 },
 "storms.mfr_files": {
-"rows": 6759,
+"rows": 6760,
 "bytes": 6840320,
 "columns": [
 "source",
@@ -720,7 +720,7 @@
 ]
 },
 "storms.mfr_forecasts": {
-"rows": 3772,
+"rows": 4039,
 "bytes": 5070848,
 "columns": [
 "disturbance_id",
@@ -814,7 +814,7 @@
 },
 "storms.mfr_tracks_geo": {
 "rows": 60791,
-"bytes": 36347904,
+"bytes": 36397056,
 "columns": [
 "disturbance_id",
 "provider",
@@ -1103,7 +1103,7 @@
 },
 "storms.swio_hist_wind_buffers": {
 "rows": 1266,
-"bytes": 76996608,
+"bytes": 76529664,
 "columns": [
 "disturbance_id",
 "storm_id",
