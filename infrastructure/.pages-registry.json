@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-22 06:56 UTC",
+  "generated": "2026-12-23 06:56 UTC",
   "sites": [
     {
       "repo": "ds-aa-bfa-drought",
@@ -327,6 +327,23 @@
         "https://ocha-dap.github.io/ds-aa-som-floods/activation-timing/",
         "https://ocha-dap.github.io/ds-aa-som-floods/explorer/"
       ],
+      "ignored": null
+    },
+    {
+      "repo": "ds-aa-syr-drought",
+      "name": "ds-aa-syr-drought",
+      "visibility": "public",
+      "public": true,
+      "archived": false,
+      "url": "https://ocha-dap.github.io/ds-aa-syr-drought/",
+      "final_url": "https://ocha-dap.github.io/ds-aa-syr-drought/",
+      "http": 200,
+      "probed": true,
+      "title": "CERF response to past droughts in Syria",
+      "build": "workflow",
+      "branch": "main",
+      "path": "/",
+      "children": [],
       "ignored": null
     },
     {
@@ -1067,7 +1084,7 @@
       "raw": "https://book-aa-syria-drought.netlify.app/",
       "declared_by": "analysis/syr-drought.md",
       "kind": "book",
-      "title": "Syria drought analysis book (Quarto, Netlify; site id 6448b267-03d9-4a23-bded-631925132d09)",
+      "title": "Syria drought analysis book, 2025 (archived)",
       "auto": false,
       "access": "public",
       "status": "live",
@@ -2746,6 +2763,23 @@
       "site": "https://ocha-dap.github.io/ds-aa-som-floods/",
       "http": 200,
       "live_title": "The multi-source trigger mechanism — Somalia Riverine Flood Trigger",
+      "probed": true
+    },
+    {
+      "url": "https://ocha-dap.github.io/ds-aa-syr-drought/",
+      "raw": "https://ocha-dap.github.io/ds-aa-syr-drought/",
+      "declared_by": "analysis/syr-drought.md",
+      "kind": "report",
+      "title": "CERF response to past droughts in Syria (draft for feedback)",
+      "auto": false,
+      "access": "public",
+      "status": "live",
+      "origin": "team",
+      "discovered": true,
+      "repo": "ds-aa-syr-drought",
+      "site": "https://ocha-dap.github.io/ds-aa-syr-drought/",
+      "http": 200,
+      "live_title": "CERF response to past droughts in Syria",
       "probed": true
     },
     {
