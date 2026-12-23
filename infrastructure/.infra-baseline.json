@@ -204,7 +204,7 @@
       "state": "Running"
     }
   },
-  "generated": "2026-12-22 12:45 UTC",
+  "generated": "2026-12-23 12:52 UTC",
   "pipelines": {
     "dbx:1002058609590918": {
       "category": "prod",
@@ -232,6 +232,15 @@
       "name": "GloFAS Reanalysis Downloader",
       "paused": false,
       "repo": null
+    },
+    "dbx:1047719694298847": {
+      "category": "prod",
+      "compute": "job-compute-single-node",
+      "cron": "0 0 5 * * ?",
+      "data_mode": null,
+      "name": "AIT Toolkit deploy",
+      "paused": true,
+      "repo": "OCHA-DAP/ds-ait-support"
     },
     "dbx:1052060641730639": {
       "category": "trigger/manual",
@@ -700,6 +709,15 @@
       "name": "[dev adm_zarno1] Flood Fusion Daily",
       "paused": true,
       "repo": null
+    },
+    "dbx:729067517912785": {
+      "category": "dev",
+      "compute": "personal:1007-170954-mts15n0b",
+      "cron": "0 0 5 * * ?",
+      "data_mode": null,
+      "name": "[dev adm_hker1] AIT Toolkit deploy",
+      "paused": true,
+      "repo": "OCHA-DAP/ds-ait-support"
     },
     "dbx:73371821708038": {
       "category": "trigger/manual",
