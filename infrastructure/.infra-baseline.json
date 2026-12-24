@@ -204,7 +204,7 @@
       "state": "Running"
     }
   },
-  "generated": "2026-12-23 12:52 UTC",
+  "generated": "2026-12-24 12:45 UTC",
   "pipelines": {
     "dbx:1002058609590918": {
       "category": "prod",
@@ -439,6 +439,15 @@
       "name": "IPC Mirror",
       "paused": false,
       "repo": "OCHA-DAP/ds-ipc-mirror"
+    },
+    "dbx:355886199219330": {
+      "category": "trigger/manual",
+      "compute": "job-compute-single-node",
+      "cron": null,
+      "data_mode": "prod",
+      "name": "Raster Stats SEAS5 T2M",
+      "paused": false,
+      "repo": "OCHA-DAP/ds-raster-stats"
     },
     "dbx:378197983224912": {
       "category": "dev",
