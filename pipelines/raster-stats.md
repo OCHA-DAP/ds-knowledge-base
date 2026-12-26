@@ -16,7 +16,7 @@ inputs:
   - "blob: imb0chd0{dev|prod} raster container — seas5/monthly/processed/precip_em_i* (per-issued/leadtime COG)"
   - "blob: imb0chd0{dev|prod} raster container — era5/monthly/processed/precip_reanalysis_v* (monthly COG)"
   - "blob: imb0chd0{dev|prod} raster container — imerg/daily/late/v7/processed/imerg-daily-late-* (daily COG)"
-  - "blob: imb0chd0{dev|prod} raster container — floodscan/daily/v5/processed/aer_area_300s_* (daily COG, SFED+MFED bands)"
+  - "blob: imb0chd0{dev|prod} raster container — floodscan/daily/v5/processed/global/aer_area_300s_* (daily COG, SFED+MFED bands; global mosaic since ds-raster-stats#48)"
   - "blob: imb0chd0{dev|prod} polygon container — {iso3}_shp.zip (COD admin boundaries, cached from Fieldmaps by the manual helpers/load_polygons.py script)"
   - "DB table: public.iso3 (rasterstats DB — country list with max_adm_level, has_active_hrp, per-dataset coverage flags)"
   - "https://data.fieldmaps.io/cod.csv (COD metadata, only for --update-metadata)"
@@ -49,11 +49,11 @@ surfaces:
   - {url: "https://ocha-dap.github.io/ds-raster-stats/method-change/", kind: report, title: "Method-change value comparison (exactextract vs legacy, all 4 datasets)"}
 source_repo: ocha-dap/ds-raster-stats
 source_branch: main
-source_sha: "b8d7f47"
+source_sha: "385e1a7"
 code_ref:
   - "run_raster_stats.py — entrypoint (CLI dispatch, --update-metadata branch, multiprocessing.Pool over date chunks)"
   - "src/utils/inputs.py — CLI args (dataset, --mode, --test, --update-stats, --backfill, --update-metadata, --chunksize)"
-  - "src/config/{seas5,era5,imerg,floodscan}.yml — per-dataset blob prefix, start_date, frequency, forecast flag, extra_dims, coverage"
+  - "src/config/{seas5,era5,imerg,floodscan}.yml — per-dataset blob prefix, start_date, frequency, forecast flag, extra_dims, optional coverage list (none set since #48 removed FloodScan's)"
   - "src/config/settings.py — DATABASES dict (local sqlite / dev / prod), config_pipeline(), date-chunk generation"
   - "src/utils/cloud_utils.py — get_container_client / get_cog_url (raw azure-storage-blob)"
   - "src/utils/cog_utils.py — stack_cogs: list blob, stream COGs via rioxarray, combine into xarray Dataset"
@@ -79,12 +79,14 @@ extra:
 discrepancies:
   - "[resolved] The previous version of this page (sha 5fe23b4) carried an unresolved 'attribution conflict': it listed the ds-raster-pipelines 'Run {ERA5,SEAS5,IMERG,FloodScan}' job_ids as if they were THIS pipeline's own scheduled jobs. infrastructure/pipeline-registry.md now correctly attributes 4 separate 'Raster Stats {ERA5,SEAS5,IMERG,FLOODSCAN}' job_ids to OCHA-DAP/ds-raster-stats, chained downstream of the Run * jobs — see Jobs & schedule."
   - "[conflict] pipeline-registry.md's `writes` column attributes public.era5/floodscan/imerg/seas5 to the ds-raster-pipelines 'Run *' jobs (this repo's output tables), while the 'Raster Stats *' jobs it attributes to this repo show `writes: —`. That's almost certainly a registry-generator heuristic (matching by dataset-name pattern on the upstream job in the chain) rather than reality — per the code, this repo's jobs are what actually upsert those tables. Flagged for the registry generator, not actioned here."
-  - "[gap] A fifth job, 'Raster Stats CHIRPS' (dbx:563923219561241), is attributed to this repo in pipeline-registry.md and is currently FAILING. Current main has no chirps.yml config and no CHIRPS reference anywhere in the codebase (inputs.py's CLI choices are seas5/era5/imerg/floodscan only) — this job cannot succeed against this checkout. Needs human confirmation of what ref/branch it actually runs, or whether it should be retired."
+  - "[gap] A fifth job, 'Raster Stats CHIRPS' (dbx:563923219561241), is attributed to this repo in pipeline-registry.md (manual, dev slot, last run ~772h ago, OK at the 2026-12-05 refresh). Current main has no chirps.yml config and no CHIRPS reference anywhere in the codebase (inputs.py's CLI choices are seas5/era5/imerg/floodscan only) — this checkout cannot run a CHIRPS dataset. Needs human confirmation of what ref/branch it actually runs, or whether it should be retired. The registry's OK status therefore means it ran some other ref/branch or code, not this checkout."
   - "[resolved] ds-raster-stats#51 (merged 2026-09-25): settings.py host from DSCI_AZ_DB_*_HOST instead of the hard-coded FQDN (FQDN only as a fallback default), so the four Raster Stats jobs use the private endpoint after public access went off (2026-09-30)."
   - "[resolved] The prior page flagged the README as documenting pre-rename env vars. README's Development Setup .env example now uses the correct current names (DSCI_AZ_BLOB_*_SAS, DSCI_AZ_DB_*_{UID,PW}_WRITE, DSCI_AZ_DB_*_HOST) — the OLD names (DSCI_AZ_SAS_DEV/PROD, AZURE_DB_PW_DEV/PROD) only survive inside the exploration/*.md notebooks (admin_lookup.md, validate_outputs.md), which are demonstrative/one-off and not part of the production path."
+  - "[note] Registry (2026-12-05) lists the four Raster Stats ERA5/SEAS5/IMERG/FLOODSCAN jobs as schedule 'manual', prod, no cron of their own; chaining from the Run * jobs is per README. FLOODSCAN has no health marker. FloodScan prefix is now global/ (#48); confirmed the ds-raster-pipelines producer (src/pipelines/floodscan_pipeline.py @ ed1f7ae) saves merged COGs with folder='global'."
+  - "[gap] ds-raster-stats#48 also deleted floodscan.yml's Africa-only `coverage:` list. load_coverage() (src/utils/iso3_utils.py) now finds no coverage for ANY dataset, but process_chunk (run_raster_stats.py) still skips a country when public.iso3 has a `floodscan` column and that row is false. Until --update-metadata is re-run, the FloodScan job keeps computing stats for the old Africa list only, despite the global COGs; whether a metadata refresh has happened is not visible from the repo."
   - "[gap] Per-iso3 errors are caught and logged to public.qa; the run still exits 0, so missing-country stats are invisible unless you query public.qa. SEAS5/FloodScan all-NaN leadtime/band+date combos are silently skipped with NO qa entry."
 visibility: internal
-last_synced: "2026-10-08"
+last_synced: "2026-12-05"
 ---
 
 # Raster Statistics Pipeline
@@ -105,11 +107,11 @@ Five Databricks jobs in workspace `adb-6009046713167663`, all attributed to **th
 | Raster Stats SEAS5 | `184508905416553` | chained after `ds-raster-pipelines`' **Run SEAS5** job (monthly) | live |
 | Raster Stats IMERG | `809803033083959` | chained after `ds-raster-pipelines`' **Run IMERG** job (daily) | live |
 | Raster Stats FLOODSCAN | `957783975148658` | chained after `ds-raster-pipelines`' **Run FloodScan** job (daily) | live |
-| Raster Stats CHIRPS | `563923219561241` | manual/on-demand | live (currently **FAILING**, see discrepancies) |
+| Raster Stats CHIRPS | `563923219561241` | manual/on-demand | live, manual, **dev slot** (registry: last run ~772h ago, 🟢 OK — but the code has no CHIRPS support; see failure modes) |
 
 The registry shows these four ERA5/SEAS5/IMERG/FLOODSCAN jobs' own schedule as `manual` because they have no top-level cron — the README confirms they're **triggered as downstream tasks chained from the corresponding `Run *` COG-production job in [`ds-raster-pipelines`](raster-pipelines.md)**, not run independently. The separate `Run *` job_ids (`954457722530604`/`792911256578092`/`666239885322861`/`710204563973283`) belong to `ds-raster-pipelines` and produce the input COGs this pipeline consumes — they are **not** this pipeline's own jobs (the previous version of this page conflated the two).
 
-This checkout is `main` @ `b8d7f47`. No deployment manifest ships in the repo (no `databricks.yml`/DAB bundle, no scheduled GHA — see `extra.no_deploy_manifest`); the five jobs above are registered directly in the workspace.
+This checkout is `main` @ `385e1a7` (adds #48 global FloodScan prefix on top of #51 DB-host-from-env). No deployment manifest ships in the repo (no `databricks.yml`/DAB bundle, no scheduled GHA — see `extra.no_deploy_manifest`); the five jobs above are registered directly in the workspace.
 
 ## Inputs
 
@@ -118,11 +120,11 @@ This checkout is `main` @ `b8d7f47`. No deployment manifest ships in the repo (n
 - `seas5/monthly/processed/precip_em_i*` — SEAS5 monthly precip ensemble mean (forecast; per issued-date + leadtime)
 - `era5/monthly/processed/precip_reanalysis_v*` — ERA5 monthly precip reanalysis
 - `imerg/daily/late/v7/processed/imerg-daily-late-*` — IMERG daily late-run precip
-- `floodscan/daily/v5/processed/aer_area_300s_*` — FloodScan daily flood fraction (SFED + MFED bands)
+- `floodscan/daily/v5/processed/global/aer_area_300s_*` — FloodScan daily flood fraction (SFED + MFED bands); the `global/` sub-prefix came with ds-raster-stats#48 (global FloodScan), previously `.../processed/aer_area_300s_`
 
 **Boundaries:** `{iso3}_shp.zip` per country in the `polygon` blob container (COD admin shapefiles), populated by the manual `helpers/load_polygons.py` script (see Admin boundary reference below).
 
-**Database:** `public.iso3` in the rasterstats DB — `iso3`, `has_active_hrp`, `max_adm_level`, `stats_last_updated`, `shp_url`, and per-dataset coverage flags (e.g. `floodscan`).
+**Database:** `public.iso3` in the rasterstats DB — `iso3`, `has_active_hrp`, `max_adm_level`, `stats_last_updated`, `shp_url`, and per-dataset coverage flags (e.g. `floodscan`). The FloodScan job skips any country whose `floodscan` flag is false. Since #48 removed the config coverage list, the flag reflects the last `--update-metadata` run, not the current global COGs (see discrepancies).
 
 The `--update-metadata` path additionally pulls `https://data.fieldmaps.io/cod.csv` and reads local `data/humanitarian-response-plans.csv` + `data/global-pcodes.csv`.
 
@@ -196,7 +198,7 @@ No blob outputs. No email outputs.
 
 **`No COGs found to process for dates: ...`** — blob listing returned nothing for the resolved date range. Check: (a) the `blob_prefix` in `src/config/{dataset}.yml` still matches blob layout; (b) the upstream [raster-pipelines](raster-pipelines.md) COG producer actually ran (a missed COG run starves this job, since the Raster Stats * job is chained after it); (c) the SAS token (`DSCI_AZ_BLOB_*_SAS*`) hasn't expired. `stack_cogs` also logs a warning when `len(cogs) != len(dates)` but proceeds.
 
-**"Raster Stats CHIRPS" job is failing** — `infrastructure/pipeline-registry.md` shows `dbx:563923219561241` ("Raster Stats CHIRPS") attributed to this repo and currently `FAILING`. The current `main` checkout has **no `chirps.yml` config and no `chirps` reference anywhere in the repo** (`src/utils/inputs.py`'s CLI `choices` is `seas5|era5|imerg|floodscan` only) — this job cannot succeed against this checkout. Either the job targets a stale/different ref, or CHIRPS support was removed/never merged; needs human confirmation in the workspace before deciding whether to fix, repoint, or retire the job.
+**"Raster Stats CHIRPS" job — stale/dev-only** — `infrastructure/pipeline-registry.md` shows `dbx:563923219561241` ("Raster Stats CHIRPS") attributed to this repo and, at the 2026-12-05 registry refresh, shows 🟢 OK but **manual, dev-slot, last run ~772h ago** (earlier it showed FAILING). The current `main` checkout has **no `chirps.yml` config and no `chirps` reference anywhere in the repo** (`src/utils/inputs.py`'s CLI `choices` is `seas5|era5|imerg|floodscan` only) — this checkout's CLI would reject a `chirps` dataset, so the OK run must come from a different ref/branch or code. Either the job targets a stale/different ref, or CHIRPS support was removed/never merged; needs human confirmation in the workspace before deciding whether to fix, repoint, or retire the job.
 
 **Per-country errors silently swallowed** — `process_chunk` catches per-iso3 exceptions, logs to `public.qa`, and continues; the run still exits `0`. If a country's stats are missing, `SELECT * FROM public.qa WHERE iso3 = 'XYZ'`.
 
