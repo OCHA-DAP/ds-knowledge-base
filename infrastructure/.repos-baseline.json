@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-21 07:30 UTC",
+  "generated": "2026-12-28 07:30 UTC",
   "repos": {
     "3w-combine": {
       "archived": false,
@@ -508,7 +508,7 @@
     "ds-aa-syr-drought": {
       "archived": false,
       "created": "2025-06-19",
-      "desc": "",
+      "desc": "Past droughts in Syria, the CERF response, and how early droughts could be seen coming",
       "visibility": "PUBLIC"
     },
     "ds-aa-tcd-drought": {
