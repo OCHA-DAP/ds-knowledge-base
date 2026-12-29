@@ -75,7 +75,7 @@
 },
 "app.floodscan_exposure": {
 "rows": 22902510,
-"bytes": 2419777536,
+"bytes": 2419933184,
 "columns": [
 "iso3",
 "adm_level",
@@ -85,7 +85,7 @@
 ]
 },
 "app.floodscan_exposure_regions": {
-"rows": 31719,
+"rows": 31722,
 "bytes": 6922240,
 "columns": [
 "iso3",
@@ -184,7 +184,7 @@
 },
 "public.floodscan": {
 "rows": 151302432,
-"bytes": 22394019840,
+"bytes": 22394339328,
 "columns": [
 "iso3",
 "pcode",
@@ -202,7 +202,7 @@
 },
 "public.imerg": {
 "rows": 76862448,
-"bytes": 11889999872,
+"bytes": 11890966528,
 "columns": [
 "iso3",
 "pcode",
@@ -639,7 +639,7 @@
 ]
 },
 "storms.ibtracs_storms": {
-"rows": 13853,
+"rows": 13855,
 "bytes": 3112960,
 "columns": [
 "sid",
@@ -653,8 +653,8 @@
 ]
 },
 "storms.ibtracs_tracks_geo": {
-"rows": 239009,
-"bytes": 202563584,
+"rows": 239057,
+"bytes": 202637312,
 "columns": [
 "sid",
 "point_id",
