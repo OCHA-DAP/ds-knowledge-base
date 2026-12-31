@@ -93,6 +93,10 @@ Four Databricks jobs (daily/monthly): pull ERA5, SEAS5, IMERG, and FloodScan fro
 > ARCO-ERA5 hourly data by [heat-exposure](heat-exposure.md), not by these jobs. Every ERA5 route (team blob,
 > ARCO-ERA5, CDS): [ERA5: where to get it](../infrastructure/datasets/era5.md).
 
+> **The GloFAS reanalysis mirror lives in this repo too, on its own page: [glofas-mirror](glofas-mirror.md).**
+> It has its own entry point (`run_glofas_mirror.py`) and its own uv environment, because it writes a Zarr 3
+> store to the `global` container and the jobs here are pinned to Zarr 2.
+
 ## Jobs & schedule
 
 All four pipelines run as Databricks jobs in the `adb-6009046713167663` workspace (this repo has **no `databricks.yml`** — the jobs are configured directly in the workspace UI, so the workspace is the source of truth). Per-job runtime state + the dev/prod model are in the [prod-pipeline registry](../infrastructure/deployments.md#databricks-jobs--prod-pipeline-registry) and [databricks.md](../infrastructure/databricks.md). All four run `--mode prod`. Schedules are Quartz cron strings.
