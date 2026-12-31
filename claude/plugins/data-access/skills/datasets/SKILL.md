@@ -16,6 +16,9 @@ likely an existing access pattern:
   see `pipelines/` and `infrastructure/pipeline-registry.md`. If a pipeline already
   lands it in our blob/DB, read it from there (the `blob-io` skill), not from the
   upstream source.
+- **GloFAS river discharge reanalysis** (daily, every land cell): do not request it
+  from Copernicus. Read the team mirror with `ocha_stratus.glofas`; see
+  `pipelines/glofas-mirror.md`.
 
 ## Rules
 
