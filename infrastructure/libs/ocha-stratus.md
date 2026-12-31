@@ -46,6 +46,10 @@ key_api:
   - cerf.load_cerf_from_blob
   - emdat.load_emdat_from_blob
   - listmonk.send_transactional
+  - glofas.find_cells
+  - glofas.load_cells
+  - glofas.load_reanalysis
+  - glofas.get_reanalysis_coverage
 depends_on: []
 used_by:
   - pipelines/storms-pipeline.md
@@ -174,6 +178,10 @@ in the library (Azure Web App, eastus2).
 | `cerf.load_cerf_from_blob(iso3, stage)` | Load CERF funding allocations from blob (HDX-sourced Parquet) |
 | `emdat.load_emdat_from_blob(iso3, include_historic, stage)` | Load EM-DAT disaster data from blob |
 | `listmonk.send_transactional(to_emails, subject, …)` | Send a transactional email via the team's Listmonk instance |
+| `glofas.find_cells(lat, lon, search_cells, version, stage)` | The GloFAS cell at a point and its neighbours, each with its upstream area — on main, after 0.1.9; see [glofas-mirror](../../pipelines/glofas-mirror.md) |
+| `glofas.load_cells(bbox, min_uparea_km2, version, stage)` | The index of GloFAS land cells in the mirror, filtered by box and upstream area |
+| `glofas.load_reanalysis(cells, start, end, version, stage)` | Daily river discharge for the given cells from the GloFAS reanalysis mirror (needs the `zarr` extra, Python 3.11+) |
+| `glofas.get_reanalysis_coverage(version, stage)` | Which days of the GloFAS reanalysis are loaded in the mirror |
 
 ## Used by
 
