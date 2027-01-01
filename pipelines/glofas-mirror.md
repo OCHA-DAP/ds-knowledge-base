@@ -4,10 +4,10 @@ name: glofas-mirror
 type: dataset-ingest
 status: live
 deployment:
-  platform: manual   # run by hand; the job below is defined on main but not deployed yet
+  platform: databricks-job   # dev-target deployment, no schedule: started by hand
   resource_group: null
   jobs:
-    - { name: "GloFAS Reanalysis Mirror", ref: "databricks.yml:glofas_reanalysis_mirror", schedule: "on-demand", status: "defined on main (ds-raster-pipelines PR 95, merged 2026-12-31), not deployed" }
+    - { name: "GloFAS Reanalysis Mirror", ref: "dbx:831191715356880 (databricks.yml:glofas_reanalysis_mirror)", schedule: "on-demand", status: "deployed to the dev target as [dev adm_zarno1] GloFAS Reanalysis Mirror, data-mode dev; first seen 2027-01-01" }
 inputs:
   - "Copernicus Early Warning Data Store (EWDS), dataset cems-glofas-historical: consolidated reanalysis, one request per year for the whole globe, netCDF (about 2.6 GB a year)"
   - "ECMWF static maps: upstream area and local drain direction, per GloFAS version"
@@ -15,7 +15,7 @@ outputs:
   - "blob:global/glofas/v4/reanalysis/q.zarr (dev): daily river discharge, every land cell, stamps 1979-01-02 to 2024-12-31"
   - "blob:global/glofas/v4/reanalysis/cells.parquet (dev): one row per land cell"
   - "blob:global/glofas/v4/reanalysis/bronze/ (dev): the yearly netCDF files as served, and the request ledger"
-  - "blob:global/glofas/v5/reanalysis/ (dev): not built yet"
+  - "blob:global/glofas/v5/reanalysis/ (dev): no load confirmed as of 2027-01-01"
 dependencies:
   - "zarr>=3 (the store is Zarr format 3 with sharding), adlfs, netCDF4, cdsapi; a separate uv environment in ds-raster-pipelines"
   - "env: CDSAPI_KEY (the team's shared Copernicus key, injected by the Job Compute policy)"
@@ -59,7 +59,7 @@ see [What is not here](#what-is-not-here).
 | Version | Where | Loaded | State |
 |---|---|---|---|
 | GloFAS v4 | dev blob, `global/glofas/v4/reanalysis/` | stamps 1979-01-02 to 2024-12-31 | live since November 2026 |
-| GloFAS v5 | dev blob, `global/glofas/v5/reanalysis/` | nothing yet | code merged 31 December 2026 ([ds-raster-pipelines PR 95](https://github.com/OCHA-DAP/ds-raster-pipelines/pull/95)), not run yet. The reader takes `"v5"` once the store exists |
+| GloFAS v5 | dev blob, `global/glofas/v5/reanalysis/` | not confirmed | code merged 31 December 2026 ([ds-raster-pipelines PR 95](https://github.com/OCHA-DAP/ds-raster-pipelines/pull/95)). The job has been run since (see [Jobs & schedule](#jobs--schedule)), but which version it loaded is not recorded here: check with the `status` step. The reader takes `"v5"` once the store exists |
 
 Each version is its own store, with the same layout:
 
@@ -145,7 +145,14 @@ All four functions take `version` (default `"v4"`) and `stage` (default `"dev"`)
 
 | job | ref | schedule | status |
 |---|---|---|---|
-| GloFAS Reanalysis Mirror | `databricks.yml:glofas_reanalysis_mirror` in `ds-raster-pipelines` | by hand | defined on main, not deployed |
+| GloFAS Reanalysis Mirror | `dbx:831191715356880` (`databricks.yml:glofas_reanalysis_mirror` in `ds-raster-pipelines`) | by hand | deployed to the dev target as `[dev adm_zarno1] GloFAS Reanalysis Mirror`, `data-mode=dev`, single-node job compute |
+
+The deployment was first seen on 1 January 2027
+([#926](https://github.com/OCHA-DAP/ds-knowledge-base/issues/926)). That morning's
+[registry](../infrastructure/pipeline-registry.md) snapshot had one successful run and a
+later one still going.
+
+<!-- TODO: confirm which GloFAS version and years those runs loaded, then update the v5 row in "What is there" and the v5 line in `outputs`. -->
 
 The v4 store was built in November 2026 by an earlier version of the same code, run from
 a script in `ds-google-ai-climate-benchmarking`.
