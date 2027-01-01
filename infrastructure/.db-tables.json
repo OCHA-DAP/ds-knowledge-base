@@ -75,7 +75,7 @@
 },
 "app.floodscan_exposure": {
 "rows": 22902510,
-"bytes": 2420219904,
+"bytes": 2420408320,
 "columns": [
 "iso3",
 "adm_level",
@@ -85,7 +85,7 @@
 ]
 },
 "app.floodscan_exposure_regions": {
-"rows": 31728,
+"rows": 31731,
 "bytes": 6922240,
 "columns": [
 "iso3",
@@ -184,7 +184,7 @@
 },
 "public.floodscan": {
 "rows": 151302432,
-"bytes": 22395060224,
+"bytes": 22395715584,
 "columns": [
 "iso3",
 "pcode",
@@ -202,7 +202,7 @@
 },
 "public.imerg": {
 "rows": 76862448,
-"bytes": 11892891648,
+"bytes": 11893882880,
 "columns": [
 "iso3",
 "pcode",
@@ -1103,7 +1103,7 @@
 },
 "storms.swio_hist_wind_buffers": {
 "rows": 1266,
-"bytes": 77004800,
+"bytes": 68763648,
 "columns": [
 "disturbance_id",
 "storm_id",
