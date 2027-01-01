@@ -18,7 +18,7 @@
       "host": "chd-demo-dxh9adanachxfegp.eastus2-01.azurewebsites.net",
       "kind": "app,linux",
       "plan": "DsciAppServicePlan-Dev",
-      "runtime": "PYTHON|3.12",
+      "runtime": "PYTHON|3.13",
       "state": "Running"
     },
     "chd-ds-aa-extract": {
@@ -204,7 +204,7 @@
       "state": "Running"
     }
   },
-  "generated": "2026-12-31 14:51 UTC",
+  "generated": "2027-01-01 14:45 UTC",
   "pipelines": {
     "dbx:1002058609590918": {
       "category": "prod",
@@ -817,6 +817,15 @@
       "name": "HDX Testing",
       "paused": false,
       "repo": "OCHA-DAP/hdx-floodscan"
+    },
+    "dbx:831191715356880": {
+      "category": "trigger/manual",
+      "compute": "job-compute-single-node",
+      "cron": null,
+      "data_mode": "dev",
+      "name": "[dev adm_zarno1] GloFAS Reanalysis Mirror",
+      "paused": false,
+      "repo": "OCHA-DAP/ds-raster-pipelines"
     },
     "dbx:837650634477282": {
       "category": "prod",
