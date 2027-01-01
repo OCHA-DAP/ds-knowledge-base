@@ -1,10 +1,10 @@
 # scripts/
 
-Generators and checks. The five generators are **idempotent** and rebuild
+Generators and checks. The five post-batch generators are **idempotent** and rebuild
 indexes from page frontmatter — run them after every ingest batch (the
 "post-batch routine"); never hand-edit their output.
 
-## Post-batch routine (run all five from repo root)
+## Post-batch routine (run the first five from repo root; the rest run in CI or as needed)
 
 ```bash
 python scripts/gen_catalog.py            # → catalog.md (all framework-versions, filterable)
@@ -12,7 +12,7 @@ python scripts/gen_framework_readmes.py  # → frameworks/<id>/README.md (per-fr
 python scripts/gen_issue_form.py         # → .github/ISSUE_TEMPLATE/kb-feedback.yml (Specific-item dropdown)
 python scripts/gen_dependency_graph.py   # → infrastructure/dependency-graph.md (depends_on edges → blast radius + Mermaid)
 python scripts/gen_global_catalog.py    # → catalog-global.md (ALL orgs' AA frameworks, one row each)
-python scripts/gen_global_site.py       # → aa_global.html (public cross-org map+table, /aa-global/)
+python scripts/gen_global_site.py       # → aa_global.html (public cross-org map+table, /anticipatory-action/global.html)
 python scripts/fetch_hub_inventory.py    # → external-frameworks/.hub-inventory.json (Anticipation Hub API)
 python scripts/gen_hub_stubs.py          # → stub pages for unheld Hub frameworks + hub-inventory.md (coverage + enrichment queue)
 python scripts/gen_external_banners.py   # → the not-OCHA banner under every external-frameworks page's H1 (D105; --check to gate)
@@ -60,7 +60,7 @@ YAML (a frontmatter break fails loudly).
   `--url` + `MCP_BEARER` to probe the internal app locally.
 
 - `test_kb_activity.sh` — smoke tests for the `kb-access` plugin's activity hook
-  (`claude/plugins/kb-access/scripts/kb_activity.sh`, D96/D112). 28 checks in a
+  (`claude/plugins/kb-access/scripts/kb_activity.sh`, D96/D112). 30 checks in a
   sandboxed `HOME`/`TMPDIR`, so it never touches the real activity log or a clone:
   the notice/log behaviour of every hook arm, plus a named regression case per bug
   found reviewing #630 (a `Grep` whose *pattern* is `tool_response`; the UTF-8 log
@@ -235,7 +235,7 @@ parked/skipped until it's set). The historical caption **backfill** is a deliber
   captioner now falls back to **`browser_fetch.py`** (headless Chromium via Playwright) which
   runs the challenge JS like a real browser and gets the PDF — proven on the exact URLs curl
   402s on. So fetching is automatic: cache/`--pdf-dir` → `curl` → **browser**. A fetched PDF is
-  cached at `raw/.pdf-cache/<fw>/<ver>.pdf` (gitignored). `--render-only` tests fetch+render (no
+  cached at `raw/.pdf-cache/<fw>/<ver>.pdf` (committed on purpose, #250). `--render-only` tests fetch+render (no
   credits). Needs `playwright` + chromium in the crawl venv (`pip install playwright && playwright
   install chromium`); the captioner shells out to it via `DS_KB_VENV_PY` (default `~/.config/ds-kb/venv`).
 - `browser_fetch.py` — standalone headless-browser PDF fetcher (the keystone for *automated*
@@ -434,7 +434,7 @@ parked/skipped until it's set). The historical caption **backfill** is a deliber
     infra changelog** and each run reports only the delta since the last.
   - Auth: `az login` + a fresh registry (so its dbx/gh auth). The CI form
     (`.github/workflows/infra-drift.yml`) is **dormant** until an Azure SP secret
-    (`AZURE_CREDENTIALS`) + the registry's Databricks secrets exist.
+    (`AZURE_CREDENTIALS`) exists (the registry's Databricks secrets have been set since 2026-08-05).
 
 ## Discovery (net-new things the KB doesn't have yet)
 
@@ -462,8 +462,8 @@ their write paths (entry/admin pages, entries files).
 
 Every drift detector now has a **fixer**: it dispatches `.github/workflows/kb-ingest.yml`, which
 drafts/re-drafts the affected page with headless `claude -p` on the Max plan
-(`CLAUDE_CODE_OAUTH_TOKEN`) and opens a **PR for review** (the human review replaces the Opus QA
-agent of the interactive `ingest-systems.mjs`). The PR says `Refs #N` for the detector's tracking
+(`CLAUDE_CODE_OAUTH_TOKEN`) and opens a **PR for review**, after an Opus pass (`ingest_review.py`) has
+checked and fixed the draft in place (D54). The PR says `Refs #N` for the detector's tracking
 issue — never `Closes`, because that issue covers many pages.
 
 - `ingest_system.py` — one **app or pipeline** page. `--type app|pipeline --target <name>` for a NEW

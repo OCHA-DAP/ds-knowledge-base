@@ -1,6 +1,6 @@
 ---
 content_type: infrastructure
-last_reviewed: "2026-08-07"   # bump when a human verifies the page is still accurate
+last_reviewed: "2027-01-01"   # bump when a human verifies the page is still accurate
 # The KB's own published products (site.yml). Declared here — not swept — because gen_pages_registry.py
 # IGNOREs the KB repo in its org sweep; declaring them gives them the same daily probe as every other
 # surface, and the team hub (gen_team_hub.py, D103) cards them from this.
@@ -14,9 +14,10 @@ surfaces:
 # How the KB changes — human + automated
 
 Everything in this knowledge base is created or changed by one of the paths below, and **almost all of
-them end in a human-reviewed PR.** The one exception is deterministic generators — pure functions of
-live state — which commit straight to `main`. **Claude never writes to `main` directly**, and **nothing
-auto-merges.** This page is the map of every path, every automation, and its schedule; per-script detail
+them end in a human-reviewed PR.** Deterministic generators — pure functions of
+live state — commit straight to `main`. **Claude never writes to `main` directly**, and only two narrow
+kinds of bot PR merge without a person: `external-frameworks/` drafts (D92) and pure re-syncs that change
+no prose (D119). This page is the map of every path, every automation, and its schedule; per-script detail
 is in [`scripts/README.md`](../scripts/README.md).
 
 **Two ways in:**
@@ -27,7 +28,7 @@ is in [`scripts/README.md`](../scripts/README.md).
 **Colour = who acts:** 🟦 **you** (any DS-team member — repo write/admin) · 🟩 the **steward** bot (`chd-ds-kb-steward`) · **grey** = **mechanical CI**
 (`github-actions[bot]`). Shared artifacts — `main`, live sources, and **PRs awaiting your review** — are
 left **white** (not an actor: the bot *opens* a PR, **you** review and merge it). Nothing green reaches
-`main` without you merging; only grey commits directly (deterministic, no judgement). And **every merge to
+`main` without you merging, except the two auto-merged kinds above (D92, D119); only grey commits directly (deterministic, no judgement). And **every merge to
 `main` auto-regenerates and redeploys the public AA map + site** (`site.yml` runs the no-DB generators →
 GitHub Pages), so the live map never drifts from the pages — no manual step.
 
@@ -70,13 +71,13 @@ and **what it's even able to do**:
 
 | Colour · Actor | Identity | Does | Can touch — permissions & reach |
 |---|---|---|---|
-| 🟩 **The steward** | `chd-ds-kb-steward[bot]` — a **GitHub App** (own avatar, no seat) | the judgement work: issue fixes, ingests, the monthly doc audit; **answers questions** on issues | **This repo only.** Contents R/W · Pull requests R/W · Issues R/W. **No** `workflows` permission (can't change CI), **no** reach to any other repo, and **never writes to `main`** — only opens PRs you merge. Its Claude subprocess runs with GitHub tokens **scrubbed**, so it can't push directly or exfiltrate one. |
+| 🟩 **The steward** | `chd-ds-kb-steward[bot]` — a **GitHub App** (own avatar, no seat) | the judgement work: issue fixes, ingests, the monthly doc audit; **answers questions** on issues | **This repo only.** Contents R/W · Pull requests R/W · Issues R/W. **No** `workflows` permission (can't change CI), **no** reach to any other repo, and **never pushes to `main`** — it opens PRs you merge (two narrow kinds merge themselves: D92, D119). Its Claude subprocess runs with GitHub tokens **scrubbed**, so it can't push directly or exfiltrate one. |
 | ⬜ **Mechanical CI** | `github-actions[bot]` — the built-in `GITHUB_TOKEN` | deterministic regenerations (schema, catalog, site, counts) + raises detector *flag* issues | **This repo only**, per-workflow least-privilege: Contents write (commits to `main`), Issues write, and Actions write on the 3 detectors that dispatch `kb-ingest`. No LLM judgement — pure functions of live state. |
-| 🟦 **You** — any **DS-team member** | a GitHub account with **write/admin** on the repo (an OCHA-DAP org member or repo collaborator — that's what the steward's trust gate checks: the payload `author_association` fast path, with a collaborator-permission API fallback because private org membership hides MEMBER from the payload, D88) | open issues the steward acts on; decide, review, **merge**; direct edits via Claude Code | Full repo access, and the **only** actor that **merges** a PR. *Anyone can open an issue*, but the steward only engages for a team member (or once a team member vouches by commenting / adding `kb-autofix`). Claude Code on your laptop runs with *your* local access; the bots run in GitHub Actions and can't see it. |
+| 🟦 **You** — any **DS-team member** | a GitHub account with **write/admin** on the repo (an OCHA-DAP org member or repo collaborator — that's what the steward's trust gate checks: the payload `author_association` fast path, with a collaborator-permission API fallback because private org membership hides MEMBER from the payload, D88) | open issues the steward acts on; decide, review, **merge**; direct edits via Claude Code | Full repo access, and the **only** actor that **merges** a PR, apart from the two auto-merged kinds (D92, D119). *Anyone can open an issue*, but the steward only engages for a team member (or once a team member vouches by commenting / adding `kb-autofix`). Claude Code on your laptop runs with *your* local access; the bots run in GitHub Actions and can't see it. |
 
 The line between the two bots is the one the whole system runs on: **needs judgement → the steward drafts a
-PR (or answers); purely mechanical → CI does it directly.** So there's never a bot change on `main` you
-didn't either merge or set up as a deterministic generator. The steward's PRs, comments, **and the commits
+PR (or answers); purely mechanical → CI does it directly.** So, outside the two auto-merged kinds (D92,
+D119), there's never a bot change on `main` you didn't either merge or set up as a deterministic generator. The steward's PRs, comments, **and the commits
 inside them** are all attributed to `chd-ds-kb-steward` (the commit-author email carries the bot's user id), so
 it reads as one identity throughout.
 
@@ -105,12 +106,13 @@ a PR or a tracking issue; the rest just commit generated output or run checks.
 | **`check-docs.yml`** | mechanical meta-doc rot + stale `infrastructure/` pages (`last_reviewed` > 6 mo) → `kb-docs` issue | weekly (Mon 07:23) + push |
 | **`docs-audit.yml`** | judgment meta-doc staleness (Claude pass) → PR/issue | monthly (1st) 06:00 |
 | **`usage-review.yml`** | weekly usage digest (zero-result searches, hot pages, errors) → `kb-usage` issue; the digest itself comes from the `KB DB Snapshot` Databricks job via blob (D118) | weekly (Mon 07:23) |
-| `lint-docs.yml` | markdown link check (`check_links.py`) + ds-team plugin-asset validation (`check_claude_assets.py`) + **docs-coupling nudge** (`check_docs_coupling.py` — machinery changed without its doc → one non-blocking PR comment, D98) + offline smokes: `gen_pages_registry.py --check` (`surfaces:` shape **and owner resolution for every named repo**), `gen_team_hub.py` | push + pull_request |
+| `lint-docs.yml` | markdown link check (`check_links.py`) + ds-team plugin-asset validation (`check_claude_assets.py`) + **docs-coupling nudge** (`check_docs_coupling.py` — machinery changed without its doc → one non-blocking PR comment, D98) + offline smokes: `gen_pages_registry.py --check` (`surfaces:` shape **and owner resolution for every named repo**), `gen_team_hub.py`, `automerge_resyncs.py --help` | push + pull_request |
 | **`kb-ingest.yml`** | draft/re-draft a page (Sonnet → Opus review) → PR | dispatch only (by the detectors) |
 | **`kb-automerge.yml`** | merge the steward's **deterministic re-syncs** (one page, body byte-identical, only `source_sha`/`code_ref`/sync-stamp keys moved, CI green, 3 quiet days since the last push or comment) — D119; the run log lists every open `kb-ingest` draft with its decision | daily 08:33 |
 | **`ingest-app.yml`** | draft an app page → PR | dispatch only |
 | **`kb-steward.yml`** | the front door: any issue → fix/ask → PR; **PR comments revise the PR branch** incl. conflict resolution (our bots' drafts auto; **all** human PRs need `@kb-steward`) | issue open/comment · PR comment · daily 05:00 sweep · manual |
-| `azure-static-web-apps-proud-plant-0387b1c0f.yml`, `azure-static-web-apps-nice-bush-05f9e3b0f.yml`, `azure-static-web-apps-witty-pond-0f3e2c70f.yml` | **temporary**: the same placeholder (302 redirect to www.unocha.org) on the three test copies, `chd-ds-web-aa-tracker-test`, `chd-ds-web-ait-viewers-test` and `chd-ds-web-cda-submission-test`, until they are built. Here only because the Azure portal put each app's deploy key in this repo's secrets when TSS created it; each moves to the repo its test copy deploys from, and then the file and its `AZURE_STATIC_WEB_APPS_API_TOKEN_*` secret are deleted | dispatch only, and pushes to `main` that change the file |
+| `azure-static-web-apps-proud-plant-0387b1c0f.yml` | **leftover placeholder** (302 redirect to www.unocha.org) for the test copy `chd-ds-web-aa-tracker-test`. Here only because the Azure portal put the app's deploy key in this repo's secrets when TSS created it. Since 2026-12-16 the copy is deployed from the `ds-aa-tracking` repo, so this file and its `AZURE_STATIC_WEB_APPS_API_TOKEN_*` secret are due for deletion, as was done for the CDA submission test copy on 2026-12-02; running it would put the redirect back over the copy | dispatch only, and pushes to `main` that change the file |
+| `azure-static-web-apps-nice-bush-05f9e3b0f.yml` | deploys to the test copy `chd-ds-web-ait-viewers-test`. It held the same placeholder until 2026-12-21, when the Azure portal's default template overwrote it: it now uploads the whole repo root, and it was failing on [`kb-health.md`](kb-health.md) as of 2026-12-31. Its deploy key is here for the same reason | every push to `main` + pull_request |
 
 ## The four axes
 
@@ -119,7 +121,7 @@ a PR or a tracking issue; the rest just commit generated output or run checks.
 ### 1. Generators — deterministic, auto-commit
 Pure functions of live state; no judgment, so they regenerate and commit straight to `main`.
 
-**Two rules every main-pushing generator must follow** (D85): push with a **`chd-ds-kb-steward` App token**, not `GITHUB_TOKEN` — `main` requires a PR and only the App and repo admins bypass that ruleset, so a `GITHUB_TOKEN` push is rejected — and end the commit message with **`[skip ci]`**, because App pushes *do* trigger workflows (`GITHUB_TOKEN` pushes don't) and an unmarked one fans out into every `push: main` workflow, including a full site deploy. Copy the `Mint GitHub App token` step from any of the eight; a new generator that skips either rule fails loudly on its first push, or quietly doubles the repo's workflow traffic.
+**Two rules every main-pushing generator must follow** (D85): push with a **`chd-ds-kb-steward` App token**, not `GITHUB_TOKEN` — `main` requires a PR and only the App and repo admins bypass that ruleset, so a `GITHUB_TOKEN` push is rejected — and end the commit message with **`[skip ci]`**, because App pushes *do* trigger workflows (`GITHUB_TOKEN` pushes don't) and an unmarked one fans out into every `push: main` workflow, including a full site deploy. Copy the `Mint GitHub App token` step from any of the nine; a new generator that skips either rule fails loudly on its first push, or quietly doubles the repo's workflow traffic.
 
 | What | Script | Workflow | Cadence |
 |---|---|---|---|
@@ -129,7 +131,7 @@ Pure functions of live state; no judgment, so they regenerate and commit straigh
 | **KB self-health** — this table's workflows, judged on `main` (D106) | `gen_kb_health.py` | `kb-health.yml` | daily |
 | Framework PDF text + visual captions | `gen_framework_extracts.py`, `gen_framework_captions.py` | `framework-sync.yml` | weekly |
 | Catalog, framework READMEs, **doc counts** | `gen_catalog.py`, `gen_framework_readmes.py`, `gen_doc_counts.py` | `refresh-site.yml` | monthly |
-| **Database network map** (`db_network.html` → `/db-network/`) — every job/app that reads or writes the Postgres DBs, table groups, downstream CERF frameworks; curated text in `infrastructure/db-network.yml` | `gen_db_network.py` | `site.yml` (deploy-time, not committed) | every push + after registry / DB-snapshot / Listmonk-snapshot runs |
+| **Database network map** (`db_network.html` → `/db-network/`) — every job/app that reads or writes the Postgres DBs, table groups, downstream CERF frameworks; curated text in `infrastructure/db-network.yml` | `gen_db_network.py` | `site.yml` (deploy-time, not committed) | every push + after registry / DB-snapshot runs |
 | **Database ER map** (`db_erd.html` → `/db-erd/`) — every table and view in the Postgres DBs, grouped by where the data comes from, with declared and by-convention joins; grouping, sources and the by-convention joins curated in `infrastructure/db-erd.yml` | `gen_db_erd.py` | `site.yml` (deploy-time; the committed copy is the fallback) | every push + after DB-snapshot runs |
 | Cross-org AA page (`/anticipatory-action/global.html`, served fresh; bilingual EN/FR via `site_i18n.py`, D86 — see [docs/I18N.md](../docs/I18N.md)). The OCHA status map / trigger stats / framework pages moved to the [ds-aa-tracking site](https://ocha-dap.github.io/ds-aa-tracking/) (D110); the old URLs redirect | `gen_global_site.py`, `gen_aa_site.py` | `site.yml` (regen-at-deploy) | every push to main |
 | **Team hub** — every dashboard/app/analysis on one visual page at the Pages root (D103); pure function of the committed registries + frontmatter | `gen_team_hub.py` | `site.yml` (every deploy) | every push to `main` |
@@ -196,7 +198,7 @@ One FastMCP middleware captures **every** path (chatbot, claude.ai connectors, d
 single hook. The highest-value signal is **searches that found nothing** → a missing/mis-titled page or
 a needed search synonym. Findings route to both KB-organisation fixes and MCP-behaviour fixes.
 **Digest-first** for now (a human reviews the `kb-usage` issue); wire it into `kb-ingest` to auto-draft
-PRs once trusted. **Live and collecting since ~2026-07** (`kb_usage.events` — 397 rows at the last dev-DB
+PRs once trusted. **Live and collecting since ~2026-07** (`kb_usage.events` — ~2.8k rows at the 2026-12-31 dev-DB
 snapshot); the middleware still no-ops gracefully on any app where `KB_USAGE_*` is unset. Caveat: the
 write credential is intended to be a **dedicated INSERT-only DB role** but is still the broader
 `dbwriter` login — see the interim note in usage.md.
@@ -241,17 +243,18 @@ diff says, and falls back to a deterministic per-file line if Claude is unavaila
 with the Opus review / steward notes collapsed beneath. A re-sync of an existing page then reads as
 "these two fields and three paragraphs changed", not as a wall of prose about a page that mostly didn't.
 If the review step fails it warns and opens the PR with the unreviewed draft rather than
-dropping the work. Two further safeties: the loops **trickle** (cap re-ingests/run — drift 6, freshness
-4) and **dedup** (skip a page that already has an open `kb-ingest` PR). `kb-ingest.yml` never runs on
+dropping the work. Two further safeties: the loops **trickle** (cap dispatches/run — drift 6, hub
+backlog 10) and **dedup** (skip a page that already has an open `kb-ingest` PR). `kb-ingest.yml` never runs on
 `pull_request` (keeps the Max token off fork PRs).
 
-**One layer skips the human gate: `external-frameworks/` (D92).** Those drafts merge themselves — the
+**One layer skips the human gate entirely: `external-frameworks/` (D92).** Those drafts merge themselves — the
 Hub mirror is the loose comparative layer (D77), and ~170 stubs at 10/day queue behind a reviewer
 faster than anyone clears them. The PR is still opened, labelled and Opus-reviewed (audit trail,
 revert path, review summary all unchanged); it just doesn't wait. **`check_links.py` runs in the job
 first and blocks the merge if it fails** — a dead relative link is the one defect that escapes its own
 page and reddens CI on every open branch until someone fixes it. Every other content type
-(`frameworks/`, `pipelines/`, `apps/`, `analysis/`, `infrastructure/`) still waits for a person.
+(`frameworks/`, `pipelines/`, `apps/`, `analysis/`, `infrastructure/`) still waits for a person, except a pure re-sync that `kb-automerge.yml`
+merges after three quiet days (D119).
 
 **A Claude-side outage costs a whole day of backlog, silently.** From 2026-07-25 to 07-27 every one
 of the 30 hub-backlog enrichments died `rc=1` about five seconds in; on 07-28 the same fan-out (10
@@ -436,8 +439,8 @@ portfolio every run. (See [INGESTION.md](../docs/INGESTION.md) for the framework
 - **Who opens the auto-draft PRs (and why CI runs without "Approve and run").** A PR opened by the
   default `GITHUB_TOKEN` **cannot trigger workflows** (GitHub's anti-recursion rule), so its `lint-docs`
   **link check** would sit in *action_required* until a maintainer clicks **"Approve and run"**.
-  The three PR-opening workflows (`kb-ingest.yml`, `ingest-app.yml`, `kb-steward.yml`) therefore push
-  the branch + open the PR with a **non-default identity**, picked in this order of preference:
+  The four PR-opening workflows (`kb-ingest.yml`, `ingest-app.yml`, `kb-steward.yml`, `docs-audit.yml`) therefore push
+  the branch + open the PR with a **non-default identity**, picked in this order of preference (`kb-steward.yml` and `docs-audit.yml` skip step 2):
   1. **GitHub App token** — `KB_BOT_APP_ID` + `KB_BOT_APP_PRIVATE_KEY` (the **chd-ds-kb-steward** App, id 4185926,
      installed on this repo only). Each run mints a short-lived installation token via
      `actions/create-github-app-token`. PRs open as **`chd-ds-kb-steward[bot]`** (a true automation identity, no
@@ -452,7 +455,7 @@ portfolio every run. (See [INGESTION.md](../docs/INGESTION.md) for the framework
   `DISCOVER_GH_PAT` (org `repo:read`) is the same idea for the discovery sweep's private-repo visibility.
 
 ## Issue labels (one per signal)
-`kb-drift` · `kb-infra-drift` · `kb-new-repos` · `kb-coverage` · `kb-aa-watch` ·
+`kb-drift` · `kb-infra-drift` · `kb-pages-drift` (published sites, D102) · `kb-new-repos` · `kb-coverage` · `kb-aa-watch` ·
 `kb-mcp-stale` (deployed MCP server lags `main`) · `kb-self-health` (the KB's own workflows failing on `main`, D106) ·
 `kb-docs` (meta-doc drift / audit) · `kb-validity` (frameworks past validity) · `kb-usage` (the weekly
 usage digest) · `kb-feedback` (the public feedback form) · `kb-ingest` (the review PRs) ·
